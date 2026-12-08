@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import katex from "katex";
 import { Box, ScanLine, MoveDiagonal, ChevronRight } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
-import { anatomyEquations, anatomyLatex, type AnatomyPart } from "@/data/equationAnatomy";
+import { anatomyEquations, anatomyLatex, featuredEquationId, type AnatomyPart } from "@/data/equationAnatomy";
 import "katex/dist/katex.min.css";
 import "./EquationAnatomy.css";
 
@@ -13,8 +13,10 @@ function MathText({ latex }: { latex: string }) {
 }
 type Leader = { id: string; x: number; y: number; endX: number; endY: number; bend: number };
 
-export default function EquationAnatomy() {
-  const [index, setIndex] = useState(0);
+export default function EquationAnatomy({ initialId = featuredEquationId, featured = false }: { initialId?: string; featured?: boolean } = {}) {
+  const [index, setIndex] = useState(() => Math.max(0, anatomyEquations.findIndex(e => e.id === initialId)));
+  const [trail, setTrail] = useState<number[]>([]);
+  const [level, setLevel] = useState<"intuition" | "math" | "lean">("intuition");
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [leaders, setLeaders] = useState<Leader[]>([]);
@@ -30,6 +32,7 @@ export default function EquationAnatomy() {
     trust: context => context.command === "\\htmlClass",
   }), [equation]);
   const selected = equation.parts.find(part => part.id === active);
+  const definition = anatomyEquations.find(e => e.id === selected?.ref);
   const topCount = Math.ceil(equation.parts.length / 2);
 
   useLayoutEffect(() => {
@@ -76,6 +79,15 @@ export default function EquationAnatomy() {
     });
   }, [html, active]);
 
+  const openDefinition = (id: string) => {
+    const next = anatomyEquations.findIndex(e => e.id === id);
+    if (next < 0 || next === index || trail.includes(next)) return;
+    setTrail(t => [...t, index]); setIndex(next); setActive(null); setLeaders([]); setExpanded(true);
+  };
+  const goBack = () => {
+    if (!trail.length) return;
+    setIndex(trail[trail.length - 1]); setTrail(t => t.slice(0, -1)); setActive(null); setLeaders([]);
+  };
   const select = (id: string) => { setExpanded(true); setActive(id); };
   const collapse = () => { setExpanded(false); setActive(null); toggle.current?.focus(); };
   const renderCard = (part: AnatomyPart, i: number) => (
@@ -93,13 +105,14 @@ export default function EquationAnatomy() {
     <div className="anatomy-header">
       <div><p className="anatomy-kicker"><ScanLine size={15} aria-hidden /> EQUATION ANATOMY / {equation.field}</p>
         <h2 id={uid + "-title"}>{equation.title}</h2>
-        <p className="anatomy-intro">Take mathematics apart. See how every piece fits.</p></div>
+        <p className="anatomy-intro">{featured && equation.author ? "Featured research / " + equation.author : "Take mathematics apart. See how every piece fits."}</p></div>
       <label className="anatomy-picker">Specimen
-        <select value={index} onChange={e => { setIndex(Number(e.target.value)); setActive(null); setLeaders([]); }}>
+        <select value={index} onChange={e => { setIndex(Number(e.target.value)); setTrail([]); setActive(null); setLeaders([]); }}>
           {anatomyEquations.map((item, i) => <option key={item.id} value={i}>{item.title}</option>)}
         </select>
       </label>
     </div>
+    {trail.length > 0 && <nav className="anatomy-breadcrumb" aria-label="Definition path"><button type="button" onClick={goBack}>← Back to {anatomyEquations[trail[trail.length - 1]].title}</button><span> / {equation.title}</span></nav>}
     <div className="anatomy-toolbar">
       <span className="anatomy-status"><span aria-hidden /> {expanded ? "EXPLODED" : "ASSEMBLED"} · {equation.parts.length} components</span>
       <div className="anatomy-actions"><CopyButton value={latex} label="LaTeX" size="md" />
@@ -134,10 +147,20 @@ export default function EquationAnatomy() {
         <div className="anatomy-detail-copy"><p className="anatomy-kicker">COMPONENT {String(equation.parts.indexOf(selected)+1).padStart(2,"0")}</p>
           <h3>{selected.title}</h3><p>{selected.explanation}</p>
           {selected.definition && <div className="anatomy-definition"><MathText latex={selected.definition}/></div>}
+          {definition && <><div className="anatomy-definition"><MathText latex={anatomyLatex(definition)}/></div><button type="button" className="anatomy-toggle mt-3" onClick={() => openDefinition(definition.id)}>Explode definition <ChevronRight size={14} aria-hidden /></button></>}
           <div className="anatomy-source"><code>{selected.latex}</code><CopyButton value={selected.latex} label="Copy component" />{selected.link && <Link to={selected.link}>Symbol reference →</Link>}</div>
         </div>
       </> : <div><p className="anatomy-kicker">READING THE EXPRESSION</p><p>{equation.reading}</p>{expanded && <p className="anatomy-hint">Select any numbered component to inspect its definition and LaTeX.</p>}</div>}
     </div>
+    {equation.intuition && <section className="mt-5 border-t border-border pt-4" aria-label="Learning perspectives">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Explanation level">
+        {(["intuition", "math", "lean"] as const).map(mode => <button key={mode} type="button" className={"rounded-md border px-3 py-2 text-xs " + (level === mode ? "border-primary text-primary" : "border-border text-muted-foreground")} aria-pressed={level === mode} onClick={() => setLevel(mode)}>{{intuition:"Intuition", math:"Mathematics", lean:"Lean"}[mode]}</button>)}
+      </div>
+      <div className="mt-3 text-sm leading-relaxed" aria-live="polite">
+        {level === "intuition" ? <p>{equation.intuition}</p> : level === "math" ? <p>{equation.reading} Expand both cardinal definitions to inspect the quantifiers and eventual domination.</p> : <><p className="text-muted-foreground">Reference to the theorem in the linked Lean project; the browser does not execute Lean.</p><pre className="my-3 overflow-x-auto rounded-md bg-background p-3"><code>{equation.lean}</code></pre><CopyButton value={equation.lean ?? ""} label="Lean" size="md" /></>}
+      </div>
+    </section>}
     <p className="anatomy-note">{equation.note}</p>
+    {equation.sources && <div className="anatomy-source">{equation.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div>}
   </section>;
 }

@@ -9,6 +9,7 @@ import BrandTicker from "@/components/BrandTicker";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useFavorites } from "@/hooks/useFavorites";
+import MathDescent from "@/components/MathDescent";
 import EquationTickerCarousel, { type IconicEquation } from "@/components/EquationTickerCarousel";
 import { leanEquations } from "@/data/leanEquations";
 import { useI18n } from "@/i18n/I18nContext";
@@ -448,7 +449,7 @@ const Index = () => {
 
           <Link to="/lab" className="group mx-auto mt-10 flex max-w-3xl flex-col items-start gap-3 rounded-2xl border border-primary/30 bg-card/70 p-6 text-left transition-colors hover:border-primary/80 sm:flex-row sm:items-center">
             <span className="font-glyph text-5xl text-primary" aria-hidden>∴</span>
-            <span className="flex-1"><span className="block text-xs font-mono uppercase tracking-widest text-primary">New · English edition</span><span className="mt-1 block text-xl font-semibold text-foreground">The Notation Lab</span><span className="mt-1 block text-sm text-muted-foreground">Six interactive explorations: Euler, Fourier, logic, primes, Lean and notation.</span></span>
+            <span className="flex-1"><span className="block text-xs font-mono uppercase tracking-widest text-primary">New · English edition</span><span className="mt-1 block text-xl font-semibold text-foreground">The Notation Lab</span><span className="mt-1 block text-sm text-muted-foreground">Seven interactive explorations: equation anatomy, Euler, Fourier, logic, primes, Lean and notation.</span></span>
             <span className="text-sm font-semibold text-primary">Enter the lab →</span>
           </Link>
 
@@ -473,6 +474,8 @@ const Index = () => {
           </motion.div>
         </div>
       </div>
+
+      <MathDescent />
 
       {/* ═══════ FAVORITES SECTION ═══════ */}
       {favoriteSymbols.length > 0 && (

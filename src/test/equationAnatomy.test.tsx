@@ -23,8 +23,27 @@ describe("equation anatomy", () => {
       }
     }
   });
+  it("traverses linked definitions from the featured theorem", () => {
+    render(<MemoryRouter><EquationAnatomy featured /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "Universal growth comparison theorem" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Lean", exact: true }));
+    expect(screen.getByText(/exact_cardinal_threshold/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Explode equation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Inspect Universal comparison cardinal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Explode definition" }));
+    expect(screen.getByRole("heading", { name: "The universal comparison cardinal" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Back to Universal growth comparison theorem/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Inspect Dominating number" }));
+    fireEvent.click(screen.getByRole("button", { name: "Explode definition" }));
+    expect(screen.getByRole("heading", { name: "The dominating number" })).toBeInTheDocument();
+  });
+  it("resolves all definition references", () => {
+    for (const equation of anatomyEquations) for (const part of equation.parts) {
+      if (part.ref) expect(anatomyEquations.some(e => e.id === part.ref)).toBe(true);
+    }
+  });
   it("explodes, inspects, switches specimen and reassembles", () => {
-    render(<MemoryRouter><EquationAnatomy /></MemoryRouter>);
+    render(<MemoryRouter><EquationAnatomy initialId="comparison-514" /></MemoryRouter>);
     const toggle = screen.getByRole("button", { name: "Explode equation" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("button", { name: "Inspect Maximum modulus" })).toBeNull();
@@ -33,7 +52,7 @@ describe("equation anatomy", () => {
     fireEvent.click(part);
     expect(part).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(/At radius r, maximize/)).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("combobox", { name: "Specimen" }), { target: { value: "1" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Specimen" }), { target: { value: String(anatomyEquations.findIndex(e => e.id === "dominating-number")) } });
     expect(screen.getByRole("heading", { name: "The dominating number" })).toBeInTheDocument();
     expect(screen.queryByText(/At radius r, maximize/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Reassemble" }));
