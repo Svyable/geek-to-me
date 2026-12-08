@@ -1,6 +1,7 @@
 import { allMathSymbols } from "@/data/mathSymbols";
 import { greekLetters } from "@/data/greekLetters";
 import { latinLetters } from "@/data/latinLetters";
+import { ontology } from "@/data/ontology";
 
 export type Kind = "symbol" | "letter" | "latin";
 export interface Meaning { domain: string; meaning: string; example?: string; }
@@ -90,5 +91,5 @@ export function shortestPath(start:string,end:string):string[]|null{
   return null;
 }
 export function atlasExport(){
-  return {schemaVersion:1,source:"Geek to Me inherited catalogue; entries have not all been independently fact-checked",edgeSemantics:{"catalogue-related":"Inherited cross-reference, undirected; not a theorem dependency","shared-glyph":"Same displayed glyph, not semantic equivalence","shared-expression":"Exact expression text appears in both entries, not equivalence of interpretations"},nodes,edges,expressions,unresolvedReferences};
+  return {schemaVersion:1,source:"Geek to Me inherited catalogue; entries have not all been independently fact-checked",edgeSemantics:{"catalogue-related":"Inherited cross-reference, undirected; not a theorem dependency","shared-glyph":"Same displayed glyph, not semantic equivalence","shared-expression":"Exact expression text appears in both entries, not equivalence of interpretations"},nodes,edges,expressions,ontology,unresolvedReferences};
 }
