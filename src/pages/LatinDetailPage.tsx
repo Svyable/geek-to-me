@@ -1,3 +1,4 @@
+import AtlasBridge from "@/components/AtlasBridge";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getLatinBySlug, latinLetters, getLatinCategoryColor } from "@/data/latinLetters";
@@ -164,6 +165,7 @@ export default function LatinDetailPage() {
             </div>
           </motion.section>
         )}
+        <AtlasBridge id={"latin/" + letter.slug} />
       </div>
     </main>
   );

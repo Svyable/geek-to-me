@@ -1,7 +1,7 @@
 name: Build static site
 on:
   push:
-    branches: ["pages/notation-atlas"]
+    branches: ["pages/**"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:
@@ -16,10 +16,6 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      # The imported npm lock was stale. Refresh only on the migration branch,
-      # then persist the resulting lock together with the verified static build.
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/pages/notation-atlas'
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - run: npm ci
       - run: npm test
       - run: npm run build
@@ -36,7 +32,7 @@ jobs:
             package-lock.json
           include-hidden-files: true
   materialize:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/pages/notation-atlas'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/pages/')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -44,8 +40,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: pages/notation-atlas
+          ref: ${{ github.ref_name }}
       - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: rm -rf docs
       - uses: actions/download-artifact@v4
         with:
           name: static-docs
@@ -53,8 +50,8 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f docs package-lock.json
+          git add -A docs
           if ! git diff --cached --quiet; then
             git commit -m "Build static Pages output"
-            git push origin HEAD:pages/notation-atlas
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi

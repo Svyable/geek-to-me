@@ -1,3 +1,4 @@
+import AtlasBridge from "@/components/AtlasBridge";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getSymbolBySlug, allMathSymbols, getCategoryColor } from "@/data/mathSymbols";
@@ -217,6 +218,7 @@ export default function SymbolPage() {
             </div>
           </motion.section>
         )}
+        <AtlasBridge id={"symbol/" + symbol.slug} />
       </div>
     </main>
   );
