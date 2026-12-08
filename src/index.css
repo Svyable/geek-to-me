@@ -1,0 +1,193 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&family=Noto+Sans+Math&family=Noto+Sans+Symbols+2&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 92%;
+
+    --card: 222 40% 9%;
+    --card-foreground: 210 40% 92%;
+
+    --popover: 222 40% 9%;
+    --popover-foreground: 210 40% 92%;
+
+    --primary: 187 72% 51%;
+    --primary-foreground: 222 47% 6%;
+
+    --secondary: 222 30% 15%;
+    --secondary-foreground: 210 30% 80%;
+
+    --muted: 222 25% 13%;
+    --muted-foreground: 215 16% 52%;
+
+    --accent: 187 72% 51%;
+    --accent-foreground: 222 47% 6%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 222 25% 18%;
+    --input: 222 25% 18%;
+    --ring: 187 72% 51%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 222 40% 8%;
+    --sidebar-foreground: 210 30% 80%;
+    --sidebar-primary: 187 72% 51%;
+    --sidebar-primary-foreground: 222 47% 6%;
+    --sidebar-accent: 222 25% 13%;
+    --sidebar-accent-foreground: 210 30% 80%;
+    --sidebar-border: 222 25% 18%;
+    --sidebar-ring: 187 72% 51%;
+
+    /* Custom tokens */
+    --glyph: 210 40% 96%;
+    --glyph-muted: 210 20% 70%;
+    --card-hover-border: 187 72% 40%;
+    --card-glow: 187 72% 51%;
+    --tag-bg: 187 40% 14%;
+    --tag-text: 187 60% 65%;
+    --tag-mechanics: 28 70% 55%;
+    --tag-em: 260 55% 60%;
+    --tag-stats: 340 60% 55%;
+    --tag-thermo: 15 75% 55%;
+    --tag-chemistry: 140 50% 45%;
+    --tag-math: 210 60% 55%;
+    --tag-physics: 45 75% 55%;
+    --tag-cs: 290 50% 55%;
+    --tag-engineering: 200 55% 50%;
+    --formula-bg: 222 35% 11%;
+    --formula-text: 187 30% 75%;
+  }
+
+  .light {
+    --background: 0 0% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 187 72% 38%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 14% 92%;
+    --secondary-foreground: 222 30% 30%;
+
+    --muted: 220 14% 95%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 187 72% 38%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 87%;
+    --input: 220 13% 87%;
+    --ring: 187 72% 38%;
+
+    --sidebar-background: 0 0% 97%;
+    --sidebar-foreground: 222 30% 30%;
+    --sidebar-primary: 187 72% 38%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 92%;
+    --sidebar-accent-foreground: 222 30% 30%;
+    --sidebar-border: 220 13% 87%;
+    --sidebar-ring: 187 72% 38%;
+
+    --glyph: 222 47% 15%;
+    --glyph-muted: 215 16% 47%;
+    --card-hover-border: 187 72% 45%;
+    --card-glow: 187 72% 38%;
+    --tag-bg: 187 40% 92%;
+    --tag-text: 187 60% 30%;
+    --tag-mechanics: 28 70% 50%;
+    --tag-em: 260 55% 55%;
+    --tag-stats: 340 60% 50%;
+    --tag-thermo: 15 75% 50%;
+    --tag-chemistry: 140 50% 40%;
+    --tag-math: 210 60% 50%;
+    --tag-physics: 45 75% 45%;
+    --tag-cs: 290 50% 50%;
+    --tag-engineering: 200 55% 45%;
+    --formula-bg: 220 14% 95%;
+    --formula-text: 187 30% 35%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'DM Sans', system-ui, sans-serif;
+  }
+
+  /* Primary math/symbol font — uses Noto Sans Math for full Unicode coverage,
+     falls back through symbol fonts to ensure every glyph renders */
+  .font-glyph {
+    font-family: 'Noto Sans Math', 'Noto Sans Symbols 2', 'STIX Two Math', 'Cambria Math', 'DejaVu Math TeX Gyre', 'Asana Math', 'Latin Modern Math', 'Space Mono', 'Segoe UI Symbol', 'Apple Symbols', serif;
+    font-feature-settings: 'liga' 1, 'calt' 1;
+  }
+
+  /* Monospace variant for LaTeX/code contexts */
+  .font-mono-glyph {
+    font-family: 'Space Mono', 'Noto Sans Math', monospace;
+  }
+}
+
+@layer utilities {
+  .card-glow {
+    box-shadow: 0 0 0 1px hsl(var(--border)),
+                0 0 20px -8px hsl(var(--card-glow) / 0.15);
+  }
+
+  .card-glow-hover {
+    box-shadow: 0 0 0 1px hsl(var(--card-hover-border)),
+                0 0 30px -6px hsl(var(--card-glow) / 0.3);
+  }
+
+  .text-glyph {
+    color: hsl(var(--glyph));
+  }
+
+  .text-glyph-muted {
+    color: hsl(var(--glyph-muted));
+  }
+
+  .bg-formula {
+    background-color: hsl(var(--formula-bg));
+    color: hsl(var(--formula-text));
+  }
+
+  .symbol-hero {
+    text-shadow: 0 0 40px hsl(var(--card-glow) / 0.2);
+  }
+}
+
+/* KaTeX theme overrides */
+.katex {
+  color: hsl(var(--primary)) !important;
+  font-size: inherit !important;
+}
+
+.katex .mord,
+.katex .mbin,
+.katex .mrel,
+.katex .mop,
+.katex .mpunct,
+.katex .mopen,
+.katex .mclose,
+.katex .minner {
+  color: hsl(var(--primary)) !important;
+}
