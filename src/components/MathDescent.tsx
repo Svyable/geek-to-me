@@ -23,7 +23,7 @@ export default function MathDescent() {
       {levels.map((level,i)=><article key={level.name} className="relative mb-5 grid items-center gap-4 rounded-xl border border-border bg-card p-5 md:grid-cols-[1fr_1fr] md:p-8">
         <span className="absolute -left-[21px] top-8 h-2.5 w-2.5 rounded-full bg-primary md:-left-[37px]" aria-hidden />
         <div><p className="font-mono text-xs text-primary">DEPTH {String(i+1).padStart(2,"0")}</p><h3 className="mt-2 text-xl font-semibold">{level.name}</h3><p className="mt-2 text-sm">{level.question}</p><p className="mt-2 text-xs text-muted-foreground">{level.topics}</p><Link to={level.to} className="mt-4 inline-block text-sm text-primary underline underline-offset-4">Explore related notation →</Link></div>
-        <div className="overflow-x-auto rounded-lg bg-background p-5 text-center text-xl md:text-2xl"><KaTeX latex={level.latex} /></div>
+        <div className="overflow-x-auto rounded-lg bg-background p-5 text-center text-xl md:text-2xl"><KaTeX math={level.latex} /></div>
       </article>)}
       <article id="research-frontier" className="scroll-mt-6 pt-5">
         <p className="mb-3 font-mono text-xs uppercase tracking-[.15em] text-primary">Depth 08 / The research frontier</p>
