@@ -19,7 +19,7 @@ In [Settings → Pages](https://github.com/Svyable/geek-to-me/settings/pages), s
 
 ## Notation Lab
 
-Visit `#/lab`: complex rotation, Fourier/Gibbs, exact finite countermodels, prime counting, evidence-linked Lean snippets and a bounded Unicode-to-LaTeX workbench. The English lab is additive; the existing locale system is unchanged.
+Visit `#/lab`: equation anatomy (assembled/exploded KaTeX, anchored component callouts and contextual definitions), complex rotation, Fourier/Gibbs, exact finite countermodels, prime counting, evidence-linked Lean snippets and a bounded Unicode-to-LaTeX workbench. The English lab is additive; the existing locale system is unchanged.
 
 ## Research and editorial standards
 
