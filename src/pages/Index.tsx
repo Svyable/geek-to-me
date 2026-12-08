@@ -446,6 +446,12 @@ const Index = () => {
             </Link>
           </motion.div>
 
+          <Link to="/lab" className="group mx-auto mt-10 flex max-w-3xl flex-col items-start gap-3 rounded-2xl border border-primary/30 bg-card/70 p-6 text-left transition-colors hover:border-primary/80 sm:flex-row sm:items-center">
+            <span className="font-glyph text-5xl text-primary" aria-hidden>∴</span>
+            <span className="flex-1"><span className="block text-xs font-mono uppercase tracking-widest text-primary">New · English edition</span><span className="mt-1 block text-xl font-semibold text-foreground">The Notation Lab</span><span className="mt-1 block text-sm text-muted-foreground">Six interactive explorations: Euler, Fourier, logic, primes, Lean and notation.</span></span>
+            <span className="text-sm font-semibold text-primary">Enter the lab →</span>
+          </Link>
+
           {/* Stats */}
           <motion.div
             initial={{ opacity: 0 }}

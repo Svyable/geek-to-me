@@ -2,10 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route } from "react-router-dom";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { ClipboardTrayProvider } from "@/components/ClipboardTray";
 import Index from "./pages/Index";
+import LabPage from "./pages/LabPage";
 import AlphabetPage from "./pages/AlphabetPage";
 import LetterPage from "./pages/LetterPage";
 import SymbolsPage from "./pages/SymbolsPage";
@@ -26,7 +27,7 @@ const App = () => (
         <ClipboardTrayProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
+          <HashRouter>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/alphabet" element={<AlphabetPage />} />
@@ -35,12 +36,13 @@ const App = () => (
               <Route path="/symbol/:slug" element={<SymbolPage />} />
               <Route path="/latin" element={<LatinPage />} />
               <Route path="/latin/:slug" element={<LatinDetailPage />} />
+              <Route path="/lab" element={<LabPage />} />
               <Route path="/quiz" element={<QuizPage />} />
               <Route path="/timeline" element={<TimelinePage />} />
               <Route path="/keyboard" element={<KeyboardPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </BrowserRouter>
+          </HashRouter>
         </ClipboardTrayProvider>
       </TooltipProvider>
     </I18nProvider>

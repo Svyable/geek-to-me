@@ -1,0 +1,32 @@
+# Geek to Me · α → ∞
+
+A free, open-source reference and interactive atlas of mathematical notation. Originally developed as [chedawg/greektome](https://github.com/chedawg/greektome); source imported from commit [56d8178](https://github.com/chedawg/greektome/commit/56d8178e23813d9e8bbaeea94fa10c0c911944bb). The original dark/cyan visual language, split-flap equation ticker, matrix rain, nine locales, reference data, quizzes, keyboard, timelines and Lean panels are preserved.
+
+## Run locally
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+Vite generates a complete static site in `docs/`, including `index.html`, local JS/CSS assets and `.nojekyll`. It requires no application server, database, API keys or paid hosting. External Google Fonts fall back to system fonts. The source remains in `src/`; never hand-edit generated assets. Hash routing allows refreshable deep links on Pages without redirects.
+
+## Publish on GitHub Pages
+
+In [Settings → Pages](https://github.com/Svyable/geek-to-me/settings/pages), select **Deploy from a branch**, **main**, **/docs**, Save. Commit the generated `docs/` alongside source changes. The expected site URL is https://svyable.github.io/geek-to-me/. GitHub Pages branch builds are not automatically triggered by commits made with the default Actions token; after initial build, enable Pages, and for subsequent updates push the regenerated docs with your own authenticated Git account (or adopt the official Pages deployment workflow separately).
+
+## Notation Lab
+
+Visit `#/lab`: complex rotation, Fourier/Gibbs, exact finite countermodels, prime counting, evidence-linked Lean snippets and a bounded Unicode-to-LaTeX workbench. The English lab is additive; the existing locale system is unchanged.
+
+## Research and editorial standards
+
+- Mathematical definitions are contextual. Distinguish a symbol, a typed expression and a theorem.
+- Numerical plots illustrate; finite countermodels can refute universal claims; only a proof establishes the general theorem.
+- Pinned upstream Lean references are not a claim that a local browser ran Lean.
+- Starter code is illustrative and is not a verified formalization.
+- Contributions should include references, explicit assumptions, reproducible experiments and tests.
+
+See [ROADMAP.md](ROADMAP.md) for scoped future work. MIT license in this repository; preserve the original project attribution and third-party dependency licenses. No secret environment files are imported.
