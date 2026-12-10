@@ -9,7 +9,8 @@ export type Parameters={a:number;b:number;n:number};
 type TextCell={id:string;kind:TextKind;text:string};
 type ReferenceCell={id:string;kind:"reference";nodeId:string;note:string};
 type ExperimentCell={id:string;kind:"experiment";experiment:ExperimentId;parameters:Parameters;executed?:Parameters};
-export type Cell=TextCell|ReferenceCell|ExperimentCell;
+type FormalReplayCell={id:string;kind:"formal-replay";proofId:"cantor-diagonal-v1"};
+export type Cell=TextCell|ReferenceCell|ExperimentCell|FormalReplayCell;
 export type Notebook={schemaVersion:1;id:string;title:string;cells:Cell[]};
 export const limits={notebooks:20,cells:100,text:20000,importBytes:2000000};
 export const experimentLabels:Record<ExperimentId,string>={"logistic-orbit-v1":"Logistic map · finite orbit","periodic-heat-v1":"Periodic heat · variance decay"};
@@ -49,6 +50,7 @@ export function parseNotebook(raw:unknown):Notebook{
   seen.add(c.id);
   if(textKinds.includes(c.kind as TextKind)&&str(c.text))return {id:c.id,kind:c.kind as TextKind,text:c.text};
   if(c.kind==="reference"&&str(c.nodeId,20000)&&c.nodeId.length>0&&str(c.note))return {id:c.id,kind:"reference",nodeId:c.nodeId,note:c.note};
+  if(c.kind==="formal-replay"&&c.proofId==="cantor-diagonal-v1")return {id:c.id,kind:"formal-replay",proofId:c.proofId};
   const experiment=experiments.find(e=>e===c.experiment);
   if(c.kind==="experiment"&&experiment&&validParameters(experiment,c.parameters)){
    if(c.executed!==undefined&&!validParameters(experiment,c.executed))throw Error("Invalid saved execution parameters.");

@@ -1,0 +1,3 @@
+# Formal replay, v1
+
+The first exact theorem is the binary-sequence form of Cantor diagonalization. Lean 4.19.0 checks the theorem and explicit required statement; warnings are errors and axioms are audited. Run bash scripts/replay-proof.sh /tmp/proof-replay-v1.json. The official versioned release archive's actual SHA-256 is recorded, not independently pinned. The website publishes the record only after successful replay in Pages CI. The browser compares the bundled source hash; this is not a signed attestation or live Lean execution. Notebook references cannot set certified status, and no other graph assertion or notebook cell inherits proof status. Only checked-in code is executed.
