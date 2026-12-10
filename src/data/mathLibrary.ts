@@ -2,6 +2,7 @@
 import { expandedLibraryEntries } from "./mathLibraryExpansion";
 import { courseLibraryEntries } from "./courseLibrary";
 import { researchClassics } from "./researchClassics";
+import { advancedStudyEntries } from "./advancedStudyLibrary";
 export const libraryShelves = ["Rare books & manuscripts","Formal mathematics","Computational mathematics","Reference & research","Open textbooks","Reference chapters","Open courses","Our open-source projects"] as const;
 export type LibraryShelf = typeof libraryShelves[number];
 export interface LibraryEntry { shelf: LibraryShelf; title: string; creator: string; edition: string; provider: string; url: string; description: string; glyph: string; }
@@ -458,7 +459,8 @@ export const libraryEntries: LibraryEntry[] = [
   },
   ...expandedLibraryEntries,
   ...courseLibraryEntries,
-  ...researchClassics
+  ...researchClassics,
+  ...advancedStudyEntries
 ];
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const searchIndex = libraryEntries.map(entry => ({ entry, text: normalize(Object.values(entry).join(" ")) }));

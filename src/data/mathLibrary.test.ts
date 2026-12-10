@@ -37,3 +37,12 @@ describe("historical and research reading",()=>{
     expect(searchLibrary("measure theory","Open textbooks").some(e=>e.creator==="Terence Tao")).toBe(true);
   });
 });
+
+describe("advanced study shelf",()=>{
+  it("finds direct computational, analytic and formal learning resources",()=>{
+    expect(searchLibrary("fundamentals numerical computation").some(e=>e.url==="https://fncbook.com/")).toBe(true);
+    expect(searchLibrary("functional analysis lecture").some(e=>e.provider==="MIT OpenCourseWare")).toBe(true);
+    expect(searchLibrary("mathematics in lean","Formal mathematics").some(e=>e.url==="https://leanprover-community.github.io/mathematics_in_lean/")).toBe(true);
+    expect(searchLibrary("propositions proofs","Formal mathematics").some(e=>e.edition.includes("chapter"))).toBe(true);
+  });
+});
