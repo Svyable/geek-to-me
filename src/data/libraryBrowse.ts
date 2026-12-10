@@ -1,5 +1,12 @@
 import { libraryShelves, searchLibrary, type LibraryShelf } from "./mathLibrary";
-import { readingsForObject } from "./atlasGraph";
+import { readingRelations, readingsForObject } from "./atlasGraph";
+import { atlasObjects } from "./mathAtlas";
+
+/** Only objects with at least one resolved curated source, in alphabetical order. */
+export function readingListOptions() {
+  const ids = new Set(readingRelations.map(edge=>edge.objectId));
+  return atlasObjects.filter(object=>ids.has(object.id)).map(object=>({id:object.id,name:object.name,count:readingsForObject(object.id).length})).filter(option=>option.count>0).sort((a,b)=>a.name.localeCompare(b.name));
+}
 
 export type LibraryFilters = {
   query: string;
