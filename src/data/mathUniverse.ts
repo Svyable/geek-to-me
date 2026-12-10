@@ -1,9 +1,10 @@
-import { atlasObjects, atlasPath } from "./mathAtlas";
-import { readingRelations } from "./atlasGraph";
+import { atlasObjects, atlasPath } from "./atlasSeed";
+import { readingRelations } from "./readingSeed";
 import { libraryEntries } from "./mathLibrary";
 import { greekLetters } from "./greekLetters";
 import { mathSymbols } from "./mathSymbols";
 import { latinLetters } from "./latinLetters";
+import { createGraph,makeRelationship,type GraphNode,type RelationshipKind,type EvidenceStatus,type NodeKind as GraphKind } from "./knowledgeGraph";
 import { leanEquations } from "./leanEquations";
 
 export const nodeKinds = ["object", "notation", "field", "person", "history", "experiment", "formal-evidence", "reading", "application", "open-problem", "expression", "meaning"] as const;
@@ -13,6 +14,10 @@ export type RelationKind = "references-definition" | "references-notation" | "in
 export type UniverseEdge = { id: string; from: string; to: string; kind: RelationKind; evidence: string; source?: string; status: "catalogue" | "source-linked" | "upstream-formal-reference" };
 const key = (kind: string, value: string) => kind + ":" + value;
 export const universePath = (id?: string) => "/universe" + (id ? "?node=" + encodeURIComponent(id) : "");
+export const routeModes = ["all","sourced","outgoing"] as const;
+export type RouteMode = typeof routeModes[number];
+export function readRouteMode(value:string|null):RouteMode {return routeModes.find(m=>m===value)??"all";}
+export function universeJourneyPath(from:string,to:string,mode:RouteMode="all") {const params=new URLSearchParams({node:from,to,mode});return "/universe?"+params.toString();}
 export const objectNodeId = (id: string) => key("object", id);
 export const notationId = (path: string) => key("notation", path);
 export const readingNodeId = (url:string) => key("reading",url);
@@ -49,7 +54,7 @@ export function indexUniverse(nodes: UniverseNode[], edges: UniverseEdge[]) {
     return [...result.values()];
   };
   /** Unweighted navigation path, not a mathematical proof. Bounded search. */
-  function path(from: string, to: string, limit = 10000): string[] | undefined {
+  function path(from: string, to: string, limit = 10000, allow: (edge: UniverseEdge, current:string)=>boolean = ()=>true): string[] | undefined {
     if (!byId.has(from) || !byId.has(to) || limit < 1) return;
     const queue = [from];
     const previous = new Map<string, string | null>([[from, null]]);
@@ -61,12 +66,19 @@ export function indexUniverse(nodes: UniverseNode[], edges: UniverseEdge[]) {
         return result.reverse();
       }
       for (const edge of incident.get(current) ?? []) {
+        if (!allow(edge,current)) continue;
         const other = edge.from === current ? edge.to : edge.from;
         if (!previous.has(other) && previous.size < limit) { previous.set(other, current); queue.push(other); }
       }
     }
   }
-  return { byId, incident, neighbors, path };
+  function journey(from:string,to:string,mode:RouteMode="all",limit=10000) {
+    const allow=(edge:UniverseEdge,current:string)=>mode==="sourced"?edge.status!=="catalogue"&&!!edge.source:mode==="outgoing"?edge.from===current:true;
+    const ids=path(from,to,limit,allow);
+    if(!ids)return undefined;
+    return {ids,steps:ids.slice(1).map((next,i)=>({from:ids[i],to:next,edges:(incident.get(ids[i])??[]).filter(edge=>(edge.from===next||edge.to===next)&&allow(edge,ids[i]))}))};
+  }
+  return { byId, incident, neighbors, path, journey };
 }
 
 const nodes = new Map<string, UniverseNode>();
@@ -94,7 +106,6 @@ for (const s of latinLetters) {
   const id=notation("/latin/"+s.slug,s.name,s.lower,s.description);
   connect(id,field(s.category),"in-field","Existing notation catalogue category");
 }
-
 // Scale the graph using already-authored catalogue records. Exact expression
 // strings are lexical hubs only: identical strings need not mean the same thing.
 // The meaning nodes retain their source page, domain and authored role.
@@ -143,6 +154,7 @@ for(const s of latinLetters) {
   for(const use of s.uses) contextualMeaning(path,use.domain,s.lower+"/"+s.upper,use.meaning,use.example);
   for(const ex of s.equations) breakdown(path,ex);
 }
+
 
 for (const o of atlasObjects) {
   const id=add({id:objectNodeId(o.id),kind:"object",title:o.name,description:o.summary,route:atlasPath(o.id)});
@@ -195,14 +207,79 @@ const application=add({id:key("application","heat-conduction"),kind:"application
 connect(objectNodeId("heat"),application,"applied-in","Fourier's mathematical theory of heat conduction.", "https://digitalcollections.hkust.edu.hk/Detail/objects/b458351");
 connect(objectNodeId("heat"),key("open-problem","navier-stokes"),"frontier-context","Both concern PDEs and diffusion terms; heat equation solvability does not settle the nonlinear fluid problem.",navier);
 
+// V3 is compiled from the same authoritative seed as the existing universe.
+// Existing node IDs and legacy exports are deliberately preserved.
+const sourceRoot="https://github.com/Svyable/geek-to-me/blob/d60854060b8957f1693e6c11d3dbe87c9e3940c6/";
+const objectKinds=new Map(atlasObjects.map(o=>[objectNodeId(o.id),o.kind]));
+const graphKind=(n:UniverseNode):GraphKind=>{
+  if(n.kind==="object"){const k=objectKinds.get(n.id);return k==="definition"?"definition":k==="theorem"?"theorem":"equation";}
+  const mapping:Record<Exclude<NodeKind,"object">,GraphKind>={notation:"symbol",field:"field",person:"person",history:"event",experiment:"experiment","formal-evidence":"formalization",reading:"source",application:"application","open-problem":"conjecture",expression:"expression",meaning:"contextual-meaning"};
+  return mapping[n.kind];
+};
+const graphNodes:GraphNode[]=[...nodes.values()].map(n=>({id:n.id,kind:graphKind(n),label:n.title,description:n.description,route:n.route,url:n.source,payloadRef:n.id}));
+const kindById=new Map(graphNodes.map(n=>[n.id,n.kind]));
+function semanticKind(edge:UniverseEdge):RelationshipKind{
+  switch(edge.kind){
+    case "references-definition":return kindById.get(edge.to)==="definition"?"defined_by":"references_component";
+    case "references-notation":return "uses_symbol";
+    case "in-field":return "in_field";
+    case "curated-context":return "related_to";
+    case "historical-context":case "person-context":return "historically_associated_with";
+    case "illustrated-by":return "illustrated_by";
+    case "formal-reference":return "formalized_as";
+    case "reading-context":return "documented_by";
+    case "applied-in":return "applied_in";
+    case "frontier-context":return "frontier_context";
+    case "catalogue-example":return "catalogue_example";
+    case "contextual-meaning":return "contextual_meaning";
+    case "illustrates-meaning":return "illustrates_meaning";
+  }
+}
+const assertionByLegacyId=new Map<string,ReturnType<typeof makeRelationship>>();
+const uniqueAssertions=new Map<string,ReturnType<typeof makeRelationship>>();
+for(const edge of edges.values()){
+  const kind=semanticKind(edge);
+  const status:EvidenceStatus=edge.status==="upstream-formal-reference"?"upstream-reference":edge.kind==="illustrated-by"||edge.kind==="formal-reference"?"illustrative":edge.source?"sourced":"editorial";
+  const assumptions=[edge.kind==="references-notation"?"Contextual notation only; shared glyphs do not imply equivalence.":edge.kind==="formal-reference"?"Existing representation; local example not replayed.":edge.kind==="applied-in"?"Application is subject to the mathematical model's scope.":"Recorded navigation relationship; no logical entailment asserted."];
+  const catalogueEdge=["catalogue-example","contextual-meaning","illustrates-meaning"].includes(edge.kind);
+  const origin=nodes.get(edge.from)?.route??"";
+  const catalogueFile=origin.startsWith("/letter/")?"greekLetters.ts":origin.startsWith("/latin/")?"latinLetters.ts":"mathSymbols.ts";
+  const registryProvenance=catalogueEdge?{source:sourceRoot+"src/data/"+catalogueFile,locator:origin||edge.id,description:"Inherited catalogue entry; not individually verified."}:{source:sourceRoot+"src/data/mathUniverse.ts",locator:edge.id,description:"Pinned source registry."};
+  if(catalogueEdge)assumptions.push("Lexical or editorial context only; not a proof or semantic equivalence.");
+  const assertion=makeRelationship({from:edge.from,to:edge.to,kind,claim:edge.evidence,evidenceStatus:status,assumptions,provenance:[registryProvenance,...(edge.source?[{source:edge.source,locator:"Linked reference",description:edge.evidence}]:[])]},edge.kind);
+  if(!uniqueAssertions.has(assertion.id))uniqueAssertions.set(assertion.id,assertion);
+  assertionByLegacyId.set(edge.id,uniqueAssertions.get(assertion.id)!);
+}
+export const canonicalGraph=createGraph({schemaVersion:3,nodes:graphNodes,relationships:[...uniqueAssertions.values()]});
+export function canonicalAssertion(legacyId:string){return assertionByLegacyId.get(legacyId);}
+export function canonicalGraphSnapshot(){return canonicalGraph.data;}
+export function graphObjectsForNotation(path:string){
+  return canonicalGraph.incoming(notationId(path),"uses_symbol").map(e=>canonicalGraph.node(e.from)!).filter(n=>n.id.startsWith("object:"));
+}
+export function graphObjectNeighbors(id:string){
+  const root=objectNodeId(id);
+  const relevant=["defined_by","references_component","related_to"] as const;
+  const direct=relevant.flatMap(k=>canonicalGraph.neighbors(root,k));
+  const notation=canonicalGraph.neighbors(root,"uses_symbol").flatMap(n=>canonicalGraph.neighbors(n.id,"uses_symbol"));
+  return [...new Set([...direct,...notation].filter(n=>n.id.startsWith("object:")&&n.id!==root).map(n=>n.id))];
+}
 export const universeNodes = [...nodes.values()];
 export const universeEdges = [...edges.values()];
 export const unresolvedUniverseReferences = unresolved;
 export const universe = indexUniverse(universeNodes,universeEdges);
-const searchText = new Map(universeNodes.map(n=>[n.id,[n.title,n.description,n.glyph??"",n.kind].join(" ").toLowerCase()]));
+const normalizeSearch = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const readingMetadata = new Map(libraryEntries.map(entry=>[readingNodeId(entry.url),[entry.creator,entry.edition,entry.provider,entry.shelf].join(" ")]));
+const searchIndex = universeNodes.map((node,order)=>({
+  node,order,title:normalizeSearch(node.title),glyph:normalizeSearch(node.glyph??""),
+  text:normalizeSearch([node.title,node.description,node.glyph??"",node.kind,readingMetadata.get(node.id)??""].join(" ")),
+}));
+/** Exact titles and symbols outrank incidental mentions; ties retain catalogue order. */
 export function searchUniverse(query:string, kind?: NodeKind) {
-  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  return universeNodes.filter(n=>(!kind||n.kind===kind)&&terms.every(term=>searchText.get(n.id)!.includes(term)));
+  const normalized=normalizeSearch(query), terms=normalized.split(/\s+/).filter(Boolean);
+  const candidates=searchIndex.filter(e=>(!kind||e.node.kind===kind)&&terms.every(term=>e.text.includes(term)));
+  if(!normalized) return candidates.map(e=>e.node);
+  const score=(e:typeof searchIndex[number])=>e.title===normalized||e.glyph===normalized?0:e.title.startsWith(normalized)?1:terms.every(t=>e.title.includes(t))?2:3;
+  return candidates.sort((a,b)=>score(a)-score(b)||a.order-b.order).map(e=>e.node);
 }
 export function universeSnapshot() {
   return {schemaVersion:1,semantics:"Navigation graph; catalogue and sourced context do not establish logical dependencies or proofs.",nodes:universeNodes,edges:universeEdges,unresolvedReferences:unresolved};

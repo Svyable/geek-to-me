@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expressionNodeId, meaningNodeId, notationId, summarizeUniverse, indexUniverse, nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, type UniverseNode, type UniverseEdge } from "./mathUniverse";
+import { expressionNodeId, meaningNodeId, notationId, universeJourneyPath, readRouteMode, summarizeUniverse, indexUniverse, nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, type UniverseNode, type UniverseEdge } from "./mathUniverse";
 import { atlasObjects } from "./mathAtlas";
 import { libraryEntries } from "./mathLibrary";
 import { readingRelations } from "./atlasGraph";
@@ -53,6 +53,19 @@ describe("mathematical universe",()=>{
     expect(universe.path(pi,euler,1)).toBeUndefined();
     expect(universe.neighbors(euler).some(n=>n.node.kind==="formal-evidence")).toBe(true);
   });
+  it("filters journey traversal by evidence and direction and preserves actual edge records",()=>{
+    const nodes:UniverseNode[]=["a","b","c"].map(id=>({id,kind:"object",title:id,description:"fixture"}));
+    const edges:UniverseEdge[]=[{id:"ab",from:"a",to:"b",kind:"curated-context",evidence:"context",status:"catalogue"},{id:"ac",from:"a",to:"c",kind:"curated-context",evidence:"source A",status:"source-linked",source:"https://example.org/a"},{id:"cb",from:"c",to:"b",kind:"curated-context",evidence:"source B",status:"source-linked",source:"https://example.org/b"}];
+    const graph=indexUniverse(nodes,edges);
+    expect(graph.journey("a","b")?.ids).toEqual(["a","b"]);
+    expect(graph.journey("a","b","sourced")?.ids).toEqual(["a","c","b"]);
+    expect(graph.journey("a","b","sourced")?.steps.map(s=>s.edges[0].id)).toEqual(["ac","cb"]);
+    expect(graph.journey("b","a","outgoing")).toBeUndefined();
+    expect(graph.journey("a","b","sourced",2)).toBeUndefined();
+    expect(graph.journey("b","b")?.steps).toEqual([]);
+    const params=new URLSearchParams(universeJourneyPath("notation:/letter/pi","reading:https://example.org/a?x=1","sourced").split("?")[1]);
+    expect(params.get("node")).toBe("notation:/letter/pi");expect(params.get("to")).toBe("reading:https://example.org/a?x=1");expect(readRouteMode(params.get("mode"))).toBe("sourced");expect(readRouteMode("bad")).toBe("all");
+  });
   it("preserves all evidence types in a portable export",()=>{
     const snapshot=JSON.parse(JSON.stringify(universeSnapshot()));
     expect(snapshot.schemaVersion).toBe(1);
@@ -88,5 +101,18 @@ describe("mathematical universe",()=>{
     expect(edges).toHaveLength(9999);
     expect(()=>indexUniverse(nodes,[...edges,edges[0]])).toThrow("Invalid edge");
     expect(()=>indexUniverse(nodes,[{...edges[0],to:"unknown"}])).toThrow("Invalid edge");
+  });
+});
+
+describe("universe search relevance",()=>{
+  it("ranks an exact symbol or title above incidental references",()=>{
+    expect(searchUniverse("π","notation")[0]?.id).toBe("notation:/letter/pi");
+    expect(searchUniverse(universe.byId.get(objectNodeId("euler-identity"))!.title,"object")[0]?.id).toBe(objectNodeId("euler-identity"));
+  });
+  it("indexes library authors, editions and custodians and folds accents",()=>{
+    expect(searchUniverse("Newton Cambridge","reading").some(n=>n.source==="https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001/1")).toBe(true);
+    expect(searchUniverse("theorie chaleur","reading").some(n=>n.title.includes("Théorie"))).toBe(true);
+    expect(searchUniverse("Newton Cambridge","notation")).toEqual([]);
+    expect(searchUniverse("")).toEqual(universeNodes);
   });
 });
