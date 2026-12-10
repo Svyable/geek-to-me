@@ -1,3 +1,4 @@
+import MaithCompanion from "@/components/MaithCompanion";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { greekLetters } from "@/data/greekLetters";
@@ -595,6 +596,7 @@ const Index = () => {
         <div className="mt-6 text-center"><Link to="/atlas" className="inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Explore the interconnected mathematical atlas →</Link></div>
       </section>
 
+      <div className="mx-auto max-w-5xl px-4"><MaithCompanion/></div>
       {/* ═══════ DOMAIN CARDS ═══════ */}
       <section className="bg-secondary/20 border-y border-border">
         <div className="mx-auto max-w-5xl px-4 py-20">
