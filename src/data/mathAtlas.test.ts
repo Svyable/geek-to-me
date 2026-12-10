@@ -55,6 +55,11 @@ describe("mathematical atlas", () => {
     for(const id of ["mass-energy","gravitation","gauss","ampere","faraday","boltzmann","euler-lagrange","schrodinger","einstein-field"]){const o=atlasObject(id);expect(o?.experiment).toBe("physics-lab");expect(o?.history.length).toBeGreaterThan(0);}
     for(const id of ["maximum-modulus","eventual-domination","dominating-number"])expect(atlasObject(id)?.experiment).toBe("research-lab");
   });
+  it("covers every current atlas object with a linked experiment", () => {
+    expect(atlasObjects.filter(o=>!o.experiment)).toEqual([]);
+    expect(atlasObject("growth-theorem")?.experiment).toBe("growth-witness");
+    expect(atlasObject("comparison-514")?.experiment).toBe("growth-witness");
+  });
   it("round trips the five shareable lens links", () => {
     for(const lens of atlasLenses)expect(readAtlasLens(new URL(atlasPath("euler-identity",lens),"https://example.org").searchParams.get("lens"))).toBe(lens);
     expect(readAtlasLens("invalid")).toBe("anatomy");
