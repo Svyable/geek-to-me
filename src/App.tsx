@@ -8,6 +8,7 @@ import { ClipboardTrayProvider } from "@/components/ClipboardTray";
 import Index from "./pages/Index";
 import LabPage from "./pages/LabPage";
 import MathAtlasPage from "./pages/MathAtlasPage";
+import UniversePage from "./pages/UniversePage";
 import MathLibraryPage from "./pages/MathLibraryPage";
 import AlphabetPage from "./pages/AlphabetPage";
 import LetterPage from "./pages/LetterPage";
@@ -40,6 +41,7 @@ const App = () => (
               <Route path="/latin/:slug" element={<LatinDetailPage />} />
               <Route path="/lab" element={<LabPage />} />
               <Route path="/library" element={<MathLibraryPage />} />
+              <Route path="/universe" element={<UniversePage />} />
               <Route path="/atlas" element={<MathAtlasPage />} />
               <Route path="/atlas/:id" element={<MathAtlasPage />} />
               <Route path="/quiz" element={<QuizPage />} />
