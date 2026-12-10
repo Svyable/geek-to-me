@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { graphSnapshot, objectsForReading } from "@/data/atlasGraph";
+import { atlasPath } from "@/data/mathAtlas";
 import ThemeToggle from "@/components/ThemeToggle";
 import { libraryEntries, libraryShelves, searchLibrary, type LibraryShelf } from "@/data/mathLibrary";
+
+function downloadGraph() {
+  const url=URL.createObjectURL(new Blob([JSON.stringify(graphSnapshot(),null,2)],{type:"application/json"}));
+  const link=document.createElement("a");link.href=url;link.download="mathematical-atlas-v1.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 
 const palette = ["#54382c", "#314b54", "#423b59", "#4d5335", "#603b40", "#343f58"];
 export default function MathLibraryPage() {
@@ -17,7 +24,7 @@ export default function MathLibraryPage() {
       <p className="text-xs text-muted-foreground">English catalogue · free to browse · no account required. Book jackets are original typographic designs, not images of the archival copies.</p>
       <label className="block max-w-2xl text-sm font-medium">Search the library<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Newton, Lean, primes, geometry…" className="mt-2 block w-full rounded-lg border border-border bg-card px-4 py-3"/></label>
       <nav aria-label="Library shelves" className="flex flex-wrap gap-2">{(["All shelves", ...libraryShelves] as const).map(s=><button key={s} aria-pressed={shelf===s} onClick={()=>setShelf(s)} className={"rounded-full border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-primary "+(shelf===s?"border-primary bg-primary/10 text-primary":"border-border bg-card")}>{s}</button>)}</nav>
-      <p role="status" className="text-sm text-muted-foreground">{results.length} of {libraryEntries.length} works</p></section>
+      <div className="flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted-foreground">{results.length} of {libraryEntries.length} works</p><button className="rounded-lg border border-border px-3 py-2 text-sm text-primary" onClick={downloadGraph}>Export open catalogue + Atlas graph (JSON)</button></div></section>
       {!results.length && <p className="rounded-xl border border-border p-5">No matching works. <button className="text-primary underline" onClick={()=>{setQuery("");setShelf("All shelves");}}>Clear filters</button></p>}
       {libraryShelves.map(s=>{const items=results.filter(e=>e.shelf===s);return items.length>0&&<section key={s} className="mb-12">
         <h2 className="mb-4 font-serif text-2xl font-semibold">{s}</h2>
@@ -31,7 +38,7 @@ export default function MathLibraryPage() {
               </div>
               <p className="mt-3 text-xs font-medium text-primary break-words">{e.provider} ↗</p>
             </a>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{e.description}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{e.description}</p>{objectsForReading(e.url).length>0&&<div className="mt-3 space-y-1 border-t border-border pt-2"><p className="text-xs font-semibold">Explore in the Atlas</p>{objectsForReading(e.url).map(({object,relation})=><Link key={object.id} className="block text-xs text-primary underline" to={atlasPath(object.id,relation.kind==="historical-context"?"history":"anatomy")}>{object.name} →</Link>)}</div>}
           </article>)}
         </div>
       </section>})}
