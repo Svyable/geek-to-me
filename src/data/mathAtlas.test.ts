@@ -30,6 +30,8 @@ describe("mathematical atlas", () => {
     expect(atlasNeighbors("growth-theorem").map(x=>x.id)).toContain("dominating-number");
     expect(atlasObject("euler-identity")?.history.length).toBeGreaterThan(0);
     expect(atlasObject("mass-energy")?.history).toEqual([]);
+    expect(atlasObject("heat")?.experiment).toBe("heat-spectrum");
+    expect(atlasObject("fourier")?.experiment).toBe("fourier-series");
   });
   it("round trips the five shareable lens links", () => {
     for(const lens of atlasLenses)expect(readAtlasLens(new URL(atlasPath("euler-identity",lens),"https://example.org").searchParams.get("lens"))).toBe(lens);

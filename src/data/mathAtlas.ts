@@ -4,7 +4,7 @@ export type AtlasLens = typeof atlasLenses[number];
 type Source = { date: string; text: string; source: string };
 type Person = { name: string; role: string; source: string };
 type Reference = { label: string; path: string };
-type Curated = { history: Source[]; people: Person[]; references?: Reference[]; experiment?: "complex-plane" | "fourier-series"; related?: string[] };
+type Curated = { history: Source[]; people: Person[]; references?: Reference[]; experiment?: "complex-plane" | "fourier-series" | "heat-spectrum"; related?: string[] };
 const fourierHistory = [
   { date:"1807", text:"Fourier presented work on heat propagation to the Institut de France.", source:"https://mathshistory.st-andrews.ac.uk/Extras/Grattan-Guinness_books/" },
   { date:"1822", text:"His Analytical Theory of Heat was published, developing trigonometric series in the study of heat conduction. This is historical context for modern Fourier analysis, not a priority claim for the modern transform notation.", source:"https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/" },
@@ -17,7 +17,7 @@ const curated: Record<string, Curated> = {
     experiment:"complex-plane",related:["fourier"],
   },
   fourier: {history:fourierHistory,people:fourierPeople,experiment:"fourier-series",related:["euler","heat"],references:[{label:"Complex exponential base",path:"/latin/e-constant"},{label:"Imaginary unit",path:"/latin/i-imaginary"},{label:"Circle constant",path:"/letter/pi"},{label:"Integral",path:"/symbol/integral"},{label:"Frequency variable ξ",path:"/letter/xi"}]},
-  heat: {history:fourierHistory,people:fourierPeople,experiment:"fourier-series",related:["fourier"],references:[{label:"Partial derivative",path:"/symbol/partial-derivative"},{label:"Thermal diffusivity α",path:"/letter/alpha"},{label:"Nabla operator in the Laplacian",path:"/symbol/nabla"}]},
+  heat: {history:fourierHistory,people:fourierPeople,experiment:"heat-spectrum",related:["fourier"],references:[{label:"Partial derivative",path:"/symbol/partial-derivative"},{label:"Thermal diffusivity α",path:"/letter/alpha"},{label:"Nabla operator in the Laplacian",path:"/symbol/nabla"}]},
 };
 const stableId = (id: string) => id==="euler"?"euler-identity":id;
 export const atlasObjects = anatomyEquations.map(specimen => {
