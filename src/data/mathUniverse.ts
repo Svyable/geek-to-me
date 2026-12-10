@@ -13,6 +13,10 @@ export type RelationKind = "references-definition" | "references-notation" | "in
 export type UniverseEdge = { id: string; from: string; to: string; kind: RelationKind; evidence: string; source?: string; status: "catalogue" | "source-linked" | "upstream-formal-reference" };
 const key = (kind: string, value: string) => kind + ":" + value;
 export const universePath = (id?: string) => "/universe" + (id ? "?node=" + encodeURIComponent(id) : "");
+export const routeModes = ["all","sourced","outgoing"] as const;
+export type RouteMode = typeof routeModes[number];
+export function readRouteMode(value:string|null):RouteMode {return routeModes.find(m=>m===value)??"all";}
+export function universeJourneyPath(from:string,to:string,mode:RouteMode="all") {const params=new URLSearchParams({node:from,to,mode});return "/universe?"+params.toString();}
 export const objectNodeId = (id: string) => key("object", id);
 export const notationId = (path: string) => key("notation", path);
 export const readingNodeId = (url:string) => key("reading",url);
@@ -49,7 +53,7 @@ export function indexUniverse(nodes: UniverseNode[], edges: UniverseEdge[]) {
     return [...result.values()];
   };
   /** Unweighted navigation path, not a mathematical proof. Bounded search. */
-  function path(from: string, to: string, limit = 10000): string[] | undefined {
+  function path(from: string, to: string, limit = 10000, allow: (edge: UniverseEdge, current:string)=>boolean = ()=>true): string[] | undefined {
     if (!byId.has(from) || !byId.has(to) || limit < 1) return;
     const queue = [from];
     const previous = new Map<string, string | null>([[from, null]]);
@@ -61,12 +65,19 @@ export function indexUniverse(nodes: UniverseNode[], edges: UniverseEdge[]) {
         return result.reverse();
       }
       for (const edge of incident.get(current) ?? []) {
+        if (!allow(edge,current)) continue;
         const other = edge.from === current ? edge.to : edge.from;
         if (!previous.has(other) && previous.size < limit) { previous.set(other, current); queue.push(other); }
       }
     }
   }
-  return { byId, incident, neighbors, path };
+  function journey(from:string,to:string,mode:RouteMode="all",limit=10000) {
+    const allow=(edge:UniverseEdge,current:string)=>mode==="sourced"?edge.status!=="catalogue"&&!!edge.source:mode==="outgoing"?edge.from===current:true;
+    const ids=path(from,to,limit,allow);
+    if(!ids)return undefined;
+    return {ids,steps:ids.slice(1).map((next,i)=>({from:ids[i],to:next,edges:(incident.get(ids[i])??[]).filter(edge=>(edge.from===next||edge.to===next)&&allow(edge,ids[i]))}))};
+  }
+  return { byId, incident, neighbors, path, journey };
 }
 
 const nodes = new Map<string, UniverseNode>();
