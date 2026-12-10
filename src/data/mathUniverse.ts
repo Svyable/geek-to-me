@@ -160,10 +160,19 @@ export const universeNodes = [...nodes.values()];
 export const universeEdges = [...edges.values()];
 export const unresolvedUniverseReferences = unresolved;
 export const universe = indexUniverse(universeNodes,universeEdges);
-const searchText = new Map(universeNodes.map(n=>[n.id,[n.title,n.description,n.glyph??"",n.kind].join(" ").toLowerCase()]));
+const normalizeSearch = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const readingMetadata = new Map(libraryEntries.map(entry=>[readingNodeId(entry.url),[entry.creator,entry.edition,entry.provider,entry.shelf].join(" ")]));
+const searchIndex = universeNodes.map((node,order)=>({
+  node,order,title:normalizeSearch(node.title),glyph:normalizeSearch(node.glyph??""),
+  text:normalizeSearch([node.title,node.description,node.glyph??"",node.kind,readingMetadata.get(node.id)??""].join(" ")),
+}));
+/** Exact titles and symbols outrank incidental mentions; ties retain catalogue order. */
 export function searchUniverse(query:string, kind?: NodeKind) {
-  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  return universeNodes.filter(n=>(!kind||n.kind===kind)&&terms.every(term=>searchText.get(n.id)!.includes(term)));
+  const normalized=normalizeSearch(query), terms=normalized.split(/\s+/).filter(Boolean);
+  const candidates=searchIndex.filter(e=>(!kind||e.node.kind===kind)&&terms.every(term=>e.text.includes(term)));
+  if(!normalized) return candidates.map(e=>e.node);
+  const score=(e:typeof searchIndex[number])=>e.title===normalized||e.glyph===normalized?0:e.title.startsWith(normalized)?1:terms.every(t=>e.title.includes(t))?2:3;
+  return candidates.sort((a,b)=>score(a)-score(b)||a.order-b.order).map(e=>e.node);
 }
 export function universeSnapshot() {
   return {schemaVersion:1,semantics:"Navigation graph; catalogue and sourced context do not establish logical dependencies or proofs.",nodes:universeNodes,edges:universeEdges,unresolvedReferences:unresolved};
