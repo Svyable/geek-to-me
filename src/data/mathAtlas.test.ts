@@ -41,6 +41,10 @@ describe("mathematical atlas", () => {
     expect(atlasNeighbors("real-line-heat-kernel").map(x=>x.id)).toContain("brownian-marginal");
     for(const id of ["standard-normal-density","real-line-heat-kernel","brownian-marginal"])expect(atlasObject(id)?.experiment).toBe("diffusion-bridge");
   });
+  it("connects the deterministic chaos objects and stochastic contrast", () => {
+    for(const id of ["logistic-map","logistic-fixed-point","logistic-lyapunov"])expect(atlasObject(id)?.experiment).toBe("chaos-lab");
+    expect(atlasNeighbors("logistic-map").map(x=>x.id)).toEqual(expect.arrayContaining(["logistic-fixed-point","logistic-lyapunov","brownian-marginal"]));
+  });
   it("round trips the five shareable lens links", () => {
     for(const lens of atlasLenses)expect(readAtlasLens(new URL(atlasPath("euler-identity",lens),"https://example.org").searchParams.get("lens"))).toBe(lens);
     expect(readAtlasLens("invalid")).toBe("anatomy");
