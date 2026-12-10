@@ -7,6 +7,7 @@ import { I18nProvider } from "@/i18n/I18nContext";
 import { ClipboardTrayProvider } from "@/components/ClipboardTray";
 import Index from "./pages/Index";
 import LabPage from "./pages/LabPage";
+import MathAtlasPage from "./pages/MathAtlasPage";
 import AlphabetPage from "./pages/AlphabetPage";
 import LetterPage from "./pages/LetterPage";
 import SymbolsPage from "./pages/SymbolsPage";
@@ -37,6 +38,8 @@ const App = () => (
               <Route path="/latin" element={<LatinPage />} />
               <Route path="/latin/:slug" element={<LatinDetailPage />} />
               <Route path="/lab" element={<LabPage />} />
+              <Route path="/atlas" element={<MathAtlasPage />} />
+              <Route path="/atlas/:id" element={<MathAtlasPage />} />
               <Route path="/quiz" element={<QuizPage />} />
               <Route path="/timeline" element={<TimelinePage />} />
               <Route path="/keyboard" element={<KeyboardPage />} />

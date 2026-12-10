@@ -14,7 +14,7 @@ function MathText({ latex }: { latex: string }) {
 }
 type Leader = { id: string; x: number; y: number; endX: number; endY: number; bend: number };
 
-export default function EquationAnatomy({ initialId = featuredEquationId, featured = false, initiallyExpanded = false }: { initialId?: string; featured?: boolean; initiallyExpanded?: boolean } = {}) {
+export default function EquationAnatomy({ initialId = featuredEquationId, featured = false, initiallyExpanded = false, locked = false }: { initialId?: string; featured?: boolean; initiallyExpanded?: boolean; locked?: boolean } = {}) {
   const [index, setIndex] = useState(() => Math.max(0, anatomyEquations.findIndex(e => e.id === initialId)));
   const [trail, setTrail] = useState<number[]>([]);
   const [level, setLevel] = useState<"intuition" | "math" | "lean">("intuition");
@@ -115,11 +115,11 @@ export default function EquationAnatomy({ initialId = featuredEquationId, featur
       <div><p className="anatomy-kicker"><ScanLine size={15} aria-hidden /> EQUATION ANATOMY / {equation.field}</p>
         <h2 id={uid + "-title"}>{equation.title}</h2>
         <p className="anatomy-intro">{featured && equation.author ? "Featured research / " + equation.author : "Take mathematics apart. See how every piece fits."}</p></div>
-      <label className="anatomy-picker">Specimen
+      {!locked && <label className="anatomy-picker">Specimen
         <select value={index} onChange={e => { setIndex(Number(e.target.value)); setTrail([]); setHovered(null); setLevel("intuition"); setActive(null); setLeaders([]); }}>
           {anatomyEquations.map((item, i) => <option key={item.id} value={i}>{item.title}</option>)}
         </select>
-      </label>
+      </label>}
     </div>
     {trail.length > 0 && <nav className="anatomy-breadcrumb" aria-label="Definition path"><button type="button" onClick={goBack}>← Back to {anatomyEquations[trail[trail.length - 1]].title}</button><span> / {equation.title}</span></nav>}
     <div className="anatomy-toolbar">
