@@ -33,6 +33,13 @@ describe("mathematical atlas", () => {
     expect(atlasObject("heat")?.experiment).toBe("heat-spectrum");
     expect(atlasObject("fourier")?.experiment).toBe("fourier-series");
   });
+  it("connects the Gaussian, real-line heat kernel and Brownian marginal", () => {
+    expect(atlasObjects.length).toBeGreaterThanOrEqual(20);
+    expect(atlasNeighbors("heat").map(x=>x.id)).toContain("real-line-heat-kernel");
+    expect(atlasNeighbors("real-line-heat-kernel").map(x=>x.id)).toContain("standard-normal-density");
+    expect(atlasNeighbors("real-line-heat-kernel").map(x=>x.id)).toContain("brownian-marginal");
+    for(const id of ["standard-normal-density","real-line-heat-kernel","brownian-marginal"])expect(atlasObject(id)?.experiment).toBe("diffusion-bridge");
+  });
   it("round trips the five shareable lens links", () => {
     for(const lens of atlasLenses)expect(readAtlasLens(new URL(atlasPath("euler-identity",lens),"https://example.org").searchParams.get("lens"))).toBe(lens);
     expect(readAtlasLens("invalid")).toBe("anatomy");
