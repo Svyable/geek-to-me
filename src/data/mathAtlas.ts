@@ -4,13 +4,16 @@ export type AtlasLens = typeof atlasLenses[number];
 type Source = { date: string; text: string; source: string };
 type Person = { name: string; role: string; source: string };
 type Reference = { label: string; path: string };
-type Curated = { history: Source[]; people: Person[]; references?: Reference[]; experiment?: "complex-plane" | "fourier-series" | "heat-spectrum" | "diffusion-bridge"; related?: string[] };
+type Curated = { history: Source[]; people: Person[]; references?: Reference[]; experiment?: "complex-plane" | "fourier-series" | "heat-spectrum" | "diffusion-bridge" | "chaos-lab"; related?: string[] };
 const fourierHistory = [
   { date:"1807", text:"Fourier presented work on heat propagation to the Institut de France.", source:"https://mathshistory.st-andrews.ac.uk/Extras/Grattan-Guinness_books/" },
   { date:"1822", text:"His Analytical Theory of Heat was published, developing trigonometric series in the study of heat conduction. This is historical context for modern Fourier analysis, not a priority claim for the modern transform notation.", source:"https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/" },
 ];
 const fourierPeople = [{name:"Joseph Fourier (1768–1830)",role:"Developed the mathematical theory of heat conduction and used trigonometric series to solve it.",source:"https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/"}];
 const curated: Record<string, Curated> = {
+  "logistic-map": {history:[{date:"1976",text:"Robert May used simple population models to illustrate how deterministic nonlinear maps generate periodic and irregular dynamics.",source:"https://doi.org/10.1038/261459a0"}],people:[],experiment:"chaos-lab",related:["logistic-fixed-point","logistic-lyapunov","brownian-marginal"]},
+  "logistic-fixed-point": {history:[],people:[],experiment:"chaos-lab",related:["logistic-map"]},
+  "logistic-lyapunov": {history:[],people:[],experiment:"chaos-lab",related:["logistic-map"]},
   "standard-normal-density": {history:[],people:[],experiment:"diffusion-bridge",related:["real-line-heat-kernel"]},
   "real-line-heat-kernel": {history:[],people:[],experiment:"diffusion-bridge",related:["heat","fourier","brownian-marginal"]},
   "brownian-marginal": {history:[],people:[],experiment:"diffusion-bridge",related:["standard-normal-density"]},
