@@ -21,6 +21,10 @@ In [Settings → Pages](https://github.com/Svyable/geek-to-me/settings/pages), s
 
 Visit `#/lab`: equation anatomy (assembled/exploded KaTeX, anchored component callouts and contextual definitions), complex rotation, Fourier/Gibbs, exact finite countermodels, prime counting, evidence-linked Lean snippets and a bounded Unicode-to-LaTeX workbench. The English lab is additive; the existing locale system is unchanged.
 
+## Equation Workshop
+
+The homepage presents an eight-depth mathematical iceberg with the universal growth comparison theorem as its research frontier. The versioned JSON registry (`src/data/equationAnatomy.json`) contains ordered nested LaTeX fragments, component anchors, explanations and cross-record references. Live KaTeX HTML/MathML renders the math; SVG draws measured connectors only. The featured theorem offers intuition, mathematics and a pinned Lean reference (not browser verification). The registry covers all twelve homepage ticker equations, the featured growth theorem and four linked definitions (17 total). Each ticker links directly to an expanded specimen. All use the same HTML/MathML renderer, interactive zoom, focus tracing, connector toggle and available Lean references; starter Lean code is explicitly distinguished from proof references.
+
 ## Research and editorial standards
 
 - Mathematical definitions are contextual. Distinguish a symbol, a typed expression and a theorem.

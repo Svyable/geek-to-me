@@ -62,3 +62,24 @@
 @media(max-width:739px) { .anatomy-leaders { display:none; } .anatomy-rail-top .anatomy-grid { padding-bottom:.8rem; } .anatomy-rail-bottom .anatomy-grid { padding-top:.8rem; } .anatomy-detail { flex-direction:column; align-items:flex-start; gap:.4rem; } .anatomy-detail-symbol { flex:auto; } }
 @media(max-width:480px) { .anatomy-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .anatomy-equation { font-size:.95rem; } }
 @media(prefers-reduced-motion:reduce) { .anatomy-shell *, .anatomy-shell *::before, .anatomy-shell *::after { transition:none !important; animation:none !important; } }
+
+.anatomy-breadcrumb { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; font-size:.75rem; color:hsl(var(--muted-foreground)); }
+.anatomy-breadcrumb button { color:hsl(var(--primary)); text-decoration:underline; }
+
+/* Responsive instrument controls and focus tracing. */
+.anatomy-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; padding:.65rem .75rem; border:1px solid hsl(var(--border)); border-radius:.6rem; margin-bottom:.75rem; color:hsl(var(--muted-foreground)); font-size:.72rem; }
+.anatomy-controls label { display:flex; align-items:center; gap:.6rem; }
+.anatomy-controls input { width:clamp(80px,14vw,160px); accent-color:hsl(var(--primary)); }
+.anatomy-controls button { border:1px solid hsl(var(--border)); padding:.3rem .6rem; border-radius:.4rem; color:hsl(var(--foreground)); }
+.anatomy-controls button[aria-pressed="true"] { border-color:hsl(var(--primary)/.5); color:hsl(var(--primary)); }
+.anatomy-leaders g { transition:opacity .15s; }
+.anatomy-leaders .is-muted { opacity:.15; }
+.anatomy-card[data-role="operation"] .anatomy-number { color:hsl(var(--tag-math)); }
+.anatomy-card[data-role="logic"] .anatomy-number { color:hsl(var(--tag-cs)); }
+.anatomy-card[data-role="relation"] .anatomy-number { color:hsl(var(--tag-mechanics)); }
+.anatomy-card-math { width:100%; min-height:2rem; }
+.anatomy-card strong { font-size:.85rem; }
+.anatomy-summary { font-size:.78rem; color:hsl(var(--foreground)/.75); }
+.anatomy-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); }
+@media(min-width:1100px) { .anatomy-grid { grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); } }
+@media(max-width:480px) { .anatomy-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .anatomy-equation { padding-inline:.45rem; } }

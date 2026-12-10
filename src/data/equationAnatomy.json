@@ -1,0 +1,2067 @@
+{
+  "schemaVersion": 1,
+  "featuredId": "growth-theorem",
+  "equations": [
+    {
+      "id": "growth-theorem",
+      "title": "Universal growth comparison theorem",
+      "kind": "theorem",
+      "field": "Featured research · complex analysis × set theory",
+      "author": "Sven Hardy Benson",
+      "note": "The manuscript and Lean proof are linked at a pinned revision. This explains the sustained-comparison threshold; it is not a new proof check in the browser or a claim of priority.",
+      "reading": "The smallest possible size of a fixed universal family of divergent growth comparisons is exactly the dominating number of the continuum.",
+      "intuition": "Imagine preparing a toolbox of measuring sticks before you know which function you will study. For every function, at least one stick must work along a path to infinity. How large must the toolbox be? The theorem connects that question to how many sequences are needed to eventually outgrow every sequence.",
+      "sources": [
+        {
+          "label": "Manuscript · Sven Hardy Benson",
+          "url": "https://github.com/Svyable/erdos-514/blob/cf5ab5929564083cd456ed911a1d8f297a1ba91d002bdb632abea6ace6b68e10/paper/dominating-number-menu.tex"
+        },
+        {
+          "label": "Lean · exact statement",
+          "url": "https://github.com/Svyable/erdos-514/blob/cf5ab5929564083cd456ed911a1d8f297a1ba91d002bdb632abea6ace6b68e10/Erdos514/CardinalStatement.lean"
+        },
+        {
+          "label": "Lean · exact_cardinal_threshold",
+          "url": "https://github.com/Svyable/erdos-514/blob/cf5ab5929564083cd456ed911a1d8f297a1ba91d002bdb632abea6ace6b68e10/CardinalSolution.lean"
+        }
+      ],
+      "lean": "import CardinalSolution\n\nexample : Erdos514.CardinalPublication.CardinalEqualityStatement :=\n  Erdos514.CardinalPublication.exact_cardinal_threshold",
+      "parts": [
+        {
+          "id": "universal",
+          "latex": "\\mathfrak u_{514}",
+          "title": "Universal comparison cardinal",
+          "summary": "How many comparisons are necessary?",
+          "explanation": "The least size of a fixed family from which a comparison can be selected for every transcendental entire function, with sustained success along an escaping path.",
+          "ref": "comparison-514",
+          "role": "quantity"
+        },
+        {
+          "id": "equality",
+          "latex": "=",
+          "title": "Exact cardinal equality",
+          "summary": "Both inequalities are established.",
+          "explanation": "The dominating number is both an upper bound and a lower bound on the minimum universal family size.",
+          "role": "relation"
+        },
+        {
+          "id": "dominating",
+          "latex": "\\mathfrak d",
+          "title": "Dominating number",
+          "summary": "Eventual domination of sequences.",
+          "explanation": "The least size of a family of natural-number sequences that eventually dominates every natural-number sequence.",
+          "ref": "dominating-number",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "latex": "\\boxed{"
+        },
+        {
+          "part": "universal",
+          "children": [
+            {
+              "latex": "\\mathfrak u_{514}"
+            }
+          ]
+        },
+        {
+          "latex": "\\mathrel{"
+        },
+        {
+          "part": "equality",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "latex": "}"
+        },
+        {
+          "part": "dominating",
+          "children": [
+            {
+              "latex": "\\mathfrak d"
+            }
+          ]
+        },
+        {
+          "latex": "}"
+        }
+      ]
+    },
+    {
+      "id": "comparison-514",
+      "title": "The universal comparison cardinal",
+      "field": "01 / Complex analysis · cardinal characteristics",
+      "note": "Definition in the linked manuscript. Comparison functions need no regularity; denominators are eventually positive.",
+      "reading": "Find the smallest family of divergent comparison functions such that, for every transcendental entire function, some comparison and some escaping path make the displayed ratio tend to positive infinity.",
+      "parts": [
+        {
+          "id": "scope",
+          "latex": "\\mathcal F\\subseteq\\mathcal G",
+          "title": "Admissible families",
+          "summary": "Choose from the comparison class.",
+          "explanation": "The candidate family is a subset of the class of real comparison functions that tend to positive infinity.",
+          "definition": "\\mathcal G=\\{\\Phi:\\mathbb R\\to\\mathbb R\\mid\\lim_{x\\to+\\infty}\\Phi(x)=+\\infty\\}",
+          "role": "quantity"
+        },
+        {
+          "id": "forall",
+          "latex": "\\forall f\\in\\mathcal E_{\\mathrm{tr}}",
+          "title": "Universal quantifier",
+          "summary": "Every transcendental entire function.",
+          "explanation": "The function f is arbitrary. Entire means holomorphic on the whole complex plane; transcendental excludes polynomials.",
+          "definition": "\\mathcal E_{\\mathrm{tr}}=\\{f:\\mathbb C\\to\\mathbb C\\mid f\\text{ entire, not polynomial}\\}",
+          "link": "/symbol/for-all",
+          "role": "logic"
+        },
+        {
+          "id": "comparison",
+          "latex": "\\exists\\Phi\\in\\mathcal F",
+          "title": "Comparison witness",
+          "summary": "At least one member works.",
+          "explanation": "The comparison function may depend on f, but must belong to the fixed family chosen before the universal quantifier.",
+          "role": "logic"
+        },
+        {
+          "id": "path",
+          "latex": "\\exists\\gamma\\in\\Gamma",
+          "title": "Escaping path",
+          "summary": "A continuous path to infinity.",
+          "explanation": "The path may depend on the entire function and the comparison. Its modulus must tend to infinity.",
+          "definition": "\\Gamma=\\{\\gamma\\in C(\\mathbb R,\\mathbb C)\\mid\\lim_{t\\to+\\infty}|\\gamma(t)|=+\\infty\\}",
+          "link": "/letter/gamma",
+          "role": "quantity"
+        },
+        {
+          "id": "numerator",
+          "latex": "|f(\\gamma(t))|",
+          "title": "Observed growth",
+          "summary": "Magnitude along the path.",
+          "explanation": "Evaluate f at the complex point reached at time t, then take the modulus.",
+          "role": "quantity"
+        },
+        {
+          "id": "modulus",
+          "latex": "M_f(r)",
+          "title": "Maximum modulus",
+          "summary": "Largest value on a circle.",
+          "explanation": "At radius r, maximize the modulus over all complex points on the circle. In the master expression r is the current path radius.",
+          "definition": "M_f(r)=\\max_{|z|=r}|f(z)|",
+          "role": "operation",
+          "ref": "maximum-modulus"
+        },
+        {
+          "id": "cardinal",
+          "latex": "\\mathfrak u_{514}",
+          "title": "Comparison cardinal",
+          "summary": "The quantity being defined.",
+          "explanation": "This local notation denotes a minimum family size, not the conventional ultrafilter number.",
+          "role": "quantity"
+        },
+        {
+          "id": "minimum",
+          "latex": "\\min",
+          "title": "Minimum",
+          "summary": "Smallest admissible size.",
+          "explanation": "The definition takes the least cardinality among families satisfying the full condition.",
+          "role": "operation"
+        },
+        {
+          "id": "family",
+          "latex": "|\\mathcal F|",
+          "title": "Cardinality",
+          "summary": "Number of family members.",
+          "explanation": "These vertical bars count the elements of a set, unlike the modulus bars around complex values.",
+          "role": "quantity"
+        },
+        {
+          "id": "limit",
+          "latex": "\\lim_{t\\to+\\infty}",
+          "title": "Limit",
+          "summary": "Follow the path indefinitely.",
+          "explanation": "The condition concerns the entire tail of the path, not merely a sequence of favorable points.",
+          "role": "operation"
+        },
+        {
+          "id": "denominator",
+          "latex": "\\Phi(M_f(|\\gamma(t)|))",
+          "title": "Comparison scale",
+          "summary": "Apply the comparator to peak growth.",
+          "explanation": "Compute the radius, take the maximum modulus there, then apply the selected comparison function.",
+          "role": "quantity"
+        },
+        {
+          "id": "diverges",
+          "latex": "=+\\infty",
+          "title": "Divergence",
+          "summary": "The ratio grows without bound.",
+          "explanation": "For every finite real threshold, the ratio must eventually exceed it. This is stronger than being unbounded along a subsequence.",
+          "role": "relation"
+        }
+      ],
+      "expression": [
+        {
+          "part": "cardinal",
+          "children": [
+            {
+              "latex": "\\mathfrak u_{514}"
+            }
+          ]
+        },
+        {
+          "latex": "\\;:=\\;"
+        },
+        {
+          "part": "minimum",
+          "children": [
+            {
+              "latex": "\\min"
+            }
+          ]
+        },
+        {
+          "latex": "\\left\\{"
+        },
+        {
+          "part": "family",
+          "children": [
+            {
+              "latex": "|\\mathcal F|"
+            }
+          ]
+        },
+        {
+          "latex": "\\;:\\;\\begin{array}{l}"
+        },
+        {
+          "part": "scope",
+          "children": [
+            {
+              "latex": "\\mathcal F\\subseteq\\mathcal G"
+            }
+          ]
+        },
+        {
+          "latex": ",\\\\[3pt]"
+        },
+        {
+          "part": "forall",
+          "children": [
+            {
+              "latex": "\\forall f\\in\\mathcal E_{\\mathrm{tr}}"
+            }
+          ]
+        },
+        {
+          "latex": ",\\\\[3pt]"
+        },
+        {
+          "part": "comparison",
+          "children": [
+            {
+              "latex": "\\exists\\Phi\\in\\mathcal F"
+            }
+          ]
+        },
+        {
+          "latex": ",\\quad"
+        },
+        {
+          "part": "path",
+          "children": [
+            {
+              "latex": "\\exists\\gamma\\in\\Gamma"
+            }
+          ]
+        },
+        {
+          "latex": ",\\\\[6pt]"
+        },
+        {
+          "part": "limit",
+          "children": [
+            {
+              "latex": "\\displaystyle\\lim_{t\\to+\\infty}"
+            }
+          ]
+        },
+        {
+          "latex": "\\frac{"
+        },
+        {
+          "part": "numerator",
+          "children": [
+            {
+              "latex": "|f(\\gamma(t))|"
+            }
+          ]
+        },
+        {
+          "latex": "}{"
+        },
+        {
+          "part": "denominator",
+          "children": [
+            {
+              "latex": "\\Phi("
+            },
+            {
+              "part": "modulus",
+              "children": [
+                {
+                  "latex": "M_f(|\\gamma(t)|)"
+                }
+              ]
+            },
+            {
+              "latex": ")"
+            }
+          ]
+        },
+        {
+          "latex": "}\\mathrel{"
+        },
+        {
+          "part": "diverges",
+          "children": [
+            {
+              "latex": "=+\\infty"
+            }
+          ]
+        },
+        {
+          "latex": "}\\end{array}\\right\\}"
+        }
+      ],
+      "kind": "definition",
+      "sources": [
+        {
+          "label": "Manuscript · Sven Hardy Benson",
+          "url": "https://github.com/Svyable/erdos-514/blob/cf5ab5929564083cd456ed911a1d8f297a1ba91d002bdb632abea6ace6b68e10/paper/dominating-number-menu.tex"
+        },
+        {
+          "label": "Lean · exact statement",
+          "url": "https://github.com/Svyable/erdos-514/blob/cf5ab5929564083cd456ed911a1d8f297a1ba91d002bdb632abea6ace6b68e10/Erdos514/CardinalStatement.lean"
+        }
+      ]
+    },
+    {
+      "id": "dominating-number",
+      "title": "The dominating number",
+      "field": "02 / Set theory · infinite combinatorics",
+      "note": "Standard definition of the dominating number on Baire space, as used in the linked formal statement.",
+      "reading": "The least size of a family of natural-number sequences such that every natural-number sequence is eventually bounded above by some member of the family.",
+      "parts": [
+        {
+          "id": "scope",
+          "latex": "D\\subseteq\\omega^\\omega",
+          "title": "Baire space",
+          "summary": "A family of sequences.",
+          "explanation": "Each member is a function from the natural numbers to the natural numbers.",
+          "definition": "\\omega^\\omega=\\{g\\mid g:\\omega\\to\\omega\\}",
+          "role": "quantity"
+        },
+        {
+          "id": "forall",
+          "latex": "\\forall g\\in\\omega^\\omega",
+          "title": "Every sequence",
+          "summary": "An arbitrary sequence.",
+          "explanation": "The dominating property must hold for every natural-number-valued function.",
+          "role": "quantity"
+        },
+        {
+          "id": "witness",
+          "latex": "\\exists h\\in D",
+          "title": "Dominating witness",
+          "summary": "Choose a member of D.",
+          "explanation": "The witness can depend on the sequence g.",
+          "role": "logic"
+        },
+        {
+          "id": "cardinal",
+          "latex": "\\mathfrak d",
+          "title": "Dominating number",
+          "summary": "The invariant being defined.",
+          "explanation": "The smallest cardinality of a dominating family.",
+          "role": "quantity"
+        },
+        {
+          "id": "minimum",
+          "latex": "\\min",
+          "title": "Minimum size",
+          "summary": "Minimize over families.",
+          "explanation": "The full Baire space is itself dominating, so the collection of admissible cardinalities is nonempty.",
+          "role": "operation"
+        },
+        {
+          "id": "family",
+          "latex": "|D|",
+          "title": "Cardinality",
+          "summary": "Count the family.",
+          "explanation": "This counts sequences, not the individual entries of a sequence.",
+          "role": "quantity"
+        },
+        {
+          "id": "domination",
+          "latex": "g\\leq^*h",
+          "title": "Eventual domination",
+          "summary": "Ignore a finite initial segment.",
+          "explanation": "After some index, h is at least as large as g at every index.",
+          "definition": "g\\leq^*h\\iff\\exists N\\in\\omega\\;\\forall n\\geq N,\\;g(n)\\leq h(n)",
+          "role": "relation",
+          "ref": "eventual-domination"
+        }
+      ],
+      "expression": [
+        {
+          "part": "cardinal",
+          "children": [
+            {
+              "latex": "\\mathfrak d"
+            }
+          ]
+        },
+        {
+          "latex": "\\;:=\\;"
+        },
+        {
+          "part": "minimum",
+          "children": [
+            {
+              "latex": "\\min"
+            }
+          ]
+        },
+        {
+          "latex": "\\left\\{"
+        },
+        {
+          "part": "family",
+          "children": [
+            {
+              "latex": "|D|"
+            }
+          ]
+        },
+        {
+          "latex": "\\;:\\;\\begin{array}{l}"
+        },
+        {
+          "part": "scope",
+          "children": [
+            {
+              "latex": "D\\subseteq\\omega^\\omega"
+            }
+          ]
+        },
+        {
+          "latex": ",\\\\[3pt]"
+        },
+        {
+          "part": "forall",
+          "children": [
+            {
+              "latex": "\\forall g\\in\\omega^\\omega"
+            }
+          ]
+        },
+        {
+          "latex": "\\\\[3pt]"
+        },
+        {
+          "part": "witness",
+          "children": [
+            {
+              "latex": "\\exists h\\in D"
+            }
+          ]
+        },
+        {
+          "latex": "\\quad "
+        },
+        {
+          "part": "domination",
+          "children": [
+            {
+              "latex": "g\\leq^*h"
+            }
+          ]
+        },
+        {
+          "latex": "\\end{array}\\right\\}"
+        }
+      ],
+      "kind": "definition",
+      "sources": [
+        {
+          "label": "Manuscript · Sven Hardy Benson",
+          "url": "https://github.com/Svyable/erdos-514/blob/cf5ab5929564083cd456ed911a1d8f297a1ba91d002bdb632abea6ace6b68e10/paper/dominating-number-menu.tex"
+        },
+        {
+          "label": "Lean · exact statement",
+          "url": "https://github.com/Svyable/erdos-514/blob/cf5ab5929564083cd456ed911a1d8f297a1ba91d002bdb632abea6ace6b68e10/Erdos514/CardinalStatement.lean"
+        }
+      ]
+    },
+    {
+      "id": "euler",
+      "title": "Euler's identity",
+      "field": "03 / Complex analysis · elementary identity",
+      "note": "An exact mathematical identity, obtained from Euler's formula at angle pi.",
+      "reading": "Rotate the unit complex number by half a turn. The result is minus one; adding one gives zero.",
+      "parts": [
+        {
+          "id": "base",
+          "latex": "e",
+          "title": "Exponential base",
+          "summary": "Euler's number.",
+          "explanation": "The base of the natural exponential function.",
+          "definition": "e=\\lim_{n\\to\\infty}(1+1/n)^n",
+          "link": "/latin/e-constant",
+          "role": "quantity"
+        },
+        {
+          "id": "imaginary",
+          "latex": "i",
+          "title": "Imaginary unit",
+          "summary": "A square root of minus one.",
+          "explanation": "Multiplication by i is a quarter-turn in the complex plane.",
+          "definition": "i^2=-1",
+          "link": "/latin/i-imaginary",
+          "role": "quantity"
+        },
+        {
+          "id": "angle",
+          "latex": "\\pi",
+          "title": "Angle",
+          "summary": "Half a turn in radians.",
+          "explanation": "Euler's formula at pi gives cosine minus one and sine zero.",
+          "definition": "e^{i\\theta}=\\cos\\theta+i\\sin\\theta",
+          "link": "/letter/pi",
+          "role": "quantity"
+        },
+        {
+          "id": "one",
+          "latex": "+1",
+          "title": "Add one",
+          "summary": "Translate by one.",
+          "explanation": "The exponential evaluates to minus one; adding the real number one cancels it.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Exact, not approximate.",
+          "explanation": "Both expressions denote the same complex number.",
+          "role": "relation"
+        },
+        {
+          "id": "zero",
+          "latex": "0",
+          "title": "Zero",
+          "summary": "The additive identity.",
+          "explanation": "The origin of the complex plane.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "base",
+          "children": [
+            {
+              "latex": "e"
+            }
+          ]
+        },
+        {
+          "latex": "^{"
+        },
+        {
+          "part": "imaginary",
+          "children": [
+            {
+              "latex": "i"
+            }
+          ]
+        },
+        {
+          "part": "angle",
+          "children": [
+            {
+              "latex": "\\pi"
+            }
+          ]
+        },
+        {
+          "latex": "}\\mathbin{"
+        },
+        {
+          "part": "one",
+          "children": [
+            {
+              "latex": "+1"
+            }
+          ]
+        },
+        {
+          "latex": "}\\mathrel{"
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "latex": "}"
+        },
+        {
+          "part": "zero",
+          "children": [
+            {
+              "latex": "0"
+            }
+          ]
+        }
+      ],
+      "kind": "identity",
+      "tickerName": "Euler's Identity",
+      "intuition": "Walk halfway around a unit circle in the complex plane; you arrive at −1, and adding one brings you back to zero.",
+      "author": "Leonhard Euler",
+      "year": "1748",
+      "leanStatus": "formalized"
+    },
+    {
+      "id": "mass-energy",
+      "title": "Mass-Energy Equivalence",
+      "kind": "law",
+      "tickerName": "Mass-Energy Equivalence",
+      "field": "Physics · special relativity",
+      "intuition": "Even an object at rest has energy associated with its mass.",
+      "reading": "The rest energy of an object equals its invariant mass multiplied by the square of the speed of light.",
+      "note": "Rest-energy relation. The energy of a moving body also depends on momentum.",
+      "parts": [
+        {
+          "id": "energy",
+          "latex": "E",
+          "title": "Rest energy",
+          "summary": "Energy associated with mass.",
+          "explanation": "In this equation E denotes rest energy.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "mass",
+          "latex": "m",
+          "title": "Invariant mass",
+          "summary": "Mass of the object.",
+          "explanation": "Mass of the object.",
+          "role": "quantity"
+        },
+        {
+          "id": "light",
+          "latex": "c^{2}",
+          "title": "Speed of light squared",
+          "summary": "A huge conversion factor.",
+          "explanation": "c is the speed of light in vacuum, exactly 299792458 m/s.",
+          "definition": "c=299792458\\,\\mathrm{m/s}",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "energy",
+          "children": [
+            {
+              "latex": "E"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "mass",
+          "children": [
+            {
+              "latex": "m"
+            }
+          ]
+        },
+        {
+          "part": "light",
+          "children": [
+            {
+              "latex": "c^{2}"
+            }
+          ]
+        }
+      ],
+      "author": "Albert Einstein",
+      "year": "1905",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "gauss",
+      "title": "Gauss's Law",
+      "kind": "law",
+      "tickerName": "Gauss's Law",
+      "field": "Physics · electromagnetism",
+      "intuition": "Electric charges act as sources or sinks of electric field.",
+      "reading": "The divergence of the electric field equals charge density divided by vacuum permittivity.",
+      "note": "Differential form in SI units.",
+      "parts": [
+        {
+          "id": "divergence",
+          "latex": "\\nabla\\cdot",
+          "title": "Divergence",
+          "summary": "Measures local net outward flow.",
+          "explanation": "Measures local net outward flow.",
+          "definition": "\\nabla\\cdot\\mathbf E=\\partial_xE_x+\\partial_yE_y+\\partial_zE_z",
+          "role": "operation"
+        },
+        {
+          "id": "field",
+          "latex": "\\mathbf{E}",
+          "title": "Electric field",
+          "summary": "Force per unit positive test charge.",
+          "explanation": "Force per unit positive test charge.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "density",
+          "latex": "\\rho",
+          "title": "Charge density",
+          "summary": "Electric charge per unit volume.",
+          "explanation": "Electric charge per unit volume.",
+          "role": "quantity"
+        },
+        {
+          "id": "permittivity",
+          "latex": "\\varepsilon_0",
+          "title": "Vacuum permittivity",
+          "summary": "Electromagnetic constant.",
+          "explanation": "Electromagnetic constant.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "divergence",
+          "children": [
+            {
+              "latex": "\\nabla\\cdot"
+            }
+          ]
+        },
+        {
+          "part": "field",
+          "children": [
+            {
+              "latex": "\\mathbf{E}"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "latex": "\\frac{"
+        },
+        {
+          "part": "density",
+          "children": [
+            {
+              "latex": "\\rho"
+            }
+          ]
+        },
+        {
+          "latex": "}{"
+        },
+        {
+          "part": "permittivity",
+          "children": [
+            {
+              "latex": "\\varepsilon_0"
+            }
+          ]
+        },
+        {
+          "latex": "}"
+        }
+      ],
+      "author": "James Clerk Maxwell",
+      "year": "1865",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "heat",
+      "title": "Heat Equation",
+      "kind": "law",
+      "tickerName": "Heat Equation",
+      "field": "Analysis · partial differential equations",
+      "intuition": "Heat spreads from hotter regions into colder ones.",
+      "reading": "The time derivative of temperature is proportional to its spatial Laplacian.",
+      "note": "Constant thermal diffusivity, no source term.",
+      "parts": [
+        {
+          "id": "time",
+          "latex": "\\frac{\\partial u}{\\partial t}",
+          "title": "Time derivative",
+          "summary": "How quickly temperature changes at a point.",
+          "explanation": "How quickly temperature changes at a point.",
+          "role": "operation"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "diffusivity",
+          "latex": "\\alpha",
+          "title": "Thermal diffusivity",
+          "summary": "How rapidly heat spreads.",
+          "explanation": "How rapidly heat spreads.",
+          "role": "quantity"
+        },
+        {
+          "id": "laplacian",
+          "latex": "\\nabla^{2}u",
+          "title": "Laplacian",
+          "summary": "Measures local spatial curvature of temperature.",
+          "explanation": "Measures local spatial curvature of temperature.",
+          "definition": "\\nabla^2u=\\sum_j\\frac{\\partial^2u}{\\partial x_j^2}",
+          "role": "operation"
+        }
+      ],
+      "expression": [
+        {
+          "part": "time",
+          "children": [
+            {
+              "latex": "\\frac{\\partial u}{\\partial t}"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "diffusivity",
+          "children": [
+            {
+              "latex": "\\alpha"
+            }
+          ]
+        },
+        {
+          "part": "laplacian",
+          "children": [
+            {
+              "latex": "\\nabla^{2}u"
+            }
+          ]
+        }
+      ],
+      "author": "Joseph Fourier",
+      "year": "1822",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "gravitation",
+      "title": "Newton's Law of Gravitation",
+      "kind": "law",
+      "tickerName": "Newton's Law of Gravitation",
+      "field": "Physics · mechanics",
+      "intuition": "Masses attract each other; doubling distance reduces force to a quarter.",
+      "reading": "The magnitude of gravitational attraction is proportional to the two masses and inversely proportional to squared separation.",
+      "note": "Newtonian point masses, or non-overlapping spherically symmetric bodies.",
+      "parts": [
+        {
+          "id": "force",
+          "latex": "F",
+          "title": "Force magnitude",
+          "summary": "Strength of gravitational attraction.",
+          "explanation": "Strength of gravitational attraction.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "constant",
+          "latex": "G",
+          "title": "Gravitational constant",
+          "summary": "Sets the strength of Newtonian gravity.",
+          "explanation": "Sets the strength of Newtonian gravity.",
+          "role": "quantity"
+        },
+        {
+          "id": "mass-one",
+          "latex": "m_1",
+          "title": "First mass",
+          "summary": "Mass of the first body.",
+          "explanation": "Mass of the first body.",
+          "role": "quantity"
+        },
+        {
+          "id": "mass-two",
+          "latex": "m_2",
+          "title": "Second mass",
+          "summary": "Mass of the second body.",
+          "explanation": "Mass of the second body.",
+          "role": "quantity"
+        },
+        {
+          "id": "distance",
+          "latex": "r^{2}",
+          "title": "Squared separation",
+          "summary": "The inverse-square law.",
+          "explanation": "r is the distance between the bodies; doubling r makes the force one quarter.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "force",
+          "children": [
+            {
+              "latex": "F"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "constant",
+          "children": [
+            {
+              "latex": "G"
+            }
+          ]
+        },
+        {
+          "latex": "\\frac{"
+        },
+        {
+          "part": "mass-one",
+          "children": [
+            {
+              "latex": "m_1"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "mass-two",
+          "children": [
+            {
+              "latex": "m_2"
+            }
+          ]
+        },
+        {
+          "latex": "}{"
+        },
+        {
+          "part": "distance",
+          "children": [
+            {
+              "latex": "r^{2}"
+            }
+          ]
+        },
+        {
+          "latex": "}"
+        }
+      ],
+      "author": "Isaac Newton",
+      "year": "1687",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "schrodinger",
+      "title": "Schrödinger Equation",
+      "kind": "law",
+      "tickerName": "Schrödinger Equation",
+      "field": "Physics · quantum mechanics",
+      "intuition": "The quantum state changes in time according to its energy operator.",
+      "reading": "The time derivative of a quantum state, multiplied by i and reduced Planck's constant, equals the Hamiltonian applied to the state.",
+      "note": "Time-dependent Schrödinger equation; the operator domain and physical system matter.",
+      "parts": [
+        {
+          "id": "imaginary",
+          "latex": "i",
+          "title": "Imaginary unit",
+          "summary": "Encodes complex phase.",
+          "explanation": "Encodes complex phase.",
+          "definition": "i^2=-1",
+          "role": "quantity"
+        },
+        {
+          "id": "hbar",
+          "latex": "\\hbar",
+          "title": "Reduced Planck constant",
+          "summary": "Quantum scale of action.",
+          "explanation": "Quantum scale of action.",
+          "definition": "\\hbar=h/(2\\pi)",
+          "role": "quantity"
+        },
+        {
+          "id": "derivative",
+          "latex": "\\frac{\\partial}{\\partial t}",
+          "title": "Time derivative",
+          "summary": "Differentiates the quantum state in time.",
+          "explanation": "Differentiates the quantum state in time.",
+          "role": "operation"
+        },
+        {
+          "id": "state",
+          "latex": "|\\psi\\rangle",
+          "title": "Quantum state",
+          "summary": "A vector in a Hilbert space.",
+          "explanation": "A vector in a Hilbert space.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "hamiltonian",
+          "latex": "\\hat{H}",
+          "title": "Hamiltonian",
+          "summary": "Energy operator generating time evolution.",
+          "explanation": "Energy operator generating time evolution.",
+          "role": "operation"
+        },
+        {
+          "id": "state-right",
+          "latex": "|\\psi\\rangle",
+          "title": "State acted on",
+          "summary": "The same state on the right-hand side.",
+          "explanation": "The same state on the right-hand side.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "imaginary",
+          "children": [
+            {
+              "latex": "i"
+            }
+          ]
+        },
+        {
+          "part": "hbar",
+          "children": [
+            {
+              "latex": "\\hbar"
+            }
+          ]
+        },
+        {
+          "part": "derivative",
+          "children": [
+            {
+              "latex": "\\frac{\\partial}{\\partial t}"
+            }
+          ]
+        },
+        {
+          "part": "state",
+          "children": [
+            {
+              "latex": "|\\psi\\rangle"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "hamiltonian",
+          "children": [
+            {
+              "latex": "\\hat{H}"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "state-right",
+          "children": [
+            {
+              "latex": "|\\psi\\rangle"
+            }
+          ]
+        }
+      ],
+      "author": "Erwin Schrödinger",
+      "year": "1926",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "boltzmann",
+      "title": "Boltzmann Entropy",
+      "kind": "law",
+      "tickerName": "Boltzmann Entropy",
+      "field": "Physics · statistical mechanics",
+      "intuition": "More compatible microscopic arrangements mean greater entropy.",
+      "reading": "Boltzmann entropy is the Boltzmann constant times the natural logarithm of the number of compatible microstates.",
+      "note": "Microcanonical form, for equally probable accessible microstates.",
+      "parts": [
+        {
+          "id": "entropy",
+          "latex": "S",
+          "title": "Entropy",
+          "summary": "Measures multiplicity on a logarithmic scale.",
+          "explanation": "Measures multiplicity on a logarithmic scale.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "constant",
+          "latex": "k_B",
+          "title": "Boltzmann constant",
+          "summary": "Converts the logarithm to entropy units.",
+          "explanation": "Converts the logarithm to entropy units.",
+          "role": "quantity"
+        },
+        {
+          "id": "log",
+          "latex": "\\ln",
+          "title": "Natural logarithm",
+          "summary": "Transforms multiplication into addition.",
+          "explanation": "Transforms multiplication into addition.",
+          "role": "operation"
+        },
+        {
+          "id": "omega",
+          "latex": "\\Omega",
+          "title": "Multiplicity",
+          "summary": "Number of accessible microstates.",
+          "explanation": "Number of accessible microstates.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "entropy",
+          "children": [
+            {
+              "latex": "S"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "constant",
+          "children": [
+            {
+              "latex": "k_B"
+            }
+          ]
+        },
+        {
+          "part": "log",
+          "children": [
+            {
+              "latex": "\\ln"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "omega",
+          "children": [
+            {
+              "latex": "\\Omega"
+            }
+          ]
+        }
+      ],
+      "author": "Ludwig Boltzmann",
+      "year": "1877",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "ampere",
+      "title": "Ampère's Circuital Law",
+      "kind": "law",
+      "tickerName": "Ampère's Circuital Law",
+      "field": "Physics · electromagnetism",
+      "intuition": "A steady current creates a circulating magnetic field.",
+      "reading": "The circulation of the magnetic field around a closed loop equals vacuum permeability times the enclosed steady current.",
+      "note": "Magnetostatic SI form; time-dependent fields require Maxwell's displacement-current term.",
+      "parts": [
+        {
+          "id": "loop",
+          "latex": "\\oint",
+          "title": "Closed line integral",
+          "summary": "Accumulates along a closed loop.",
+          "explanation": "Accumulates along a closed loop.",
+          "role": "operation"
+        },
+        {
+          "id": "field",
+          "latex": "\\mathbf{B}",
+          "title": "Magnetic field",
+          "summary": "Magnetic flux density.",
+          "explanation": "Magnetic flux density.",
+          "role": "quantity"
+        },
+        {
+          "id": "dot",
+          "latex": "\\cdot",
+          "title": "Dot product",
+          "summary": "Selects the component tangent to the path.",
+          "explanation": "Selects the component tangent to the path.",
+          "role": "operation"
+        },
+        {
+          "id": "element",
+          "latex": "d\\boldsymbol{\\ell}",
+          "title": "Line element",
+          "summary": "Infinitesimal displacement along the loop.",
+          "explanation": "Infinitesimal displacement along the loop.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "permeability",
+          "latex": "\\mu_0",
+          "title": "Vacuum permeability",
+          "summary": "Magnetic constant in SI.",
+          "explanation": "Magnetic constant in SI.",
+          "role": "quantity"
+        },
+        {
+          "id": "current",
+          "latex": "I",
+          "title": "Enclosed current",
+          "summary": "Net current passing through the loop.",
+          "explanation": "Net current passing through the loop.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "loop",
+          "children": [
+            {
+              "latex": "\\oint"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "field",
+          "children": [
+            {
+              "latex": "\\mathbf{B}"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "dot",
+          "children": [
+            {
+              "latex": "\\cdot"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "element",
+          "children": [
+            {
+              "latex": "d\\boldsymbol{\\ell}"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "permeability",
+          "children": [
+            {
+              "latex": "\\mu_0"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "current",
+          "children": [
+            {
+              "latex": "I"
+            }
+          ]
+        }
+      ],
+      "author": "André-Marie Ampère",
+      "year": "1826",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "fourier",
+      "title": "Fourier Transform",
+      "kind": "law",
+      "tickerName": "Fourier Transform",
+      "field": "Analysis · harmonic analysis",
+      "intuition": "A signal can be described by how much of each frequency it contains.",
+      "reading": "Integrate the signal against a complex oscillation at each frequency to obtain its Fourier transform.",
+      "note": "Convention with frequency ξ and exponential −2πi xξ; ordinary integral for integrable functions.",
+      "parts": [
+        {
+          "id": "transform",
+          "latex": "\\hat{f}(\\xi)",
+          "title": "Frequency representation",
+          "summary": "The coefficient at frequency ξ.",
+          "explanation": "The coefficient at frequency ξ.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "integral",
+          "latex": "\\int_{-\\infty}^{\\infty}",
+          "title": "Integral over the real line",
+          "summary": "Accumulates contributions at all positions.",
+          "explanation": "Accumulates contributions at all positions.",
+          "role": "operation"
+        },
+        {
+          "id": "signal",
+          "latex": "f(x)",
+          "title": "Input function",
+          "summary": "The original signal or function.",
+          "explanation": "The original signal or function.",
+          "role": "quantity"
+        },
+        {
+          "id": "kernel",
+          "latex": "e^{-2\\pi i x \\xi}",
+          "title": "Oscillating kernel",
+          "summary": "Complex wave used to probe frequency.",
+          "explanation": "Complex wave used to probe frequency.",
+          "definition": "e^{i\\theta}=\\cos\\theta+i\\sin\\theta",
+          "role": "quantity"
+        },
+        {
+          "id": "measure",
+          "latex": "dx",
+          "title": "Integration variable",
+          "summary": "An infinitesimal real displacement.",
+          "explanation": "An infinitesimal real displacement.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "transform",
+          "children": [
+            {
+              "latex": "\\hat{f}(\\xi)"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "integral",
+          "children": [
+            {
+              "latex": "\\int_{-\\infty}^{\\infty}"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "signal",
+          "children": [
+            {
+              "latex": "f(x)"
+            }
+          ]
+        },
+        {
+          "latex": "\\, "
+        },
+        {
+          "part": "kernel",
+          "children": [
+            {
+              "latex": "e^{-2\\pi i x \\xi}"
+            }
+          ]
+        },
+        {
+          "latex": "\\, "
+        },
+        {
+          "part": "measure",
+          "children": [
+            {
+              "latex": "dx"
+            }
+          ]
+        }
+      ],
+      "author": "Joseph Fourier",
+      "year": "1822",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "einstein-field",
+      "title": "Einstein Field Equations",
+      "kind": "law",
+      "tickerName": "Einstein Field Equations",
+      "field": "Physics · differential geometry",
+      "intuition": "Matter and energy influence the curvature of spacetime.",
+      "reading": "The Einstein curvature tensor plus the cosmological term is related to stress-energy.",
+      "note": "Tensor equation in general relativity; conventions for curvature and metric signs vary.",
+      "parts": [
+        {
+          "id": "ricci",
+          "latex": "R_{\\mu\\nu}",
+          "title": "Ricci tensor",
+          "summary": "Contraction of spacetime curvature.",
+          "explanation": "Contraction of spacetime curvature.",
+          "role": "quantity"
+        },
+        {
+          "id": "scalar",
+          "latex": "\\tfrac{1}{2} R",
+          "title": "Scalar-curvature term",
+          "summary": "Half the scalar curvature.",
+          "explanation": "Half the scalar curvature.",
+          "role": "quantity"
+        },
+        {
+          "id": "metric",
+          "latex": "g_{\\mu\\nu}",
+          "title": "Metric tensor",
+          "summary": "Defines spacetime intervals.",
+          "explanation": "Defines spacetime intervals.",
+          "role": "quantity"
+        },
+        {
+          "id": "lambda",
+          "latex": "\\Lambda",
+          "title": "Cosmological constant",
+          "summary": "Weights the cosmological term.",
+          "explanation": "Weights the cosmological term.",
+          "role": "quantity"
+        },
+        {
+          "id": "metric-right",
+          "latex": "g_{\\mu\\nu}",
+          "title": "Metric factor",
+          "summary": "The same metric in the cosmological term.",
+          "explanation": "The same metric in the cosmological term.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "coupling",
+          "latex": "\\frac{8\\pi G}{c^4}",
+          "title": "Gravitational coupling",
+          "summary": "Relates curvature to stress-energy.",
+          "explanation": "Relates curvature to stress-energy.",
+          "role": "quantity"
+        },
+        {
+          "id": "stress",
+          "latex": "T_{\\mu\\nu}",
+          "title": "Stress-energy tensor",
+          "summary": "Encodes energy, momentum and stress.",
+          "explanation": "Encodes energy, momentum and stress.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "ricci",
+          "children": [
+            {
+              "latex": "R_{\\mu\\nu}"
+            }
+          ]
+        },
+        {
+          "latex": " - "
+        },
+        {
+          "part": "scalar",
+          "children": [
+            {
+              "latex": "\\tfrac{1}{2} R"
+            }
+          ]
+        },
+        {
+          "latex": "\\, "
+        },
+        {
+          "part": "metric",
+          "children": [
+            {
+              "latex": "g_{\\mu\\nu}"
+            }
+          ]
+        },
+        {
+          "latex": " + "
+        },
+        {
+          "part": "lambda",
+          "children": [
+            {
+              "latex": "\\Lambda"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "metric-right",
+          "children": [
+            {
+              "latex": "g_{\\mu\\nu}"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "coupling",
+          "children": [
+            {
+              "latex": "\\frac{8\\pi G}{c^4}"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "stress",
+          "children": [
+            {
+              "latex": "T_{\\mu\\nu}"
+            }
+          ]
+        }
+      ],
+      "author": "Albert Einstein",
+      "year": "1915",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "faraday",
+      "title": "Faraday's Law of Induction",
+      "kind": "law",
+      "tickerName": "Faraday's Law of Induction",
+      "field": "Physics · electromagnetism",
+      "intuition": "A changing magnetic field induces a circulating electric field.",
+      "reading": "The curl of the electric field is the negative time derivative of the magnetic field.",
+      "note": "Differential SI form.",
+      "parts": [
+        {
+          "id": "curl",
+          "latex": "\\nabla\\times",
+          "title": "Curl",
+          "summary": "Measures local circulation.",
+          "explanation": "Measures local circulation.",
+          "role": "operation"
+        },
+        {
+          "id": "electric",
+          "latex": "\\mathbf{E}",
+          "title": "Electric field",
+          "summary": "Field induced by changing magnetic flux.",
+          "explanation": "Field induced by changing magnetic flux.",
+          "role": "quantity"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "negative",
+          "latex": "-",
+          "title": "Negative sign",
+          "summary": "Represents the direction expressed by Lenz's law.",
+          "explanation": "Represents the direction expressed by Lenz's law.",
+          "role": "operation"
+        },
+        {
+          "id": "derivative",
+          "latex": "\\frac{\\partial \\mathbf{B}}{\\partial t}",
+          "title": "Magnetic time derivative",
+          "summary": "Rate of change of magnetic field.",
+          "explanation": "Rate of change of magnetic field.",
+          "role": "operation"
+        }
+      ],
+      "expression": [
+        {
+          "part": "curl",
+          "children": [
+            {
+              "latex": "\\nabla\\times"
+            }
+          ]
+        },
+        {
+          "latex": " "
+        },
+        {
+          "part": "electric",
+          "children": [
+            {
+              "latex": "\\mathbf{E}"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "negative",
+          "children": [
+            {
+              "latex": "-"
+            }
+          ]
+        },
+        {
+          "part": "derivative",
+          "children": [
+            {
+              "latex": "\\frac{\\partial \\mathbf{B}}{\\partial t}"
+            }
+          ]
+        }
+      ],
+      "author": "Michael Faraday",
+      "year": "1831",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "euler-lagrange",
+      "title": "Euler-Lagrange Equation",
+      "kind": "law",
+      "tickerName": "Euler-Lagrange Equation",
+      "field": "Physics · variational calculus",
+      "intuition": "A stationary-action trajectory obeys a differential equation.",
+      "reading": "The time derivative of generalized momentum equals the partial derivative of the Lagrangian with respect to position.",
+      "note": "For a smooth Lagrangian and fixed-endpoint variations; one equation per generalized coordinate.",
+      "parts": [
+        {
+          "id": "time",
+          "latex": "\\frac{d}{dt}",
+          "title": "Total time derivative",
+          "summary": "Differentiates along a trajectory.",
+          "explanation": "Differentiates along a trajectory.",
+          "role": "operation"
+        },
+        {
+          "id": "momentum",
+          "latex": "\\frac{\\partial L}{\\partial \\dot{q}}",
+          "title": "Generalized momentum",
+          "summary": "Partial derivative with respect to generalized velocity.",
+          "explanation": "Partial derivative with respect to generalized velocity.",
+          "role": "operation"
+        },
+        {
+          "id": "position",
+          "latex": "\\frac{\\partial L}{\\partial q}",
+          "title": "Position derivative",
+          "summary": "Sensitivity to generalized position.",
+          "explanation": "Sensitivity to generalized position.",
+          "role": "operation"
+        },
+        {
+          "id": "equal",
+          "latex": "=",
+          "title": "Equality",
+          "summary": "Both sides describe the same quantity.",
+          "explanation": "An equality asserts that the expressions have the same value in the specified model.",
+          "role": "relation"
+        },
+        {
+          "id": "zero",
+          "latex": "0",
+          "title": "Zero residual",
+          "summary": "The difference vanishes on a stationary trajectory.",
+          "explanation": "The difference vanishes on a stationary trajectory.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "time",
+          "children": [
+            {
+              "latex": "\\frac{d}{dt}"
+            }
+          ]
+        },
+        {
+          "part": "momentum",
+          "children": [
+            {
+              "latex": "\\frac{\\partial L}{\\partial \\dot{q}}"
+            }
+          ]
+        },
+        {
+          "latex": " - "
+        },
+        {
+          "part": "position",
+          "children": [
+            {
+              "latex": "\\frac{\\partial L}{\\partial q}"
+            }
+          ]
+        },
+        {
+          "part": "equal",
+          "children": [
+            {
+              "latex": "="
+            }
+          ]
+        },
+        {
+          "part": "zero",
+          "children": [
+            {
+              "latex": "0"
+            }
+          ]
+        }
+      ],
+      "author": "Leonhard Euler & Joseph-Louis Lagrange",
+      "year": "1755",
+      "leanStatus": "starter"
+    },
+    {
+      "id": "eventual-domination",
+      "title": "Eventual domination",
+      "kind": "definition",
+      "field": "Set theory · sequences",
+      "reading": "Ignore finitely many initial entries; thereafter g is bounded by h.",
+      "note": "Contextual mathematical definition; the displayed notation is not a new theorem.",
+      "parts": [
+        {
+          "id": "relation",
+          "latex": "g\\leq^*h",
+          "title": "Eventual comparison",
+          "summary": "g is eventually at most h.",
+          "explanation": "g is eventually at most h.",
+          "role": "quantity"
+        },
+        {
+          "id": "threshold",
+          "latex": "\\exists N\\in\\mathbb N",
+          "title": "Threshold",
+          "summary": "There is some natural index N.",
+          "explanation": "There is some natural index N.",
+          "role": "quantity"
+        },
+        {
+          "id": "tail",
+          "latex": "\\forall n\\geq N",
+          "title": "Tail of the sequence",
+          "summary": "For every index from N onward.",
+          "explanation": "For every index from N onward.",
+          "role": "quantity"
+        },
+        {
+          "id": "bound",
+          "latex": "g(n)\\leq h(n)",
+          "title": "Pointwise comparison",
+          "summary": "Each later entry of g is at most the matching entry of h.",
+          "explanation": "Each later entry of g is at most the matching entry of h.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "relation",
+          "children": [
+            {
+              "latex": "g\\leq^*h"
+            }
+          ]
+        },
+        {
+          "latex": "\\iff "
+        },
+        {
+          "part": "threshold",
+          "children": [
+            {
+              "latex": "\\exists N\\in\\mathbb N"
+            }
+          ]
+        },
+        {
+          "latex": "\\;\\;"
+        },
+        {
+          "part": "tail",
+          "children": [
+            {
+              "latex": "\\forall n\\geq N"
+            }
+          ]
+        },
+        {
+          "latex": ",\\;"
+        },
+        {
+          "part": "bound",
+          "children": [
+            {
+              "latex": "g(n)\\leq h(n)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maximum-modulus",
+      "title": "Maximum modulus",
+      "kind": "definition",
+      "field": "Complex analysis · growth",
+      "reading": "At a fixed nonnegative radius, find the largest magnitude of an entire function on that circle.",
+      "note": "Contextual mathematical definition; the displayed notation is not a new theorem.",
+      "parts": [
+        {
+          "id": "maximum",
+          "latex": "M_f(r)",
+          "title": "Maximum modulus",
+          "summary": "Largest magnitude attained on the circle.",
+          "explanation": "Largest magnitude attained on the circle.",
+          "role": "quantity"
+        },
+        {
+          "id": "max",
+          "latex": "\\max",
+          "title": "Maximum",
+          "summary": "The greatest attained value.",
+          "explanation": "The greatest attained value.",
+          "role": "quantity"
+        },
+        {
+          "id": "circle",
+          "latex": "|z|=r",
+          "title": "Circle constraint",
+          "summary": "Only points at distance r from zero.",
+          "explanation": "Only points at distance r from zero.",
+          "role": "quantity"
+        },
+        {
+          "id": "value",
+          "latex": "|f(z)|",
+          "title": "Magnitude",
+          "summary": "Absolute value of the function at z.",
+          "explanation": "Absolute value of the function at z.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "maximum",
+          "children": [
+            {
+              "latex": "M_f(r)"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "max",
+          "children": [
+            {
+              "latex": "\\max"
+            }
+          ]
+        },
+        {
+          "latex": "_{"
+        },
+        {
+          "part": "circle",
+          "children": [
+            {
+              "latex": "|z|=r"
+            }
+          ]
+        },
+        {
+          "latex": "}"
+        },
+        {
+          "part": "value",
+          "children": [
+            {
+              "latex": "|f(z)|"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
