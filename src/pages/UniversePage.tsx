@@ -1,3 +1,4 @@
+import InvestigationArchive from "@/components/InvestigationArchive";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -75,6 +76,7 @@ function PathFinder({node}:{node:UniverseNode}) {
     <div className="flex flex-wrap gap-2">{matches.map(n=><button className="rounded border border-border px-3 py-2 text-sm aria-pressed:border-primary" aria-pressed={target===n.id} key={n.id} onClick={()=>setTarget(n.id)}>{n.title}</button>)}</div>
     {target&&<div className="flex flex-wrap gap-3 text-sm"><strong>Destination: {universe.byId.get(target)?.title??"Unknown node"}</strong><button className={link} onClick={()=>setTarget("")}>Clear destination</button><p className="text-muted-foreground">Current URL preserves investigation settings.</p></div>}
     {result&&(result.status==="found"?<div className="space-y-2"><p role="status" className="text-xs text-muted-foreground">{result.hops.length} recorded hops · {result.visited} visited entities</p><Link to={universePath(node.id)} className={link+" font-semibold"}>{node.title}</Link><ol className="space-y-3 border-l border-border pl-4">{result.hops.map((hop,i)=><li key={i} className="rounded-lg border border-border p-3"><p className="font-mono text-xs text-primary">{hop.edge.direction==="symmetric"?"↔":hop.reversed?"← traversed in reverse":"→"} · {hop.edge.kind} · {hop.edge.evidenceStatus}</p><p className="my-2 text-sm">{hop.edge.claim}</p><Link className={link+" font-semibold"} to={universePath(hop.to)}>{universe.byId.get(hop.to)?.title}</Link><details className="mt-2 text-xs"><summary className="cursor-pointer">Evidence and assumptions</summary>{hop.edge.assumptions.map(a=><p className="my-1" key={a}>{a}</p>)}{hop.edge.provenance.map((p,j)=><a key={j} className="block break-all text-primary underline" href={p.source} target="_blank" rel="noreferrer">{p.locator} ↗</a>)}</details></li>)}</ol></div>:<p role="status">{result.status==="limit-reached"?"Search bound reached; no route established.":"No recorded route matches these constraints."} Missing graph connections do not prove mathematical independence.</p>)}
+    <InvestigationArchive query={target?{from:node.id,to:target,kinds:relation==="all"?null:[relation],statuses:statuses??null,direction,limit:10000}:null}/>
   </section>;
 }
 
