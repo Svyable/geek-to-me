@@ -1,3 +1,4 @@
+import MaithCompanion from "@/components/MaithCompanion";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ScanLine, History, Users, FlaskConical, Braces } from "lucide-react";
@@ -52,6 +53,7 @@ export default function MathAtlasPage() {
             </Link>})}
           </nav>
         </section>
+        <MaithCompanion objectId={object.id}/>
         <div aria-label={lenses[lens].title}>
           {lens==="anatomy" && <><EquationAnatomy key={object.id} initialId={object.specimenId} locked/><section className={card+" mt-6"}><h2 className="text-xl font-semibold">Connected notation</h2>{!object.references.length && <p className="mt-3 text-muted-foreground">No contextual notation links curated yet.</p>}<div className="mt-4 flex flex-wrap gap-4">{object.references.map(ref=><Link className={link} key={ref.path} to={ref.path}>{ref.label} →</Link>)}</div></section></>}
           {lens==="history" && <section className={card}><h2 className="text-2xl font-bold">Origins and evolution</h2>{!object.history.length && <p className="mt-4 text-muted-foreground">No reviewed chronology yet. {object.author && "Workshop attribution: "+object.author+(object.year?", "+object.year:"")+". Attribution is not a priority claim."}</p>}<ol className="mt-6 space-y-6 border-l border-border pl-5">{object.history.map(event=><li key={event.date}><strong className="text-primary">{event.date}</strong><p className="my-2">{event.text}</p><a className={link} href={event.source}>Source · MacTutor</a></li>)}</ol><Link className={link+" mt-6 inline-block"} to="/timeline">Explore the wider timeline →</Link></section>}
