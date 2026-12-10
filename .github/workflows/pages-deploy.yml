@@ -20,8 +20,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Replay pinned proof and publish trace
+        run: bash scripts/replay-proof.sh docs/data/proof-replay-v1.json
       - name: Verify static output
         run: |
+          test -s docs/data/proof-replay-v1.json
           test -f docs/index.html
           test -f docs/.nojekyll
           test -d docs/assets

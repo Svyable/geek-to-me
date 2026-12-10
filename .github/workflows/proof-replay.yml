@@ -1,0 +1,19 @@
+name: Replay pinned mathematical proof
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check exact theorem and audit axioms
+        run: bash scripts/replay-proof.sh proof-replay-v1.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proof-replay-v1
+          path: proof-replay-v1.json
+          if-no-files-found: error
