@@ -1,0 +1,25 @@
+name: Review mathematical source health
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/audit-sources.test.mjs
+      - run: npm run build
+      - run: node scripts/audit-sources.mjs docs/data source-health.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mathematical-source-health
+          path: source-health.json
