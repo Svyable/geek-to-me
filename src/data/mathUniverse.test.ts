@@ -33,6 +33,13 @@ describe("mathematical universe",()=>{
     expect(snapshot.semantics).toContain("do not establish");
     expect(universeEdges.filter(e=>e.status==="upstream-formal-reference").every(e=>e.source?.startsWith("https://github.com/"))).toBe(true);
   });
+  it("gives object-specific experiments distinct identities and correct resource routes",()=>{
+    for(const o of atlasObjects.filter(o=>o.experiment&&["physics-lab","research-lab","foundations"].includes(o.experiment))) {
+      const id="experiment:"+o.experiment+":"+o.id;
+      expect(universe.byId.get(id)?.route).toContain("/atlas/"+o.id+"?lens=experiments");
+      expect(universe.neighbors(objectNodeId(o.id)).some(n=>n.node.id===id)).toBe(true);
+    }
+  });
   it("builds the overview from real category membership and cross-category edges",()=>{
     const overview=summarizeUniverse(universeNodes,universeEdges);
     expect(overview.groups.reduce((sum,g)=>sum+g.count,0)).toBe(universeNodes.length);
