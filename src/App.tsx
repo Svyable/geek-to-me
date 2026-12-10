@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import LabPage from "./pages/LabPage";
 import MathAtlasPage from "./pages/MathAtlasPage";
 import UniversePage from "./pages/UniversePage";
+import InvestigationsPage from "./pages/InvestigationsPage";
 import FrontierPage from "./pages/FrontierPage";
 import MathHistoryPage from "./pages/MathHistoryPage";
 import MathLibraryPage from "./pages/MathLibraryPage";
@@ -44,6 +45,7 @@ const App = () => (
               <Route path="/lab" element={<LabPage />} />
               <Route path="/library" element={<MathLibraryPage />} />
               <Route path="/universe" element={<UniversePage />} />
+              <Route path="/investigations" element={<InvestigationsPage />} />
               <Route path="/frontier" element={<FrontierPage />} />
               <Route path="/atlas" element={<MathAtlasPage />} />
               <Route path="/math-history" element={<MathHistoryPage />} />
