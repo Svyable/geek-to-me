@@ -1,3 +1,4 @@
+import AtlasBacklinks from "@/components/AtlasBacklinks";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getSymbolBySlug, allMathSymbols, getCategoryColor } from "@/data/mathSymbols";
@@ -63,6 +64,7 @@ export default function SymbolPage() {
           </div>
         </div>
 
+        <AtlasBacklinks path={"/symbol/"+slug}/>
         {/* Hero */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="rounded-xl border border-border bg-card p-8 card-glow mb-8">
           <div className="text-center mb-6">
