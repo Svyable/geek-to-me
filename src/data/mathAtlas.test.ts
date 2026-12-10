@@ -11,6 +11,7 @@ describe("mathematical atlas", () => {
     expect(new Set(atlasObjects.map(item=>item.id)).size).toBe(atlasObjects.length);
     for(const item of atlasObjects) {
       expect(atlasObject(item.id)).toBe(item);
+      expect(item.scope?.trim().length).toBeGreaterThan(0);
       expect(anatomyEquations.some(specimen=>specimen.id===item.specimenId)).toBe(true);
       if(item.proofKey)expect(leanEquations[item.proofKey]).toBeDefined();
       for(const ref of item.references) {

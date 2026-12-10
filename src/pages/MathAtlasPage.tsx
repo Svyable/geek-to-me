@@ -46,6 +46,7 @@ export default function MathAtlasPage() {
           <h1 className="mt-3 text-3xl font-bold md:text-5xl">{object.name}</h1>
           <div className="my-8 overflow-x-auto text-primary"><KaTeX math={object.latex} className="[&_.katex]:text-3xl md:[&_.katex]:text-5xl"/></div>
           <p className="mx-auto max-w-xl text-muted-foreground">{object.summary}</p>
+          <aside className="mx-auto mt-5 max-w-2xl rounded-lg border border-border bg-card px-4 py-3 text-left text-sm"><p className="font-semibold">Statement type: <span className="capitalize text-primary">{object.kind}</span></p>{object.scope&&<p className="mt-1 text-muted-foreground">{object.scope}</p>}</aside>
           <div aria-hidden="true" className="mx-auto mt-6 h-6 w-px bg-border"/>
           <nav aria-label="Explore this mathematical object" className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-6">
             {atlasLenses.map((key,i) => {const item=lenses[key];const Icon=item.icon;return <Link key={key} to={atlasPath(object.id,key)} aria-current={lens===key?"page":undefined}

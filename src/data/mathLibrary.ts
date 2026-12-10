@@ -90,7 +90,7 @@ export const libraryEntries: LibraryEntry[] = [
     "edition": "1859 · manuscript & translation",
     "provider": "Clay Mathematics Institute",
     "url": "https://www.claymath.org/collections/riemanns-1859-manuscript/",
-    "description": "Handwritten material connected to the Riemann hypothesis; archival rights apply.",
+    "description": "Includes Manuscript B, an early draft in Riemann’s hand, and Manuscript A, a later fair copy likely by Alfred Clebsch; see Clay’s editorial notes. Archival rights apply.",
     "glyph": "ζ"
   },
   {
@@ -142,6 +142,56 @@ export const libraryEntries: LibraryEntry[] = [
     "url": "https://turingarchive.kings.cam.ac.uk/computable-numbers",
     "description": "Archival material on computability and the Entscheidungsproblem.",
     "glyph": "⊢"
+  },
+  {
+    "shelf": "Rare books & manuscripts",
+    "title": "Discours de la méthode & La Géométrie",
+    "creator": "René Descartes",
+    "edition": "1637 · French first edition",
+    "provider": "Library of Congress",
+    "url": "https://www.loc.gov/item/32034972/",
+    "description": "The original publication containing La Géométrie, linking algebra and geometry.",
+    "glyph": "xy"
+  },
+  {
+    "shelf": "Rare books & manuscripts",
+    "title": "Ada Lovelace’s Mathematical Papers",
+    "creator": "Ada Lovelace & Augustus De Morgan",
+    "edition": "1840–1841 correspondence · archive",
+    "provider": "Clay Mathematics Institute",
+    "url": "https://www.claymath.org/online-resources/ada-lovelaces-mathematical-papers/",
+    "description": "Study correspondence and transcripts documenting Lovelace’s mathematical education, including calculus.",
+    "glyph": "∫"
+  },
+  {
+    "shelf": "Rare books & manuscripts",
+    "title": "Klein Protokolle",
+    "creator": "Felix Klein and collaborators",
+    "edition": "1872 onward · seminar notebooks",
+    "provider": "Clay Mathematics Institute / Göttingen",
+    "url": "https://www.claymath.org/online-resources/klein-protokolle/",
+    "description": "Digitized seminar records spanning decades of mathematical research.",
+    "glyph": "◇"
+  },
+  {
+    "shelf": "Rare books & manuscripts",
+    "title": "Quillen Notebooks",
+    "creator": "Daniel Quillen",
+    "edition": "Research notebooks · digital collection",
+    "provider": "Clay Mathematics Institute",
+    "url": "https://www.claymath.org/online-resources/quillen-notebooks/",
+    "description": "Archival notebooks of a major contributor to modern algebraic topology and algebraic K-theory.",
+    "glyph": "K"
+  },
+  {
+    "shelf": "Rare books & manuscripts",
+    "title": "Diophantus with Fermat’s observations",
+    "creator": "Diophantus, Bachet & Pierre de Fermat",
+    "edition": "1670 · illustrated archival article",
+    "provider": "Mathematical Association of America",
+    "url": "https://old.maa.org/press/periodicals/convergence/mathematical-treasure-bachets-arithmetic-of-diophantus",
+    "description": "See the printed observation that records Fermat’s famous marginal claim; not the lost original annotated copy.",
+    "glyph": "xⁿ"
   },
   {
     "shelf": "Formal mathematics",

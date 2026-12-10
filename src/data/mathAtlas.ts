@@ -26,7 +26,7 @@ const stableId = (id: string) => id==="euler"?"euler-identity":id;
 export const atlasObjects = anatomyEquations.map(specimen => {
   const extra: Curated | undefined = curated[specimen.id];
   const references = [...new Map([...specimen.parts.flatMap(p=>p.link?[{label:p.title,path:p.link}]:[]),...(extra?.references??[])].map(ref=>[ref.path,ref])).values()];
-  return {id:stableId(specimen.id),name:specimen.tickerName??specimen.title,latex:anatomyLatex(specimen),field:specimen.field,summary:specimen.reading,specimenId:specimen.id,proofKey:specimen.tickerName,kind:specimen.kind,author:specimen.author,year:specimen.year,history:extra?.history??[],people:extra?.people??[],references,experiment:extra?.experiment,related:(extra?.related??[]).map(stableId),definitions:specimen.parts.flatMap(p=>p.ref?[stableId(p.ref)]:[]),sources:specimen.sources??[],lean:specimen.lean};
+  return {id:stableId(specimen.id),name:specimen.tickerName??specimen.title,latex:anatomyLatex(specimen),field:specimen.field,summary:specimen.reading,scope:specimen.note,specimenId:specimen.id,proofKey:specimen.tickerName,kind:specimen.kind,author:specimen.author,year:specimen.year,history:extra?.history??[],people:extra?.people??[],references,experiment:extra?.experiment,related:(extra?.related??[]).map(stableId),definitions:specimen.parts.flatMap(p=>p.ref?[stableId(p.ref)]:[]),sources:specimen.sources??[],lean:specimen.lean};
 });
 export type AtlasObject = typeof atlasObjects[number];
 export function atlasObject(id: string | undefined) { return atlasObjects.find(item=>item.id===id); }
