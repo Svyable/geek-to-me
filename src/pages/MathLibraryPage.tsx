@@ -37,7 +37,7 @@ export default function MathLibraryPage() {
         <button className="text-primary underline" onClick={()=>changeFilter("objectId", "")}>Show all objects' readings</button>
       </div>}
       <nav aria-label="Library shelves" className="flex flex-wrap gap-2">{(["All shelves", ...libraryShelves] as const).map(s=><button key={s} aria-pressed={shelf===s} onClick={()=>changeFilter("shelf", s)} className={"rounded-full border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-primary "+(shelf===s?"border-primary bg-primary/10 text-primary":"border-border bg-card")}>{s}</button>)}</nav>
-      <div className="flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted-foreground">{results.length} of {libraryEntries.length} works</p><button className="rounded-lg border border-border px-3 py-2 text-sm text-primary" onClick={downloadGraph}>Export open catalogue + Atlas graph (JSON)</button></div></section>
+      <div className="flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted-foreground">{results.length} of {libraryEntries.length} resources</p><button className="rounded-lg border border-border px-3 py-2 text-sm text-primary" onClick={downloadGraph}>Export open catalogue + Atlas graph (JSON)</button></div></section>
       {!results.length && <p className="rounded-xl border border-border p-5">No matching works. <button className="text-primary underline" onClick={()=>setParams(new URLSearchParams())}>Clear filters</button></p>}
       {libraryShelves.map(s=>{const items=results.filter(e=>e.shelf===s);return items.length>0&&<section key={s} className="mb-12">
         <h2 className="mb-4 font-serif text-2xl font-semibold">{s}</h2>

@@ -1,5 +1,6 @@
 // Original editorial metadata; external custodians host the actual works.
-export const libraryShelves = ["Rare books & manuscripts","Formal mathematics","Computational mathematics","Reference & research","Our open-source projects"] as const;
+import { expandedLibraryEntries } from "./mathLibraryExpansion";
+export const libraryShelves = ["Rare books & manuscripts","Formal mathematics","Computational mathematics","Reference & research","Open textbooks","Reference chapters","Our open-source projects"] as const;
 export type LibraryShelf = typeof libraryShelves[number];
 export interface LibraryEntry { shelf: LibraryShelf; title: string; creator: string; edition: string; provider: string; url: string; description: string; glyph: string; }
 export const libraryEntries: LibraryEntry[] = [
@@ -452,10 +453,12 @@ export const libraryEntries: LibraryEntry[] = [
     "url": "https://github.com/Svyable/maith",
     "description": "Quizzes, formulas, glossary and historical figures.",
     "glyph": "∞"
-  }
+  },
+  ...expandedLibraryEntries
 ];
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const searchIndex = libraryEntries.map(entry => ({ entry, text: normalize(Object.values(entry).join(" ")) }));
 export function searchLibrary(query: string, shelf: LibraryShelf | 'All shelves' = 'All shelves') {
   const words = normalize(query).trim().split(/\s+/).filter(Boolean);
-  return libraryEntries.filter(e => (shelf === 'All shelves' || e.shelf === shelf) && words.every(word => normalize(Object.values(e).join(' ')).includes(word)));
+  return searchIndex.filter(({ entry, text }) => (shelf === "All shelves" || entry.shelf === shelf) && words.every(word => text.includes(word))).map(({ entry }) => entry);
 }
