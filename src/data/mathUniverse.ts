@@ -7,10 +7,10 @@ import { latinLetters } from "./latinLetters";
 import { createGraph,makeRelationship,type GraphNode,type RelationshipKind,type EvidenceStatus,type NodeKind as GraphKind } from "./knowledgeGraph";
 import { leanEquations } from "./leanEquations";
 
-export const nodeKinds = ["object", "notation", "field", "person", "history", "experiment", "formal-evidence", "reading", "application", "open-problem"] as const;
+export const nodeKinds = ["object", "notation", "field", "person", "history", "experiment", "formal-evidence", "reading", "application", "open-problem", "expression", "meaning"] as const;
 export type NodeKind = typeof nodeKinds[number];
 export type UniverseNode = { id: string; kind: NodeKind; title: string; description: string; route?: string; source?: string; glyph?: string };
-export type RelationKind = "references-definition" | "references-notation" | "in-field" | "curated-context" | "historical-context" | "person-context" | "illustrated-by" | "formal-reference" | "reading-context" | "applied-in" | "frontier-context";
+export type RelationKind = "references-definition" | "references-notation" | "in-field" | "curated-context" | "historical-context" | "person-context" | "illustrated-by" | "formal-reference" | "reading-context" | "applied-in" | "frontier-context" | "catalogue-example" | "contextual-meaning" | "illustrates-meaning";
 export type UniverseEdge = { id: string; from: string; to: string; kind: RelationKind; evidence: string; source?: string; status: "catalogue" | "source-linked" | "upstream-formal-reference" };
 const key = (kind: string, value: string) => kind + ":" + value;
 export const universePath = (id?: string) => "/universe" + (id ? "?node=" + encodeURIComponent(id) : "");
@@ -106,6 +106,56 @@ for (const s of latinLetters) {
   const id=notation("/latin/"+s.slug,s.name,s.lower,s.description);
   connect(id,field(s.category),"in-field","Existing notation catalogue category");
 }
+// Scale the graph using already-authored catalogue records. Exact expression
+// strings are lexical hubs only: identical strings need not mean the same thing.
+// The meaning nodes retain their source page, domain and authored role.
+export const expressionNodeId = (expression:string) => key("expression",expression);
+export const meaningNodeId = (path:string, domain:string, symbol:string, meaning:string) =>
+  key("meaning",JSON.stringify([path,domain,symbol,meaning]));
+type Example = { equation:string; description:string; name?:string; symbols:{symbol:string;meaning:string}[] };
+function expression(path:string, formula:string, context:string) {
+  if (!formula.trim()) return undefined;
+  const id=add({id:expressionNodeId(formula),kind:"expression",title:formula,description:"Exact authored notation string. Its appearances are linked below; matching typography does not establish equivalent statements, correct assumptions or a proof. Inherited catalogue content, not individually reviewed."});
+  connect(notationId(path),id,"catalogue-example","Existing catalogue example on "+path+": "+context);
+  return id;
+}
+function contextualMeaning(path:string,domain:string,symbol:string,meaning:string,formula?:string) {
+  if (!meaning.trim()) return;
+  const id=add({id:meaningNodeId(path,domain,symbol,meaning),kind:"meaning",title:symbol+" · "+meaning,description:"Authored contextual role in "+domain+". Inherited notation catalogue, not a universal symbol definition.",route:path});
+  connect(notationId(path),id,"contextual-meaning","Existing catalogue context: "+domain+" — "+meaning);
+  if(formula) {
+    const example=expression(path,formula,domain+" — "+meaning);
+    if(example) connect(id,example,"illustrates-meaning","Authored example for this contextual role; no proof or equivalence inferred.");
+  }
+}
+function breakdown(path:string,item:Example) {
+  const example=expression(path,item.equation,(item.name?item.name+": ":"")+item.description);
+  if(!example) return;
+  for(const part of item.symbols) {
+    if(!part.meaning.trim()) continue;
+    // These are roles in an example, not inferred matches to other glyph pages.
+    const id=add({id:meaningNodeId(path,item.equation,part.symbol,part.meaning),kind:"meaning",title:part.symbol+" · "+part.meaning,description:"Authored role in the expression "+item.equation+". Source: "+path+". Inherited example, not independently verified.",route:path});
+    connect(notationId(path),id,"contextual-meaning","Component breakdown recorded on "+path);
+    connect(id,example,"illustrates-meaning","Role recorded in the original expression breakdown.");
+  }
+}
+for(const s of greekLetters) {
+  const path="/letter/"+s.slug;
+  for(const row of s.stemUsageTable) contextualMeaning(path,row.field,s.lowerChar,row.meaning,row.formula);
+  for(const ex of s.equationBreakdowns) breakdown(path,ex);
+  for(const formula of s.formulaExamples) expression(path,formula,"Original Greek notation example");
+}
+for(const s of mathSymbols) {
+  const path="/symbol/"+s.slug;
+  for(const ex of s.equations) breakdown(path,ex);
+}
+for(const s of latinLetters) {
+  const path="/latin/"+s.slug;
+  for(const use of s.uses) contextualMeaning(path,use.domain,s.lower+"/"+s.upper,use.meaning,use.example);
+  for(const ex of s.equations) breakdown(path,ex);
+}
+
+
 for (const o of atlasObjects) {
   const id=add({id:objectNodeId(o.id),kind:"object",title:o.name,description:o.summary,route:atlasPath(o.id)});
   connect(id,field(o.field),"in-field","Existing workshop field");
@@ -163,7 +213,7 @@ const sourceRoot="https://github.com/Svyable/geek-to-me/blob/d60854060b8957f1693
 const objectKinds=new Map(atlasObjects.map(o=>[objectNodeId(o.id),o.kind]));
 const graphKind=(n:UniverseNode):GraphKind=>{
   if(n.kind==="object"){const k=objectKinds.get(n.id);return k==="definition"?"definition":k==="theorem"?"theorem":"equation";}
-  const mapping:Record<Exclude<NodeKind,"object">,GraphKind>={notation:"symbol",field:"field",person:"person",history:"event",experiment:"experiment","formal-evidence":"formalization",reading:"source",application:"application","open-problem":"conjecture"};
+  const mapping:Record<Exclude<NodeKind,"object">,GraphKind>={notation:"symbol",field:"field",person:"person",history:"event",experiment:"experiment","formal-evidence":"formalization",reading:"source",application:"application","open-problem":"conjecture",expression:"expression",meaning:"contextual-meaning"};
   return mapping[n.kind];
 };
 const graphNodes:GraphNode[]=[...nodes.values()].map(n=>({id:n.id,kind:graphKind(n),label:n.title,description:n.description,route:n.route,url:n.source,payloadRef:n.id}));
@@ -180,6 +230,9 @@ function semanticKind(edge:UniverseEdge):RelationshipKind{
     case "reading-context":return "documented_by";
     case "applied-in":return "applied_in";
     case "frontier-context":return "frontier_context";
+    case "catalogue-example":return "catalogue_example";
+    case "contextual-meaning":return "contextual_meaning";
+    case "illustrates-meaning":return "illustrates_meaning";
   }
 }
 const assertionByLegacyId=new Map<string,ReturnType<typeof makeRelationship>>();
@@ -188,7 +241,12 @@ for(const edge of edges.values()){
   const kind=semanticKind(edge);
   const status:EvidenceStatus=edge.status==="upstream-formal-reference"?"upstream-reference":edge.kind==="illustrated-by"||edge.kind==="formal-reference"?"illustrative":edge.source?"sourced":"editorial";
   const assumptions=[edge.kind==="references-notation"?"Contextual notation only; shared glyphs do not imply equivalence.":edge.kind==="formal-reference"?"Existing representation; local example not replayed.":edge.kind==="applied-in"?"Application is subject to the mathematical model's scope.":"Recorded navigation relationship; no logical entailment asserted."];
-  const assertion=makeRelationship({from:edge.from,to:edge.to,kind,claim:edge.evidence,evidenceStatus:status,assumptions,provenance:[{source:sourceRoot+"src/data/mathUniverse.ts",locator:edge.id,description:"Pinned source registry."},...(edge.source?[{source:edge.source,locator:"Linked reference",description:edge.evidence}]:[])]},edge.kind);
+  const catalogueEdge=["catalogue-example","contextual-meaning","illustrates-meaning"].includes(edge.kind);
+  const origin=nodes.get(edge.from)?.route??"";
+  const catalogueFile=origin.startsWith("/letter/")?"greekLetters.ts":origin.startsWith("/latin/")?"latinLetters.ts":"mathSymbols.ts";
+  const registryProvenance=catalogueEdge?{source:sourceRoot+"src/data/"+catalogueFile,locator:origin||edge.id,description:"Inherited catalogue entry; not individually verified."}:{source:sourceRoot+"src/data/mathUniverse.ts",locator:edge.id,description:"Pinned source registry."};
+  if(catalogueEdge)assumptions.push("Lexical or editorial context only; not a proof or semantic equivalence.");
+  const assertion=makeRelationship({from:edge.from,to:edge.to,kind,claim:edge.evidence,evidenceStatus:status,assumptions,provenance:[registryProvenance,...(edge.source?[{source:edge.source,locator:"Linked reference",description:edge.evidence}]:[])]},edge.kind);
   if(!uniqueAssertions.has(assertion.id))uniqueAssertions.set(assertion.id,assertion);
   assertionByLegacyId.set(edge.id,uniqueAssertions.get(assertion.id)!);
 }

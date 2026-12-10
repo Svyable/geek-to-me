@@ -1,5 +1,5 @@
 import { describe,expect,it } from "vitest";
-import { canonicalGraph,canonicalGraphSnapshot,canonicalAssertion,universeEdges,universeNodes,objectNodeId,notationId } from "./mathUniverse";
+import { expressionNodeId, meaningNodeId, canonicalGraph,canonicalGraphSnapshot,canonicalAssertion,universeEdges,universeNodes,objectNodeId,notationId } from "./mathUniverse";
 import { validateGraph,makeRelationship,createGraph,type GraphData } from "./knowledgeGraph";
 describe("canonical mathematical investigation",()=>{
   const euler=objectNodeId("euler-identity"),pi=notationId("/letter/pi"),fourier=objectNodeId("fourier");
@@ -11,6 +11,19 @@ describe("canonical mathematical investigation",()=>{
     expect(new Set(snapshot.relationships.map(e=>e.id)).size).toBe(snapshot.relationships.length);
     for(const legacy of universeEdges)expect(canonicalAssertion(legacy.id)).toBeDefined();
     expect(snapshot.relationships.some(e=>e.evidenceStatus==="certified")).toBe(false);
+  });
+  it("projects lexical examples into canonical editorial assertions, not mathematical equivalences",()=>{
+    const alpha=notationId("/letter/alpha");
+    const meaning=meaningNodeId("/letter/alpha","Geometry","α","Angle");
+    const expression=expressionNodeId("sin(α) = a/c");
+    expect(canonicalGraph.findPath(alpha,expression,{kinds:["contextual_meaning","illustrates_meaning"],direction:"outgoing"}).hops.length).toBeGreaterThan(0);
+    expect(canonicalGraph.findPath(meaning,expression,{statuses:["certified"]}).status).toBe("not-found");
+    const edge=canonicalGraph.outgoing(meaning,"illustrates_meaning")[0];
+    expect(edge.evidenceStatus).toBe("editorial");
+    expect(edge.provenance[0].source).toContain("greekLetters.ts");
+    const invalid=makeRelationship({...edge,from:alpha},"wrong-subject");
+    expect(invalid.from).not.toBe(invalid.to);
+    expect(validateGraph({...canonicalGraphSnapshot(),relationships:[invalid]}).some(x=>x.includes("Invalid catalogue assertion"))).toBe(true);
   });
   it("follows contextual notation in the correct direction and identifies reverse traversal",()=>{
     const result=canonicalGraph.findPath(euler,pi,{kinds:["uses_symbol"],direction:"outgoing"});

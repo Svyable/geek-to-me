@@ -2,10 +2,10 @@
 export const relationshipKinds = [
   "defined_by","uses_symbol","generalizes","specializes","proved_by","depends_on",
   "discovered_by","equivalent_to","applied_in","formalized_as","reduces_to","illustrated_by",
-  "related_to","historically_associated_with","documented_by","attributed_to","in_field","frontier_context","references_component"
+  "related_to","historically_associated_with","documented_by","attributed_to","in_field","frontier_context","references_component","catalogue_example","contextual_meaning","illustrates_meaning"
 ] as const;
 export type RelationshipKind = typeof relationshipKinds[number];
-export type NodeKind = "equation"|"theorem"|"definition"|"conjecture"|"symbol"|"person"|"event"|"proof"|"formalization"|"experiment"|"source"|"application"|"field";
+export type NodeKind = "equation"|"theorem"|"definition"|"conjecture"|"symbol"|"person"|"event"|"proof"|"formalization"|"experiment"|"source"|"application"|"field"|"expression"|"contextual-meaning";
 export type EvidenceStatus = "editorial"|"sourced"|"illustrative"|"upstream-reference"|"conditional"|"certified";
 export type Provenance = {source:string; locator:string; description:string};
 export type GraphNode = {id:string; kind:NodeKind; label:string; description?:string; route?:string; url?:string; payloadRef:string};
@@ -46,9 +46,12 @@ export function validateGraph(data:GraphData):string[] {
     if(e.kind==="reduces_to"&&!e.assumptions.some(a=>a.includes("target implies subject")))errors.push("Reduction direction must be explicit: "+e.id);
     if(logicalKinds.has(e.kind)&&!["certified","conditional","upstream-reference"].includes(e.evidenceStatus))errors.push("Logical claim lacks qualified evidence: "+e.id);
     if(e.evidenceStatus==="certified"&&!e.provenance.some(p=>/^https:\/\//.test(p.source)&&/\b[0-9a-f]{40}\b/.test(p.source)))errors.push("Certified assertion requires pinned artifact: "+e.id);
-    const expected:Partial<Record<RelationshipKind,NodeKind>>={defined_by:"definition",uses_symbol:"symbol",proved_by:"proof",discovered_by:"person",attributed_to:"person",formalized_as:"formalization",illustrated_by:"experiment",applied_in:"application",documented_by:"source",in_field:"field"};
+    const expected:Partial<Record<RelationshipKind,NodeKind>>={defined_by:"definition",uses_symbol:"symbol",proved_by:"proof",discovered_by:"person",attributed_to:"person",formalized_as:"formalization",illustrated_by:"experiment",applied_in:"application",documented_by:"source",in_field:"field",catalogue_example:"expression",contextual_meaning:"contextual-meaning",illustrates_meaning:"expression"};
     if(expected[e.kind]&&to.kind!==expected[e.kind])errors.push("Invalid target kind: "+e.id);
-    if(!["related_to","documented_by","historically_associated_with","in_field","frontier_context"].includes(e.kind)&&!mathKinds.has(from.kind))errors.push("Invalid assertion subject: "+e.id);
+    const catalogueSubject:Partial<Record<RelationshipKind,NodeKind>>={catalogue_example:"symbol",contextual_meaning:"symbol",illustrates_meaning:"contextual-meaning"};
+    if(catalogueSubject[e.kind]){
+      if(from.kind!==catalogueSubject[e.kind]||e.evidenceStatus!=="editorial")errors.push("Invalid catalogue assertion: "+e.id);
+    }else if(!["related_to","documented_by","historically_associated_with","in_field","frontier_context"].includes(e.kind)&&!mathKinds.has(from.kind))errors.push("Invalid assertion subject: "+e.id);
     if(["generalizes","specializes","depends_on","equivalent_to","reduces_to"].includes(e.kind)&&!mathKinds.has(to.kind))errors.push("Invalid mathematical target: "+e.id);
   }
   return errors;
