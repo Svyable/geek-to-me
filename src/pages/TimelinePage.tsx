@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import MathHistory from "@/components/MathHistory";
 import { greekLetters } from "@/data/greekLetters";
 import { mathSymbols } from "@/data/mathSymbols";
 import { latinLetters } from "@/data/latinLetters";
@@ -227,6 +228,8 @@ export default function TimelinePage() {
           </motion.div>
         </div>
       </div>
+
+      <MathHistory />
 
       {/* Filters */}
       <div className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">

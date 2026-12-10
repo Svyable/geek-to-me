@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "coverage": "starter",
+  "source": {
+    "name": "MacTutor History of Mathematics, University of St Andrews",
+    "chronology": "https://mathshistory.st-andrews.ac.uk/Chronology/index/",
+    "biographies": "https://mathshistory.st-andrews.ac.uk/Biographies/chronological/",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "rights": "https://mathshistory.st-andrews.ac.uk/Miscellaneous/copyright/"
+  },
+  "periods": [
+    {
+      "start": -30000,
+      "end": -500,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/1/"
+    },
+    {
+      "start": -500,
+      "end": 1,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/2/"
+    },
+    {
+      "start": 1,
+      "end": 500,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/3/"
+    },
+    {
+      "start": 500,
+      "end": 900,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/4/"
+    },
+    {
+      "start": 900,
+      "end": 1100,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/5/"
+    },
+    {
+      "start": 1100,
+      "end": 1300,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/6/"
+    },
+    {
+      "start": 1300,
+      "end": 1500,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/7/"
+    },
+    {
+      "start": 1500,
+      "end": 1600,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/8/"
+    },
+    {
+      "start": 1600,
+      "end": 1625,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/9/"
+    },
+    {
+      "start": 1625,
+      "end": 1650,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/10/"
+    },
+    {
+      "start": 1650,
+      "end": 1675,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/11/"
+    },
+    {
+      "start": 1675,
+      "end": 1700,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/12/"
+    },
+    {
+      "start": 1700,
+      "end": 1720,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/13/"
+    },
+    {
+      "start": 1720,
+      "end": 1740,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/14/"
+    },
+    {
+      "start": 1740,
+      "end": 1760,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/15/"
+    },
+    {
+      "start": 1760,
+      "end": 1780,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/16/"
+    },
+    {
+      "start": 1780,
+      "end": 1800,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/17/"
+    },
+    {
+      "start": 1800,
+      "end": 1810,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/18/"
+    },
+    {
+      "start": 1810,
+      "end": 1820,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/19/"
+    },
+    {
+      "start": 1820,
+      "end": 1830,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/20/"
+    },
+    {
+      "start": 1830,
+      "end": 1840,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/21/"
+    },
+    {
+      "start": 1840,
+      "end": 1850,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/22/"
+    },
+    {
+      "start": 1850,
+      "end": 1860,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/23/"
+    },
+    {
+      "start": 1860,
+      "end": 1870,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/24/"
+    },
+    {
+      "start": 1870,
+      "end": 1880,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/25/"
+    },
+    {
+      "start": 1880,
+      "end": 1890,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/26/"
+    },
+    {
+      "start": 1890,
+      "end": 1900,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/27/"
+    },
+    {
+      "start": 1900,
+      "end": 1910,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/28/"
+    },
+    {
+      "start": 1910,
+      "end": 1920,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/29/"
+    },
+    {
+      "start": 1920,
+      "end": 1930,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/30/"
+    },
+    {
+      "start": 1930,
+      "end": 1940,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/31/"
+    },
+    {
+      "start": 1940,
+      "end": 1950,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/32/"
+    },
+    {
+      "start": 1950,
+      "end": 1960,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/33/"
+    },
+    {
+      "start": 1960,
+      "end": 1970,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/34/"
+    },
+    {
+      "start": 1970,
+      "end": 1980,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/35/"
+    },
+    {
+      "start": 1980,
+      "end": 1990,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/36/"
+    },
+    {
+      "start": 1990,
+      "end": 2000,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/37/"
+    },
+    {
+      "start": 2000,
+      "end": 2010,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/38/"
+    },
+    {
+      "start": 2010,
+      "end": 2020,
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/39/"
+    }
+  ],
+  "people": [
+    {
+      "id": "Ahmes",
+      "name": "Ahmes",
+      "birth": -1680,
+      "death": -1620,
+      "dates": "1680 BC – 1620 BC",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Ahmes/"
+    },
+    {
+      "id": "Baudhayana",
+      "name": "Baudhayana",
+      "birth": -800,
+      "death": -740,
+      "dates": "800 BC – 740 BC",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Baudhayana/"
+    },
+    {
+      "id": "Pythagoras",
+      "name": "Pythagoras",
+      "birth": -570,
+      "death": -490,
+      "dates": "570 BC – 490 BC",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Pythagoras/"
+    },
+    {
+      "id": "Euclid",
+      "name": "Euclid",
+      "birth": -325,
+      "death": -265,
+      "dates": "325 BC – 265 BC",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euclid/"
+    },
+    {
+      "id": "Archimedes",
+      "name": "Archimedes",
+      "birth": -287,
+      "death": -212,
+      "dates": "287 BC – 212 BC",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Archimedes/"
+    },
+    {
+      "id": "Hypatia",
+      "name": "Hypatia",
+      "birth": 370,
+      "death": 415,
+      "dates": "370 – 415",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Hypatia/"
+    },
+    {
+      "id": "Brahmagupta",
+      "name": "Brahmagupta",
+      "birth": 598,
+      "death": 670,
+      "dates": "598 – 670",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/"
+    },
+    {
+      "id": "Al-Khwarizmi",
+      "name": "Al-Khwarizmi",
+      "birth": 790,
+      "death": 850,
+      "dates": "790 – 850",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/"
+    }
+  ],
+  "events": [
+    {
+      "year": -30000,
+      "text": "Number marks recorded on bones in Paleolithic Europe.",
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/1/"
+    },
+    {
+      "year": -1950,
+      "text": "Babylonian quadratic-equation techniques.",
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/1/"
+    },
+    {
+      "year": -1700,
+      "text": "Rhind mathematical papyrus.",
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/1/"
+    },
+    {
+      "year": 2018,
+      "text": "Discovery of the 51st known Mersenne prime by GIMPS.",
+      "url": "https://mathshistory.st-andrews.ac.uk/Chronology/39/"
+    }
+  ]
+}
