@@ -3,9 +3,26 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import katex from "katex";
 import EquationAnatomy from "@/components/EquationAnatomy";
-import { anatomyEquations, anatomyLatex } from "@/data/equationAnatomy";
+import { anatomyEquations, anatomyLatex, anatomyIdForTicker } from "@/data/equationAnatomy";
 
 describe("equation anatomy", () => {
+  it("covers all twelve homepage equations and keeps every anchor unique", () => {
+    expect(anatomyEquations.filter(e=>e.tickerName)).toHaveLength(12);
+    expect(new Set(anatomyEquations.map(e=>e.id)).size).toBe(anatomyEquations.length);
+    expect(anatomyIdForTicker("Mass-Energy Equivalence")).toBe("mass-energy");
+    expect(anatomyIdForTicker("Euler's Identity")).toBe("euler");
+    expect(anatomyIdForTicker("Euler-Lagrange Equation")).toBe("euler-lagrange");
+  });
+  it("opens a deep-linked specimen and supports zoom and connector visibility", () => {
+    render(<MemoryRouter><EquationAnatomy initialId="mass-energy" initiallyExpanded /></MemoryRouter>);
+    expect(screen.getByRole("heading", {name:"Mass-Energy Equivalence"})).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("slider", {name:"Math zoom"}), {target:{value:"130"}});
+    expect(screen.getByText("130%")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name:"Connectors on"}));
+    expect(screen.getByRole("button", {name:"Connectors off"})).toHaveAttribute("aria-pressed","false");
+    fireEvent.click(screen.getByRole("button", {name:"Inspect Rest energy"}));
+    expect(screen.getByText("In this equation E denotes rest energy.")).toBeInTheDocument();
+  });
   it("renders all authored expressions and definitions without KaTeX errors", () => {
     for (const eq of anatomyEquations) {
       expect(new Set(eq.parts.map(p => p.id)).size).toBe(eq.parts.length);
@@ -27,7 +44,7 @@ describe("equation anatomy", () => {
     render(<MemoryRouter><EquationAnatomy featured /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "Universal growth comparison theorem" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Lean", exact: true }));
-    expect(screen.getByText(/exact_cardinal_threshold/)).toBeInTheDocument();
+    expect(screen.getByText(/exact_cardinal_threshold/, { selector: "code" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Explode equation" }));
     fireEvent.click(screen.getByRole("button", { name: "Inspect Universal comparison cardinal" }));
     fireEvent.click(screen.getByRole("button", { name: "Explode definition" }));

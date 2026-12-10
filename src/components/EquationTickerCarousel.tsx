@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import KaTeX from "@/components/KaTeX";
+import { anatomyIdForTicker } from "@/data/equationAnatomy";
 import { Braces } from "lucide-react";
 import { LeanEquationPanel } from "@/components/LeanEquationPanel";
 import { type LeanEquation } from "@/data/leanEquations";
@@ -127,6 +128,7 @@ export default function EquationTickerCarousel({ equations, leanEquations, inter
 
   const eq = equations[index];
   const lean = leanEquations[eq.name];
+  const anatomyId = anatomyIdForTicker(eq.name);
 
   const goTo = useCallback((i: number) => {
     setIndex(i);
@@ -282,6 +284,8 @@ export default function EquationTickerCarousel({ equations, leanEquations, inter
             {eq.significance}
           </motion.p>
         </AnimatePresence>
+
+        {anatomyId && <Link to={"/lab?equation="+encodeURIComponent(anatomyId)} className="mt-6 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Explode equation →</Link>}
 
         {/* Lean status + expandable formalization workspace */}
         <div className="mt-6 flex justify-center">
