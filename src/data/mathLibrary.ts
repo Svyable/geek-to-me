@@ -1,6 +1,7 @@
 // Original editorial metadata; external custodians host the actual works.
 import { expandedLibraryEntries } from "./mathLibraryExpansion";
 import { courseLibraryEntries } from "./courseLibrary";
+import { researchClassics } from "./researchClassics";
 export const libraryShelves = ["Rare books & manuscripts","Formal mathematics","Computational mathematics","Reference & research","Open textbooks","Reference chapters","Open courses","Our open-source projects"] as const;
 export type LibraryShelf = typeof libraryShelves[number];
 export interface LibraryEntry { shelf: LibraryShelf; title: string; creator: string; edition: string; provider: string; url: string; description: string; glyph: string; }
@@ -456,7 +457,8 @@ export const libraryEntries: LibraryEntry[] = [
     "glyph": "∞"
   },
   ...expandedLibraryEntries,
-  ...courseLibraryEntries
+  ...courseLibraryEntries,
+  ...researchClassics
 ];
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const searchIndex = libraryEntries.map(entry => ({ entry, text: normalize(Object.values(entry).join(" ")) }));
