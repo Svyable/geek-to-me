@@ -2,45 +2,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X } from "lucide-react";
-import { greekLetters } from "@/data/greekLetters";
-import { mathSymbols } from "@/data/mathSymbols";
-import { latinLetters } from "@/data/latinLetters";
-
-interface SearchResult {
-  type: "symbol" | "letter" | "latin";
-  char: string;
-  name: string;
-  slug: string;
-  category: string;
-  description: string;
-}
-
-const allItems: SearchResult[] = [
-  ...mathSymbols.map((s) => ({
-    type: "symbol" as const,
-    char: s.char,
-    name: s.name,
-    slug: s.slug,
-    category: s.category,
-    description: s.description,
-  })),
-  ...greekLetters.map((l) => ({
-    type: "letter" as const,
-    char: `${l.upperChar} ${l.lowerChar}`,
-    name: l.nameEn,
-    slug: l.slug,
-    category: "Greek Alphabet",
-    description: l.description,
-  })),
-  ...latinLetters.map((l) => ({
-    type: "latin" as const,
-    char: `${l.upper} ${l.lower}`,
-    name: l.name,
-    slug: l.slug,
-    category: l.category,
-    description: l.description,
-  })),
-];
+import { searchAtlas } from "@/lib/atlas";
 
 export default function UnifiedSearch() {
   const [query, setQuery] = useState("");
@@ -49,16 +11,7 @@ export default function UnifiedSearch() {
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    const q = query.toLowerCase();
-    return allItems
-      .filter(
-        (item) =>
-          item.name.toLowerCase().includes(q) ||
-          item.char.includes(q) ||
-          item.category.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q)
-      )
-      .slice(0, 12);
+    return searchAtlas(query).slice(0,12).map(n=>({type:n.kind,char:n.glyph,name:n.name,slug:n.slug,category:n.domain,description:n.description}));
   }, [query]);
 
   useEffect(() => {
@@ -81,7 +34,8 @@ export default function UnifiedSearch() {
             setOpen(true);
           }}
           onFocus={() => query && setOpen(true)}
-          placeholder="Search symbols, letters, equations…"
+          aria-label="Search symbols, letters and meanings"
+          placeholder="Search glyphs, letters, LaTeX, meanings…"
           className="w-full h-12 pl-12 pr-10 rounded-full border border-border bg-card text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all"
         />
         {query && (
@@ -128,9 +82,9 @@ export default function UnifiedSearch() {
                 </Link>
               ))}
             </div>
-            {results.length === 12 && (
+            {query.trim() && (
               <div className="border-t border-border px-4 py-2 text-center text-xs text-muted-foreground">
-                Showing top 12 results — refine your search
+                <Link className="text-primary underline" onClick={()=>setOpen(false)} to={"/universe?q="+encodeURIComponent(query)}>Explore all matches and expressions →</Link>
               </div>
             )}
           </motion.div>

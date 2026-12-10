@@ -1,3 +1,4 @@
+import AtlasBridge from "@/components/AtlasBridge";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { greekLetters } from "@/data/greekLetters";
@@ -233,6 +234,7 @@ export default function LetterPage() {
             ))}
           </div>
         </motion.section>
+        <AtlasBridge id={"letter/" + letter.slug} />
       </div>
     </main>
   );

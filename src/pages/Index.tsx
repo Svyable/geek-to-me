@@ -453,6 +453,10 @@ const Index = () => {
             <span className="text-sm font-semibold text-primary">Enter the lab →</span>
           </Link>
 
+          <Link to="/universe" className="group mx-auto mt-3 flex max-w-3xl flex-col items-start gap-3 rounded-2xl border border-primary/30 bg-card/70 p-6 text-left transition-colors hover:border-primary/80 sm:flex-row sm:items-center">
+            <span className="font-glyph text-5xl text-primary" aria-hidden>⊙</span>
+            <span className="flex-1"><span className="block text-xs font-mono uppercase tracking-widest text-primary">Explore the universe</span><span className="mt-1 block text-xl font-semibold text-foreground">Symbols · Expressions · Ontology</span><span className="mt-1 block text-sm text-muted-foreground">Navigate notation, contextual meanings, expression roles and typed connections. Download the knowledge graph.</span></span><span className="text-sm font-semibold text-primary">Enter the atlas →</span>
+          </Link>
           {/* Stats */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -800,6 +804,7 @@ const Index = () => {
               <ul className="space-y-2">
                 <li><Link to="/quiz" className="text-sm text-muted-foreground hover:text-primary transition-colors">{t("nav.quiz")}</Link></li>
                 <li><Link to="/timeline" className="text-sm text-muted-foreground hover:text-primary transition-colors">{t("nav.timeline")}</Link></li>
+                <li><Link to="/universe" className="text-sm text-muted-foreground hover:text-primary transition-colors">Notation Universe</Link></li>
                 <li><Link to="/keyboard" className="text-sm text-muted-foreground hover:text-primary transition-colors">{t("nav.keyboard")}</Link></li>
               </ul>
             </div>

@@ -1,0 +1,13 @@
+// Curated starter taxonomy; conceptual roles are not inferred from glyph shape.
+export const ontology = [
+ {id:"syntax",glyph:"∀",name:"Syntax & binding",definition:"How expressions are formed, and which variables a quantifier or binder governs.",topics:["binders","scope","free variables","substitution"],links:["symbol/for-all","symbol/summation"]},
+ {id:"semantics",glyph:"⊨",name:"Semantics & interpretation",definition:"How a well-formed expression receives meaning in a specified structure, model, or context.",topics:["models","interpretations","truth","denotation"],links:["symbol/for-all"]},
+ {id:"objects",glyph:"∈",name:"Objects & types",definition:"The things mathematics talks about: numbers, sets, functions, spaces, and their types.",topics:["sets","types","numbers","functions"],links:["letter/alpha","latin/x-variable"]},
+ {id:"relations",glyph:"=",name:"Relations & predicates",definition:"Statements about objects: equality, ordering, membership, equivalence, and predicates of arbitrary arity.",topics:["equality","order","membership","equivalence"],links:["symbol/for-all"]},
+ {id:"operations",glyph:"∑",name:"Operations & transformations",definition:"Rules that produce or transform objects; their arity, domain, codomain, and algebraic properties matter.",topics:["addition","composition","integration","summation"],links:["symbol/summation","symbol/integral"]},
+ {id:"structure",glyph:"→",name:"Structures & morphisms",definition:"Objects equipped with relationships or operations, and maps that preserve specified structure.",topics:["groups","rings","spaces","morphisms"],links:["symbol/long-right-arrow"]},
+ {id:"change",glyph:"∂",name:"Change & approximation",definition:"Limits, derivatives, integrals and approximations; always relative to hypotheses or a notion of convergence.",topics:["limits","derivatives","series","error"],links:["symbol/partial-derivative","symbol/integral","symbol/infinity"]},
+ {id:"reasoning",glyph:"⊢",name:"Statements & proof",definition:"Distinguish definitions, axioms, hypotheses, propositions, theorems and derivations.",topics:["axiom","definition","theorem","proof"],links:["symbol/for-all"]},
+ {id:"representation",glyph:"α",name:"Representation & encoding",definition:"A glyph, Unicode scalar, LaTeX command and formal-language token are distinct representations, not inherently identical meanings.",topics:["Unicode","LaTeX","Lean","notation"],links:["letter/alpha","letter/pi"]},
+ {id:"context",glyph:"π",name:"Context & overloading",definition:"A single mark can play different roles; its type, domain, binding and surrounding expression disambiguate it.",topics:["overloading","conventions","units","scope"],links:["letter/pi","letter/sigma","letter/lambda"]},
+] as const;

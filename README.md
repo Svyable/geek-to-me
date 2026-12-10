@@ -34,3 +34,7 @@ The homepage presents an eight-depth mathematical iceberg with the universal gro
 - Contributions should include references, explicit assumptions, reproducible experiments and tests.
 
 See [ROADMAP.md](ROADMAP.md) for scoped future work. MIT license in this repository; preserve the original project attribution and third-party dependency licenses. No secret environment files are imported.
+
+## Notation Universe
+
+Visit `#/universe` for a unified, searchable symbol/Greek/Latin graph, exact-text expression catalogue with original contextual roles, ten curated ontology lenses, typed shortest paths and a downloadable versioned JSON graph including the curated ontology. The graph preserves inherited descriptions and exposes unresolved references instead of guessing. Shared glyphs and expression strings are associations, not semantic equivalence; inherited catalogue content is not independently verified in full. This new interface is currently English. All computation is local.
