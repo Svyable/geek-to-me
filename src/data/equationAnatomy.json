@@ -2062,6 +2062,203 @@
           ]
         }
       ]
+    },
+    {
+      "id": "standard-normal-density",
+      "title": "Standard normal density",
+      "kind": "definition",
+      "field": "Probability · analysis",
+      "reading": "A normalized Gaussian with mean zero and variance one.",
+      "note": "x is real; this density is not a probability at a single point.",
+      "parts": [
+        {
+          "id": "density",
+          "latex": "\\phi(x)",
+          "title": "Probability density",
+          "summary": "Integrating over an interval gives the probability of that interval.",
+          "explanation": "Integrating over an interval gives the probability of that interval.",
+          "role": "quantity"
+        },
+        {
+          "id": "normalization",
+          "latex": "\\frac{1}{\\sqrt{2\\pi}}",
+          "title": "Normalization",
+          "summary": "The Gaussian integral ensures total probability one.",
+          "explanation": "The Gaussian integral ensures total probability one.",
+          "role": "quantity"
+        },
+        {
+          "id": "shape",
+          "latex": "e^{-x^2/2}",
+          "title": "Gaussian shape",
+          "summary": "Symmetric around zero, with variance one.",
+          "explanation": "Symmetric around zero, with variance one.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "density",
+          "children": [
+            {
+              "latex": "\\phi(x)"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "normalization",
+          "children": [
+            {
+              "latex": "\\frac{1}{\\sqrt{2\\pi}}"
+            }
+          ]
+        },
+        {
+          "part": "shape",
+          "children": [
+            {
+              "latex": "e^{-x^2/2}"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "NYU · Brownian motion and the heat equation",
+          "url": "https://math.nyu.edu/faculty/goodman/teaching/StochCalc2013/notes/Week4.pdf"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "real-line-heat-kernel",
+      "title": "Real-line heat kernel",
+      "kind": "definition",
+      "field": "Analysis · probability",
+      "reading": "A Gaussian pulse spreads while conserving its integral.",
+      "note": "α>0, t>0, x∈ℝ; the initial condition is a unit point mass in the distributional sense, not a periodic ring.",
+      "parts": [
+        {
+          "id": "kernel",
+          "latex": "K_t(x)",
+          "title": "Heat kernel",
+          "summary": "Fundamental solution on the real line for positive time and diffusivity.",
+          "explanation": "Fundamental solution on the real line for positive time and diffusivity.",
+          "role": "quantity",
+          "ref": "heat"
+        },
+        {
+          "id": "scale",
+          "latex": "\\frac{1}{\\sqrt{4\\pi\\alpha t}}",
+          "title": "Normalization and scale",
+          "summary": "Preserves total mass as the profile broadens.",
+          "explanation": "Preserves total mass as the profile broadens.",
+          "role": "quantity"
+        },
+        {
+          "id": "gaussian",
+          "latex": "e^{-x^2/(4\\alpha t)}",
+          "title": "Gaussian profile",
+          "summary": "A centered normal density with variance 2αt.",
+          "explanation": "A centered normal density with variance 2αt.",
+          "role": "quantity",
+          "ref": "standard-normal-density"
+        }
+      ],
+      "expression": [
+        {
+          "part": "kernel",
+          "children": [
+            {
+              "latex": "K_t(x)"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "scale",
+          "children": [
+            {
+              "latex": "\\frac{1}{\\sqrt{4\\pi\\alpha t}}"
+            }
+          ]
+        },
+        {
+          "part": "gaussian",
+          "children": [
+            {
+              "latex": "e^{-x^2/(4\\alpha t)}"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "NYU · Brownian motion and the heat equation",
+          "url": "https://math.nyu.edu/faculty/goodman/teaching/StochCalc2013/notes/Week4.pdf"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "brownian-marginal",
+      "title": "Brownian motion: Gaussian marginal",
+      "kind": "theorem",
+      "field": "Probability · stochastic processes",
+      "reading": "The location of scaled standard Brownian motion at a fixed positive time has a Gaussian law.",
+      "note": "B starts at zero; a marginal law alone does not characterize the full stochastic process.",
+      "parts": [
+        {
+          "id": "process",
+          "latex": "\\sqrt{2\\alpha}B_t",
+          "title": "Scaled Brownian motion",
+          "summary": "Standard Brownian motion has independent centered normal increments of variance equal to elapsed time.",
+          "explanation": "Standard Brownian motion has independent centered normal increments of variance equal to elapsed time.",
+          "role": "quantity"
+        },
+        {
+          "id": "distribution",
+          "latex": "\\mathcal N(0,2\\alpha t)",
+          "title": "Normal distribution",
+          "summary": "The marginal distribution at time t has variance 2αt; its density is the real-line heat kernel.",
+          "explanation": "The marginal distribution at time t has variance 2αt; its density is the real-line heat kernel.",
+          "role": "quantity",
+          "ref": "real-line-heat-kernel"
+        }
+      ],
+      "expression": [
+        {
+          "part": "process",
+          "children": [
+            {
+              "latex": "\\sqrt{2\\alpha}B_t"
+            }
+          ]
+        },
+        {
+          "latex": "\\sim "
+        },
+        {
+          "part": "distribution",
+          "children": [
+            {
+              "latex": "\\mathcal N(0,2\\alpha t)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "NYU · Brownian motion and the heat equation",
+          "url": "https://math.nyu.edu/faculty/goodman/teaching/StochCalc2013/notes/Week4.pdf"
+        }
+      ],
+      "leanStatus": "not-tracked"
     }
   ]
 }
