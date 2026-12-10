@@ -34,3 +34,7 @@ The homepage presents an eight-depth mathematical iceberg with the universal gro
 - Contributions should include references, explicit assumptions, reproducible experiments and tests.
 
 See [ROADMAP.md](ROADMAP.md) for scoped future work. MIT license in this repository; preserve the original project attribution and third-party dependency licenses. No secret environment files are imported.
+
+## Public mathematical data
+
+Every static build publishes versioned JSON at `data/manifest.json`, `data/graph-v3.json`, `data/universe-v1.json`, and `data/library-v1.json`. Start with the [public manifest](https://svyable.github.io/geek-to-me/data/manifest.json). The files are generated from the same validated registries as the UI; no API server or scraping is required. Graph assertions retain their evidence status and provenance; a navigation edge is not a proof. Linked works retain their own reuse conditions.
