@@ -5,6 +5,7 @@ import {chronology} from "@/data/atlasChronology";
 import {universeNodes,universeEdges} from "@/data/mathUniverse";
 import {libraryEntries} from "@/data/mathLibrary";
 const portals=[
+ {name:"Start an investigation",glyph:"⊢",icon:ScanLine,route:"/investigations",description:"Keep graph-linked notes, test bounded models and record unresolved obligations."},
  {name:"Navigate the universe",glyph:"∞",icon:Network,route:"/universe",description:"Follow sourced relationships between objects, people, notation and ideas."},
  {name:"Travel through time",glyph:"300 BCE →",icon:History,route:"/math-history",description:"Move through historical landmarks and open equations directly in exploded view."},
  {name:"Take mathematics apart",glyph:"∑",icon:ScanLine,route:"/atlas",description:"Inspect every component, its meaning, and the definitions beneath it."},
