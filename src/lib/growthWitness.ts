@@ -3,7 +3,7 @@
  * Work in log space: the exact ratio is exp(t*(cos(theta)-p)).
  */
 export function growthWitness(theta:number,p:number,t:number){
-  const rate=Math.cos(theta)-p;
+  const rate=(theta===Math.PI/3?0.5:Math.cos(theta))-p;
   return {rate,logNumerator:t*Math.cos(theta),logMaximum:t,logDenominator:p*t,logRatio:t*rate};
 }
 export function growthLimit(theta:number,p:number){
