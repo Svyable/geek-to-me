@@ -1,3 +1,4 @@
+import { frontierDossiers, frontierPath } from "./frontierDossiers";
 import { atlasObjects, atlasPath } from "./atlasSeed";
 import { readingRelations } from "./readingSeed";
 import { libraryEntries } from "./mathLibrary";
@@ -189,23 +190,19 @@ for (const o of atlasObjects) {
 }
 for (const r of readingRelations) connect(objectNodeId(r.objectId),key("reading",r.url),"reading-context",r.reason,r.url);
 
-// Curated frontier/context bridges are not reductions or proof claims.
+// Project all existing dossiers and their explicitly authored study links.
 const clay="https://www.claymath.org/millennium-problems/";
-const riemann="https://www.claymath.org/millennium/riemann-hypothesis/";
-const pnp="https://www.claymath.org/millennium/p-vs-np/";
-const navier="https://www.claymath.org/millennium/navier-stokes-equation/";
-const frontier = [
-  {id:"riemann-hypothesis",title:"Riemann hypothesis",description:"Asks whether every nontrivial zero of the Riemann zeta function has real part one half. See Clay for the official statement and current status.",source:riemann,field:"Number theory"},
-  {id:"p-vs-np",title:"P versus NP",description:"Asks whether polynomial-time verifiability implies polynomial-time decidability. See Clay for the formal problem and current status.",source:pnp,field:"Computational complexity"},
-  {id:"navier-stokes",title:"Navier–Stokes existence and smoothness",description:"Three-dimensional fluid equations: existence and regularity problem. Consult Clay for the exact formulation and current status.",source:navier,field:"Partial Differential Equations"},
-];
-for (const problem of frontier) {
-  const id=add({id:key("open-problem",problem.id),kind:"open-problem",title:problem.title,description:problem.description,source:problem.source});
-  connect(id,field(problem.field),"frontier-context","Subject classification of a Clay Millennium problem; not a proof or reduction.",clay);
+const legacyFields:Record<string,string>={"riemann-hypothesis":"Number theory","p-vs-np":"Computational complexity","navier-stokes":"Partial Differential Equations"};
+for (const problem of frontierDossiers) {
+  const id=add({id:key("open-problem",problem.id),kind:"open-problem",title:problem.title,description:problem.statement+" Consult the dated dossier for status and evidence limitations.",source:problem.source,route:frontierPath(problem.id)});
+  connect(id,field(legacyFields[problem.id]??problem.field),"frontier-context","Subject classification of a Millennium problem (including historical resolutions); not a proof or reduction.",clay);
+  for(const study of problem.study) {
+    if(study.atlasId)connect(objectNodeId(study.atlasId),id,"frontier-context",study.note,problem.source);
+    if(study.source&&nodes.has(readingNodeId(study.source)))connect(id,readingNodeId(study.source),"reading-context",study.note,study.source);
+  }
 }
 const application=add({id:key("application","heat-conduction"),kind:"application",title:"Heat conduction",description:"Diffusion of temperature in a material under the assumptions of the heat equation.",source:"https://digitalcollections.hkust.edu.hk/Detail/objects/b458351"});
 connect(objectNodeId("heat"),application,"applied-in","Fourier's mathematical theory of heat conduction.", "https://digitalcollections.hkust.edu.hk/Detail/objects/b458351");
-connect(objectNodeId("heat"),key("open-problem","navier-stokes"),"frontier-context","Both concern PDEs and diffusion terms; heat equation solvability does not settle the nonlinear fluid problem.",navier);
 
 // V3 is compiled from the same authoritative seed as the existing universe.
 // Existing node IDs and legacy exports are deliberately preserved.
@@ -244,7 +241,8 @@ for(const edge of edges.values()){
   const catalogueEdge=["catalogue-example","contextual-meaning","illustrates-meaning"].includes(edge.kind);
   const origin=nodes.get(edge.from)?.route??"";
   const catalogueFile=origin.startsWith("/letter/")?"greekLetters.ts":origin.startsWith("/latin/")?"latinLetters.ts":"mathSymbols.ts";
-  const registryProvenance=catalogueEdge?{source:sourceRoot+"src/data/"+catalogueFile,locator:origin||edge.id,description:"Inherited catalogue entry; not individually verified."}:{source:sourceRoot+"src/data/mathUniverse.ts",locator:edge.id,description:"Pinned source registry."};
+  const dossierEdge=edge.kind==="frontier-context"||(edge.kind==="reading-context"&&edge.from.startsWith("open-problem:"));
+  const registryProvenance=dossierEdge?{source:"https://github.com/Svyable/geek-to-me/blob/a588a725a98ca4c64801dc14a24f35d208a37fb8/src/data/frontierDossiers.ts",locator:edge.id,description:"Dated dossier's authored study context or subject classification; not proof evidence."}:catalogueEdge?{source:sourceRoot+"src/data/"+catalogueFile,locator:origin||edge.id,description:"Inherited catalogue entry; not individually verified."}:{source:sourceRoot+"src/data/mathUniverse.ts",locator:edge.id,description:"Pinned source registry."};
   if(catalogueEdge)assumptions.push("Lexical or editorial context only; not a proof or semantic equivalence.");
   const assertion=makeRelationship({from:edge.from,to:edge.to,kind,claim:edge.evidence,evidenceStatus:status,assumptions,provenance:[registryProvenance,...(edge.source?[{source:edge.source,locator:"Linked reference",description:edge.evidence}]:[])]},edge.kind);
   if(!uniqueAssertions.has(assertion.id))uniqueAssertions.set(assertion.id,assertion);
