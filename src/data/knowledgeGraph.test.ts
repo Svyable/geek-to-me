@@ -21,7 +21,8 @@ describe("canonical mathematical investigation",()=>{
     const edge=canonicalGraph.outgoing(meaning,"illustrates_meaning")[0];
     expect(edge.evidenceStatus).toBe("editorial");
     expect(edge.provenance[0].source).toContain("greekLetters.ts");
-    const invalid=makeRelationship({...edge,from:expression},"wrong-subject");
+    const invalid=makeRelationship({...edge,from:alpha},"wrong-subject");
+    expect(invalid.from).not.toBe(invalid.to);
     expect(validateGraph({...canonicalGraphSnapshot(),relationships:[invalid]}).some(x=>x.includes("Invalid catalogue assertion"))).toBe(true);
   });
   it("follows contextual notation in the correct direction and identifies reverse traversal",()=>{
