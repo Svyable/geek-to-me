@@ -1,0 +1,7 @@
+# Atlas V3 — canonical evidence engine and investigation paths
+
+Preserves the existing Universe experience and stable node IDs. The V3 graph is compiled from the current Universe seed (not a competing graph). Legacy v1 exports and UI routes remain supported. All twelve requested relationship types are registered; additional editorial types distinguish classification, contextual references and frontier links from entailment. Assumptions and source locators are first-class. No migrated relationship is certified. Structural validation is not proof replay. 
+
+The investigation path engine searches actual assertions, supports direction and evidence filters, returns edge IDs and reversal status, and distinguishes exhaustion from a bounded search. It never infers a proof or claims that the absence of a recorded path proves independence. Existing source registry IDs for historical events are preserved for compatibility; independent persistent event IDs and formal certificate ingestion remain future work.
+
+The older PR #23 implementation passed CI on its original baseline but conflicted with a newer universe release. This reconciliation retains the category overview, directory, physics labs, history and 107-resource library. Authoring seeds remain separate from graph consumers; the existing notation/atlas navigation facade now uses canonical edges. The V1 catalogue projection remains for compatibility.
