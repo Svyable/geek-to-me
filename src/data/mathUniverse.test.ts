@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { summarizeUniverse, indexUniverse, nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, type UniverseNode, type UniverseEdge } from "./mathUniverse";
+import { atlasObjects } from "./mathAtlas";
+import { libraryEntries } from "./mathLibrary";
+import { readingRelations } from "./atlasGraph";
+describe("mathematical universe",()=>{
+  it("indexes every existing object and library entry without duplicating identities",()=>{
+    expect(new Set(universeNodes.map(n=>n.id)).size).toBe(universeNodes.length);
+    for(const o of atlasObjects) expect(universe.byId.has(objectNodeId(o.id))).toBe(true);
+    for(const b of libraryEntries) expect(universe.byId.has("reading:"+b.url)).toBe(true);
+    for(const kind of nodeKinds) expect(universeNodes.some(n=>n.kind===kind)).toBe(true);
+    for(const edge of universeEdges) {
+      expect(universe.neighbors(edge.from).some(n=>n.node.id===edge.to&&n.edges.includes(edge))).toBe(true);
+      expect(universe.neighbors(edge.to).some(n=>n.node.id===edge.from&&n.edges.includes(edge))).toBe(true);
+    }
+    for(const r of readingRelations) expect(universe.neighbors(objectNodeId(r.objectId)).some(n=>n.node.id==="reading:"+r.url)).toBe(true);
+  });
+  it("navigates from pi to Euler, preserving contextual evidence and shareable ids",()=>{
+    const pi="notation:/letter/pi", euler=objectNodeId("euler-identity");
+    expect(universe.path(pi,euler)).toEqual([pi,euler]);
+    expect(universe.path(euler,pi)).toEqual([euler,pi]);
+    expect(new URLSearchParams(universePath(pi).split("?")[1]).get("node")).toBe(pi);
+    expect(searchUniverse("π","notation").some(n=>n.id===pi)).toBe(true);
+    expect(universe.path("missing",euler)).toBeUndefined();
+    expect(universe.path(pi,euler,1)).toBeUndefined();
+    expect(universe.neighbors(euler).some(n=>n.node.kind==="formal-evidence")).toBe(true);
+  });
+  it("preserves all evidence types in a portable export",()=>{
+    const snapshot=JSON.parse(JSON.stringify(universeSnapshot()));
+    expect(snapshot.schemaVersion).toBe(1);
+    expect(snapshot.nodes).toHaveLength(universeNodes.length);
+    expect(snapshot.edges).toHaveLength(universeEdges.length);
+    expect(snapshot.semantics).toContain("do not establish");
+    expect(universeEdges.filter(e=>e.status==="upstream-formal-reference").every(e=>e.source?.startsWith("https://github.com/"))).toBe(true);
+  });
+  it("builds the overview from real category membership and cross-category edges",()=>{
+    const overview=summarizeUniverse(universeNodes,universeEdges);
+    expect(overview.groups.reduce((sum,g)=>sum+g.count,0)).toBe(universeNodes.length);
+    for(const group of overview.groups) {
+      expect(group.representatives.length).toBeLessThanOrEqual(5);
+      expect(group.representatives.every(n=>n.kind===group.kind && universe.byId.has(n.id))).toBe(true);
+    }
+    const cross=universeEdges.filter(e=>universe.byId.get(e.from)!.kind!==universe.byId.get(e.to)!.kind);
+    expect(overview.pairs.reduce((sum,p)=>sum+p.count,0)).toBe(cross.length);
+    for(const pair of overview.pairs) expect(pair.count).toBe(cross.filter(e=>{const kinds=[universe.byId.get(e.from)!.kind,universe.byId.get(e.to)!.kind];return kinds.includes(pair.from)&&kinds.includes(pair.to);}).length);
+  });
+  it("handles a 10,000-node sparse hub without manufacturing pairwise edges",()=>{
+    const nodes:UniverseNode[]=Array.from({length:10000},(_,i)=>({id:String(i),kind:"notation",title:String(i),description:"synthetic fixture"}));
+    const edges:UniverseEdge[]=nodes.slice(1).map(n=>({id:"edge-"+n.id,from:"0",to:n.id,kind:"references-notation",evidence:"synthetic fixture",status:"catalogue"}));
+    const index=indexUniverse(nodes,edges);
+    expect(index.neighbors("0")).toHaveLength(9999);
+    expect(index.path("1","9999")).toEqual(["1","0","9999"]);
+    expect(edges).toHaveLength(9999);
+    expect(()=>indexUniverse(nodes,[...edges,edges[0]])).toThrow("Invalid edge");
+    expect(()=>indexUniverse(nodes,[{...edges[0],to:"unknown"}])).toThrow("Invalid edge");
+  });
+});

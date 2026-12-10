@@ -1,0 +1,180 @@
+import { atlasObjects, atlasPath } from "./mathAtlas";
+import { readingRelations } from "./atlasGraph";
+import { libraryEntries } from "./mathLibrary";
+import { greekLetters } from "./greekLetters";
+import { mathSymbols } from "./mathSymbols";
+import { latinLetters } from "./latinLetters";
+import { leanEquations } from "./leanEquations";
+
+export const nodeKinds = ["object", "notation", "field", "person", "history", "experiment", "formal-evidence", "reading", "application", "open-problem"] as const;
+export type NodeKind = typeof nodeKinds[number];
+export type UniverseNode = { id: string; kind: NodeKind; title: string; description: string; route?: string; source?: string; glyph?: string };
+export type RelationKind = "references-definition" | "references-notation" | "in-field" | "curated-context" | "historical-context" | "person-context" | "illustrated-by" | "formal-reference" | "reading-context" | "applied-in" | "frontier-context";
+export type UniverseEdge = { id: string; from: string; to: string; kind: RelationKind; evidence: string; source?: string; status: "catalogue" | "source-linked" | "upstream-formal-reference" };
+const key = (kind: string, value: string) => kind + ":" + value;
+export const universePath = (id?: string) => "/universe" + (id ? "?node=" + encodeURIComponent(id) : "");
+export const objectNodeId = (id: string) => key("object", id);
+const notationId = (path: string) => key("notation", path);
+const fieldId = (field: string) => key("field", field);
+const edgeId = (from: string, kind: RelationKind, to: string) => JSON.stringify([from, kind, to]);
+
+/** Linear index construction. Shared notation is a hub, not a quadratic clique.
+ * Catalogue context is not logical entailment or verified proof dependency. */
+export function indexUniverse(nodes: UniverseNode[], edges: UniverseEdge[]) {
+  const byId = new Map<string, UniverseNode>();
+  const incident = new Map<string, UniverseEdge[]>();
+  const edgeIds = new Set<string>();
+  for (const node of nodes) {
+    if (byId.has(node.id)) throw new Error("Duplicate node: " + node.id);
+    byId.set(node.id, node);
+    incident.set(node.id, []);
+  }
+  for (const edge of edges) {
+    if (!byId.has(edge.from) || !byId.has(edge.to) || edge.from === edge.to || edgeIds.has(edge.id) || !edge.evidence.trim()) throw new Error("Invalid edge: " + edge.id);
+    edgeIds.add(edge.id);
+    incident.get(edge.from)!.push(edge);
+    incident.get(edge.to)!.push(edge);
+  }
+  const neighbors = (id: string) => {
+    const result = new Map<string, { node: UniverseNode; edges: UniverseEdge[] }>();
+    for (const edge of incident.get(id) ?? []) {
+      const other = edge.from === id ? edge.to : edge.from;
+      const entry = result.get(other);
+      if (entry) entry.edges.push(edge);
+      else result.set(other, { node: byId.get(other)!, edges: [edge] });
+    }
+    return [...result.values()];
+  };
+  /** Unweighted navigation path, not a mathematical proof. Bounded search. */
+  function path(from: string, to: string, limit = 10000): string[] | undefined {
+    if (!byId.has(from) || !byId.has(to) || limit < 1) return;
+    const queue = [from];
+    const previous = new Map<string, string | null>([[from, null]]);
+    for (let i = 0; i < queue.length && i < limit; i++) {
+      const current = queue[i];
+      if (current === to) {
+        const result: string[] = [];
+        for (let at: string | null = to; at !== null; at = previous.get(at) ?? null) result.push(at);
+        return result.reverse();
+      }
+      for (const edge of incident.get(current) ?? []) {
+        const other = edge.from === current ? edge.to : edge.from;
+        if (!previous.has(other) && previous.size < limit) { previous.set(other, current); queue.push(other); }
+      }
+    }
+  }
+  return { byId, incident, neighbors, path };
+}
+
+const nodes = new Map<string, UniverseNode>();
+const edges = new Map<string, UniverseEdge>();
+const unresolved: { objectId: string; target: string }[] = [];
+function add(node: UniverseNode) { if (!nodes.has(node.id)) nodes.set(node.id, node); return node.id; }
+function connect(from: string, to: string, kind: RelationKind, evidence: string, source?: string, status: UniverseEdge["status"] = source ? "source-linked" : "catalogue") {
+  if (from === to) return;
+  if (!nodes.has(from) || !nodes.has(to)) { unresolved.push({objectId:from,target:to}); return; }
+  const id = edgeId(from, kind, to);
+  if (!edges.has(id)) edges.set(id, {id, from, to, kind, evidence, source, status});
+}
+function field(name: string) {
+  return add({id:fieldId(name),kind:"field",title:name,description:"Editorial subject classification; not a logical prerequisite."});
+}
+function notation(path:string, title:string, glyph:string, description:string) {
+  return add({id:notationId(path),kind:"notation",title,glyph,description,route:path});
+}
+for (const s of greekLetters) notation("/letter/"+s.slug,s.nameEn,s.lowerChar,s.description);
+for (const s of mathSymbols) {
+  const id=notation("/symbol/"+s.slug,s.name,s.char,s.description);
+  connect(id,field(s.category),"in-field","Existing notation catalogue category");
+}
+for (const s of latinLetters) {
+  const id=notation("/latin/"+s.slug,s.name,s.lower,s.description);
+  connect(id,field(s.category),"in-field","Existing notation catalogue category");
+}
+for (const o of atlasObjects) {
+  const id=add({id:objectNodeId(o.id),kind:"object",title:o.name,description:o.summary,route:atlasPath(o.id)});
+  connect(id,field(o.field),"in-field","Existing workshop field");
+}
+for (const book of libraryEntries) add({id:key("reading",book.url),kind:"reading",title:book.title,description:book.description,source:book.url,route:"/library"});
+for (const o of atlasObjects) {
+  const id=objectNodeId(o.id);
+  for (const ref of o.references) connect(id,notationId(ref.path),"references-notation","Authored contextual reference: "+ref.label+". A glyph may have unrelated meanings.");
+  for (const def of o.definitions) connect(id,objectNodeId(def),"references-definition","Authored workshop component reference; not a certified proof dependency.");
+  for (const related of o.related) connect(id,objectNodeId(related),"curated-context","Authored Atlas context; not a claim of implication.");
+  for (const p of o.people) {
+    const person=add({id:key("person",p.source),kind:"person",title:p.name,description:"Sourced biography. Roles are recorded on individual connections.",source:p.source});
+    connect(id,person,"person-context",p.role,p.source);
+  }
+  for (const h of o.history) {
+    const event=add({id:key("history",JSON.stringify([h.source,h.date,h.text])),kind:"history",title:h.date+" · "+h.text,description:h.text,source:h.source});
+    connect(id,event,"historical-context",h.text,h.source);
+  }
+  if (o.experiment) {
+    const names: Record<string,string>={"complex-plane":"Complex-plane rotation","fourier-series":"Fourier series laboratory","heat-spectrum":"Periodic heat diffusion","diffusion-bridge":"Gaussian diffusion and random walk","chaos-lab":"Logistic-map dynamics"};
+    const exp=add({id:key("experiment",o.experiment==="foundations"?o.experiment+":"+o.id:o.experiment),kind:"experiment",title:o.experiment==="foundations"?o.name+" experiment":names[o.experiment]??o.experiment,description:"Interactive illustration, not proof. Open an associated object to run it.",route:atlasPath(o.id,"experiments")});
+    connect(id,exp,"illustrated-by",o.id==="fourier"?"Related periodic Fourier series experiment, not the continuous transform.":"Existing Atlas experiment; numerical or analytic illustration, not formal certification.");
+  }
+  const proof=o.proofKey?leanEquations[o.proofKey]:undefined;
+  if (proof||o.lean) {
+    const upstream=proof?.status==="formalized"&&!!proof.source;
+    const formal=add({id:key("formal-evidence",o.id),kind:"formal-evidence",title:(upstream?"Upstream formal reference: ":"Unchecked Lean material: ")+o.name,description:upstream?"Pinned upstream theorem; the local example has not been replayed.":"Illustrative or unreplayed Lean material, not a proof certificate.",route:atlasPath(o.id,"proof"),source:proof?.source?.url});
+    connect(id,formal,"formal-reference",upstream?"Upstream Mathlib source; no local certification claimed.":"Existing Lean material, not certified.",proof?.source?.url,upstream?"upstream-formal-reference":"catalogue");
+  }
+}
+for (const r of readingRelations) connect(objectNodeId(r.objectId),key("reading",r.url),"reading-context",r.reason,r.url);
+
+// Curated frontier/context bridges are not reductions or proof claims.
+const clay="https://www.claymath.org/millennium-problems/";
+const riemann="https://www.claymath.org/millennium/riemann-hypothesis/";
+const pnp="https://www.claymath.org/millennium/p-vs-np/";
+const navier="https://www.claymath.org/millennium/navier-stokes-equation/";
+const frontier = [
+  {id:"riemann-hypothesis",title:"Riemann hypothesis",description:"Asks whether every nontrivial zero of the Riemann zeta function has real part one half. See Clay for the official statement and current status.",source:riemann,field:"Number theory"},
+  {id:"p-vs-np",title:"P versus NP",description:"Asks whether polynomial-time verifiability implies polynomial-time decidability. See Clay for the formal problem and current status.",source:pnp,field:"Computational complexity"},
+  {id:"navier-stokes",title:"Navier–Stokes existence and smoothness",description:"Three-dimensional fluid equations: existence and regularity problem. Consult Clay for the exact formulation and current status.",source:navier,field:"Partial Differential Equations"},
+];
+for (const problem of frontier) {
+  const id=add({id:key("open-problem",problem.id),kind:"open-problem",title:problem.title,description:problem.description,source:problem.source});
+  connect(id,field(problem.field),"frontier-context","Subject classification of a Clay Millennium problem; not a proof or reduction.",clay);
+}
+const application=add({id:key("application","heat-conduction"),kind:"application",title:"Heat conduction",description:"Diffusion of temperature in a material under the assumptions of the heat equation.",source:"https://digitalcollections.hkust.edu.hk/Detail/objects/b458351"});
+connect(objectNodeId("heat"),application,"applied-in","Fourier's mathematical theory of heat conduction.", "https://digitalcollections.hkust.edu.hk/Detail/objects/b458351");
+connect(objectNodeId("heat"),key("open-problem","navier-stokes"),"frontier-context","Both concern PDEs and diffusion terms; heat equation solvability does not settle the nonlinear fluid problem.",navier);
+
+export const universeNodes = [...nodes.values()];
+export const universeEdges = [...edges.values()];
+export const unresolvedUniverseReferences = unresolved;
+export const universe = indexUniverse(universeNodes,universeEdges);
+const searchText = new Map(universeNodes.map(n=>[n.id,[n.title,n.description,n.glyph??"",n.kind].join(" ").toLowerCase()]));
+export function searchUniverse(query:string, kind?: NodeKind) {
+  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return universeNodes.filter(n=>(!kind||n.kind===kind)&&terms.every(term=>searchText.get(n.id)!.includes(term)));
+}
+export function universeSnapshot() {
+  return {schemaVersion:1,semantics:"Navigation graph; catalogue and sourced context do not establish logical dependencies or proofs.",nodes:universeNodes,edges:universeEdges,unresolvedReferences:unresolved};
+}
+
+
+/** An aggregate map is a view of recorded relationships, not invented topology.
+ * Representatives are deterministic and bounded; the full directory remains available. */
+export function summarizeUniverse(inputNodes: UniverseNode[], inputEdges: UniverseEdge[], sampleLimit = 5) {
+  const indexed = indexUniverse(inputNodes, inputEdges);
+  const groups = nodeKinds.map(kind => {
+    const members = inputNodes.filter(n => n.kind === kind);
+    const representatives = [...members].sort((a,b) =>
+      indexed.incident.get(b.id)!.length - indexed.incident.get(a.id)!.length || a.id.localeCompare(b.id)
+    ).slice(0, Math.max(0, sampleLimit));
+    return {kind, count: members.length, representatives};
+  });
+  const pairs = new Map<string, {from: NodeKind; to: NodeKind; count: number}>();
+  for (const edge of inputEdges) {
+    const a = indexed.byId.get(edge.from)!.kind, b = indexed.byId.get(edge.to)!.kind;
+    if (a === b) continue;
+    const [from,to] = nodeKinds.indexOf(a) < nodeKinds.indexOf(b) ? [a,b] : [b,a];
+    const id = from + "|" + to;
+    const pair = pairs.get(id);
+    if (pair) pair.count++; else pairs.set(id,{from,to,count:1});
+  }
+  return {groups, pairs:[...pairs.values()]};
+}
+export const universeOverview = summarizeUniverse(universeNodes, universeEdges);

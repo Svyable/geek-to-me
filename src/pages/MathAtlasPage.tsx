@@ -38,7 +38,7 @@ export default function MathAtlasPage() {
   const proof = object?.proofKey ? leanEquations[object.proofKey] : undefined;
   return <main className="min-h-screen bg-background text-foreground">
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-14">
-      <header className="flex flex-wrap items-center justify-between gap-4"><Link className={link} to="/">← Geek to Me</Link><Link className={link} to="/atlas">Mathematical atlas</Link><Link className={link} to="/library">Library</Link><Link className={link} to="/math-history">Time machine</Link><ThemeToggle /></header>
+      <header className="flex flex-wrap items-center justify-between gap-4"><Link className={link} to="/">← Geek to Me</Link><Link className={link} to="/atlas">Mathematical atlas</Link><Link className={link} to="/universe">Universe graph</Link><Link className={link} to="/library">Library</Link><Link className={link} to="/math-history">Time machine</Link><ThemeToggle /></header>
       {!object ? <section className="my-12 space-y-5">
         <p className="font-mono text-sm tracking-widest text-primary">α → ∞ / INTERCONNECTED MATHEMATICS</p>
         <h1 className="text-4xl font-bold">{id ? "Object not found" : "Mathematical atlas"}</h1>
