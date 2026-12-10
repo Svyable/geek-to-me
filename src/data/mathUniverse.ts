@@ -111,7 +111,7 @@ for (const o of atlasObjects) {
   }
   if (o.experiment) {
     const names: Record<string,string>={"complex-plane":"Complex-plane rotation","fourier-series":"Fourier series laboratory","heat-spectrum":"Periodic heat diffusion","diffusion-bridge":"Gaussian diffusion and random walk","chaos-lab":"Logistic-map dynamics"};
-    const exp=add({id:key("experiment",o.experiment==="foundations"?o.experiment+":"+o.id:o.experiment),kind:"experiment",title:o.experiment==="foundations"?o.name+" experiment":names[o.experiment]??o.experiment,description:"Interactive illustration, not proof. Open an associated object to run it.",route:atlasPath(o.id,"experiments")});
+    const exp=add({id:key("experiment",["foundations","physics-lab","research-lab"].includes(o.experiment)?o.experiment+":"+o.id:o.experiment),kind:"experiment",title:["foundations","physics-lab","research-lab"].includes(o.experiment)?o.name+" experiment":names[o.experiment]??o.experiment,description:"Interactive illustration, not proof. Open an associated object to run it.",route:atlasPath(o.id,"experiments")});
     connect(id,exp,"illustrated-by",o.id==="fourier"?"Related periodic Fourier series experiment, not the continuous transform.":"Existing Atlas experiment; numerical or analytic illustration, not formal certification.");
   }
   const proof=o.proofKey?leanEquations[o.proofKey]:undefined;
