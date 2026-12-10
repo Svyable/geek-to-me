@@ -592,7 +592,7 @@ const Index = () => {
         </div>
 
         <EquationTickerCarousel equations={iconicEquations} leanEquations={leanEquations} interval={7000} />
-        <div className="mt-6 text-center"><Link to="/atlas" className="inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Explore the interconnected mathematical atlas →</Link></div>
+        <div className="mt-6 text-center"><Link to="/atlas" className="inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Explore the interconnected mathematical atlas →</Link> <Link to="/library" className="mt-3 inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Browse the Library of Mathematics →</Link></div>
       </section>
 
       {/* ═══════ DOMAIN CARDS ═══════ */}

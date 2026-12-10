@@ -1,0 +1,41 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import ThemeToggle from "@/components/ThemeToggle";
+import { libraryEntries, libraryShelves, searchLibrary, type LibraryShelf } from "@/data/mathLibrary";
+
+const palette = ["#54382c", "#314b54", "#423b59", "#4d5335", "#603b40", "#343f58"];
+export default function MathLibraryPage() {
+  const [query, setQuery] = useState("");
+  const [shelf, setShelf] = useState<LibraryShelf | "All shelves">("All shelves");
+  const results = searchLibrary(query, shelf);
+  return <main className="min-h-screen bg-background text-foreground">
+    <div className="mx-auto max-w-6xl px-4 py-8 md:py-14">
+      <header className="flex flex-wrap items-center justify-between gap-4"><Link className="text-primary underline" to="/">← Geek to Me</Link><Link className="text-primary underline" to="/atlas">Mathematical Atlas</Link><ThemeToggle/></header>
+      <section className="my-10 space-y-4"><p className="font-mono text-sm tracking-widest text-primary">α → ∞ / THE LIBRARY OF MATHEMATICS</p>
+      <h1 className="font-serif text-4xl font-bold md:text-6xl">The Library of Mathematics</h1>
+      <p className="max-w-3xl text-lg text-muted-foreground">From the printed Elements and Newton’s handwritten revisions to the living source code of formal mathematics. Browse the shelves and open a work at its original archive or project.</p>
+      <p className="text-xs text-muted-foreground">English catalogue · free to browse · no account required. Book jackets are original typographic designs, not images of the archival copies.</p>
+      <label className="block max-w-2xl text-sm font-medium">Search the library<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Newton, Lean, primes, geometry…" className="mt-2 block w-full rounded-lg border border-border bg-card px-4 py-3"/></label>
+      <nav aria-label="Library shelves" className="flex flex-wrap gap-2">{(["All shelves", ...libraryShelves] as const).map(s=><button key={s} aria-pressed={shelf===s} onClick={()=>setShelf(s)} className={"rounded-full border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-primary "+(shelf===s?"border-primary bg-primary/10 text-primary":"border-border bg-card")}>{s}</button>)}</nav>
+      <p role="status" className="text-sm text-muted-foreground">{results.length} of {libraryEntries.length} works</p></section>
+      {!results.length && <p className="rounded-xl border border-border p-5">No matching works. <button className="text-primary underline" onClick={()=>{setQuery("");setShelf("All shelves");}}>Clear filters</button></p>}
+      {libraryShelves.map(s=>{const items=results.filter(e=>e.shelf===s);return items.length>0&&<section key={s} className="mb-12">
+        <h2 className="mb-4 font-serif text-2xl font-semibold">{s}</h2>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 border-b-4 border-border pb-5 sm:grid-cols-3 lg:grid-cols-5">
+          {items.map((e,i)=><article key={e.url} className="min-w-0">
+            <a href={e.url} target="_blank" rel="noopener noreferrer" aria-label={"Open "+e.title+" at "+e.provider} className="group block rounded-r-lg focus-visible:outline focus-visible:outline-primary">
+              <div style={{backgroundColor:palette[i%palette.length]}} className="flex min-h-56 flex-col justify-between rounded-r-lg border border-white/20 border-l-8 border-l-black/30 p-3 text-[#f9edcf] shadow-lg transition-transform motion-safe:group-hover:-translate-y-1 sm:p-4">
+                <div><p className="text-[10px] uppercase tracking-wider opacity-90 break-words">{e.creator}</p><h3 className="mt-3 font-serif text-lg font-bold leading-tight break-words">{e.title}</h3></div>
+                <span aria-hidden="true" className="my-2 self-center font-serif text-4xl opacity-80">{e.glyph}</span>
+                <p className="text-[10px] leading-snug opacity-90">{e.edition}</p>
+              </div>
+              <p className="mt-3 text-xs font-medium text-primary break-words">{e.provider} ↗</p>
+            </a>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{e.description}</p>
+          </article>)}
+        </div>
+      </section>})}
+      <footer className="border-t border-border pt-5 text-sm text-muted-foreground">This is a link catalogue, not a redistribution of third-party files. Historical dates identify the work or stated edition; translations and scans may differ. Check the custodian’s access and reuse terms. Conjecture statements and preprints are not automatically verified proofs. <a className="text-primary underline" href="https://github.com/Svyable/geek-to-me">Contribute on GitHub.</a></footer>
+    </div>
+  </main>;
+}
