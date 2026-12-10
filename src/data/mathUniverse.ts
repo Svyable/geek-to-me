@@ -6,10 +6,10 @@ import { mathSymbols } from "./mathSymbols";
 import { latinLetters } from "./latinLetters";
 import { leanEquations } from "./leanEquations";
 
-export const nodeKinds = ["object", "notation", "field", "person", "history", "experiment", "formal-evidence", "reading", "application", "open-problem"] as const;
+export const nodeKinds = ["object", "notation", "field", "person", "history", "experiment", "formal-evidence", "reading", "application", "open-problem", "expression", "meaning"] as const;
 export type NodeKind = typeof nodeKinds[number];
 export type UniverseNode = { id: string; kind: NodeKind; title: string; description: string; route?: string; source?: string; glyph?: string };
-export type RelationKind = "references-definition" | "references-notation" | "in-field" | "curated-context" | "historical-context" | "person-context" | "illustrated-by" | "formal-reference" | "reading-context" | "applied-in" | "frontier-context";
+export type RelationKind = "references-definition" | "references-notation" | "in-field" | "curated-context" | "historical-context" | "person-context" | "illustrated-by" | "formal-reference" | "reading-context" | "applied-in" | "frontier-context" | "catalogue-example" | "contextual-meaning" | "illustrates-meaning";
 export type UniverseEdge = { id: string; from: string; to: string; kind: RelationKind; evidence: string; source?: string; status: "catalogue" | "source-linked" | "upstream-formal-reference" };
 const key = (kind: string, value: string) => kind + ":" + value;
 export const universePath = (id?: string) => "/universe" + (id ? "?node=" + encodeURIComponent(id) : "");
@@ -94,6 +94,56 @@ for (const s of latinLetters) {
   const id=notation("/latin/"+s.slug,s.name,s.lower,s.description);
   connect(id,field(s.category),"in-field","Existing notation catalogue category");
 }
+
+// Scale the graph using already-authored catalogue records. Exact expression
+// strings are lexical hubs only: identical strings need not mean the same thing.
+// The meaning nodes retain their source page, domain and authored role.
+export const expressionNodeId = (expression:string) => key("expression",expression);
+export const meaningNodeId = (path:string, domain:string, symbol:string, meaning:string) =>
+  key("meaning",JSON.stringify([path,domain,symbol,meaning]));
+type Example = { equation:string; description:string; name?:string; symbols:{symbol:string;meaning:string}[] };
+function expression(path:string, formula:string, context:string) {
+  if (!formula.trim()) return undefined;
+  const id=add({id:expressionNodeId(formula),kind:"expression",title:formula,description:"Exact authored notation string. Its appearances are linked below; matching typography does not establish equivalent statements, correct assumptions or a proof. Inherited catalogue content, not individually reviewed."});
+  connect(notationId(path),id,"catalogue-example","Existing catalogue example on "+path+": "+context);
+  return id;
+}
+function contextualMeaning(path:string,domain:string,symbol:string,meaning:string,formula?:string) {
+  if (!meaning.trim()) return;
+  const id=add({id:meaningNodeId(path,domain,symbol,meaning),kind:"meaning",title:symbol+" · "+meaning,description:"Authored contextual role in "+domain+". Inherited notation catalogue, not a universal symbol definition.",route:path});
+  connect(notationId(path),id,"contextual-meaning","Existing catalogue context: "+domain+" — "+meaning);
+  if(formula) {
+    const example=expression(path,formula,domain+" — "+meaning);
+    if(example) connect(id,example,"illustrates-meaning","Authored example for this contextual role; no proof or equivalence inferred.");
+  }
+}
+function breakdown(path:string,item:Example) {
+  const example=expression(path,item.equation,(item.name?item.name+": ":"")+item.description);
+  if(!example) return;
+  for(const part of item.symbols) {
+    if(!part.meaning.trim()) continue;
+    // These are roles in an example, not inferred matches to other glyph pages.
+    const id=add({id:meaningNodeId(path,item.equation,part.symbol,part.meaning),kind:"meaning",title:part.symbol+" · "+part.meaning,description:"Authored role in the expression "+item.equation+". Source: "+path+". Inherited example, not independently verified.",route:path});
+    connect(notationId(path),id,"contextual-meaning","Component breakdown recorded on "+path);
+    connect(id,example,"illustrates-meaning","Role recorded in the original expression breakdown.");
+  }
+}
+for(const s of greekLetters) {
+  const path="/letter/"+s.slug;
+  for(const row of s.stemUsageTable) contextualMeaning(path,row.field,s.lowerChar,row.meaning,row.formula);
+  for(const ex of s.equationBreakdowns) breakdown(path,ex);
+  for(const formula of s.formulaExamples) expression(path,formula,"Original Greek notation example");
+}
+for(const s of mathSymbols) {
+  const path="/symbol/"+s.slug;
+  for(const ex of s.equations) breakdown(path,ex);
+}
+for(const s of latinLetters) {
+  const path="/latin/"+s.slug;
+  for(const use of s.uses) contextualMeaning(path,use.domain,s.lower+"/"+s.upper,use.meaning,use.example);
+  for(const ex of s.equations) breakdown(path,ex);
+}
+
 for (const o of atlasObjects) {
   const id=add({id:objectNodeId(o.id),kind:"object",title:o.name,description:o.summary,route:atlasPath(o.id)});
   connect(id,field(o.field),"in-field","Existing workshop field");
