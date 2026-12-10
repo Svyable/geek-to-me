@@ -48,5 +48,5 @@ export function objectsForReading(url:string) {
   });
 }
 export function graphSnapshot() {
-  return {schemaVersion:1, semantics:"Catalogue associations, not proof dependencies", objects:atlasObjects.map(o=>({id:o.id,name:o.name,field:o.field,latex:o.latex,kind:o.kind})), readings:libraryEntries, relations:atlasRelations, readingRelations};
+  return {schemaVersion:1, semantics:"Catalogue associations, not proof dependencies", objects:atlasObjects.map(o=>({id:o.id,name:o.name,field:o.field,latex:o.latex,kind:o.kind,scope:o.scope})), readings:libraryEntries, relations:atlasRelations, readingRelations};
 }
