@@ -7,7 +7,7 @@ import {atlasPath} from "@/data/mathAtlas";
 export default function GrowthWitnessLab(){
   const [degrees,setDegrees]=useState(0),[p,setP]=useState(.5),[radius,setRadius]=useState(10);
   const theta=degrees*Math.PI/180,w=growthWitness(theta,p,radius);
-  const max=20, scale=150/(max*(1+p));
+  const max=20, scale=105/(max*(1+p));
   const x=(r:number)=>35+470*r/max;
   const y=(v:number)=>125-v*scale;
   const outcome=growthLimit(theta,p);
@@ -28,7 +28,7 @@ export default function GrowthWitnessLab(){
     <label className="block text-sm">Path angle θ: {degrees}°<input type="range" min="0" max="180" step="1" value={degrees} onChange={e=>setDegrees(Number(e.target.value))} className="block w-full accent-primary"/></label>
     <label className="block text-sm">Comparison power p: {p.toFixed(2)}<input type="range" min=".1" max="1.5" step=".05" value={p} onChange={e=>setP(Number(e.target.value))} className="block w-full accent-primary"/></label>
     <label className="block text-sm">Radius t: {radius.toFixed(1)}<input type="range" min="0" max="20" step=".1" value={radius} onChange={e=>setRadius(Number(e.target.value))} className="block w-full accent-primary"/></label>
-    <div className="grid sm:grid-cols-2 gap-3"><div className="border rounded p-4">log ratio<p className="font-mono text-xl text-primary">{w.logRatio.toFixed(4)}</p></div><div className="border rounded p-4">Limit as t→∞<p className="font-mono text-xl">{outcome==="diverges"?"+∞":outcome==="vanishes"?"0":"1"}</p></div></div>
+    <div className="grid sm:grid-cols-2 gap-3"><div className="border rounded p-4">log ratio<p className="font-mono text-xl text-primary">{w.logRatio.toFixed(4)}</p></div><div className="border rounded p-4">Limit as t→∞ (numerical sign test)<p className="font-mono text-xl">{outcome==="diverges"?"+∞":outcome==="vanishes"?"0":"1"}</p></div></div>
     <p>For θ=0 and 0&lt;p&lt;1, the comparison succeeds. If p≥1, no ray works for this example; indeed |eᶻ|≤e^{String.fromCharCode(124)}z{String.fromCharCode(124)} for all z. The theorem asks for a fixed family of comparisons that works for every transcendental entire function with some escaping path, not merely this one function.</p>
     <div className="flex flex-wrap gap-4 text-primary">{[["comparison-514","Exact comparison definition"],["maximum-modulus","Maximum modulus"],["dominating-number","Dominating number"],["eventual-domination","Eventual domination"]].map(([id,label])=><Link key={id} className="underline underline-offset-4" to={atlasPath(id,"anatomy")}>{label} →</Link>)}</div>
     <Link className="text-primary underline underline-offset-4" to={atlasPath("growth-theorem","proof")}>Read the linked formal statement and upstream proof reference →</Link>
