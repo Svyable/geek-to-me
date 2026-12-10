@@ -1,3 +1,4 @@
+import { readingNodeId, universePath } from "@/data/mathUniverse";
 import { Link, useSearchParams } from "react-router-dom";
 import { browseLibrary, readLibraryFilters, type LibraryFilters } from "@/data/libraryBrowse";
 import { graphSnapshot, objectsForReading } from "@/data/atlasGraph";
@@ -26,7 +27,7 @@ export default function MathLibraryPage() {
   }
   return <main className="min-h-screen bg-background text-foreground">
     <div className="mx-auto max-w-6xl px-4 py-8 md:py-14">
-      <header className="flex flex-wrap items-center justify-between gap-4"><Link className="text-primary underline" to="/">← Geek to Me</Link><Link className="text-primary underline" to="/atlas">Mathematical Atlas</Link><ThemeToggle/></header>
+      <header className="flex flex-wrap items-center justify-between gap-4"><Link className="text-primary underline" to="/">← Geek to Me</Link><Link className="text-primary underline" to="/atlas">Mathematical Atlas</Link><Link className="text-primary underline" to="/universe?kind=reading">Universe library</Link><ThemeToggle/></header>
       <section className="my-10 space-y-4"><p className="font-mono text-sm tracking-widest text-primary">α → ∞ / THE LIBRARY OF MATHEMATICS</p>
       <h1 className="font-serif text-4xl font-bold md:text-6xl">The Library of Mathematics</h1>
       <p className="max-w-3xl text-lg text-muted-foreground">From the printed Elements and Newton’s handwritten revisions to the living source code of formal mathematics. Browse the shelves and open a work at its original archive or project.</p>
@@ -51,7 +52,7 @@ export default function MathLibraryPage() {
               </div>
               <p className="mt-3 text-xs font-medium text-primary break-words">{e.provider} ↗</p>
             </a>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{e.description}</p>{objectsForReading(e.url).length>0&&<div className="mt-3 space-y-1 border-t border-border pt-2"><p className="text-xs font-semibold">Explore in the Atlas</p>{objectsForReading(e.url).map(({object,relation})=><Link key={object.id} className="block text-xs text-primary underline" to={atlasPath(object.id,relation.kind==="historical-context"?"history":"anatomy")}>{object.name} →</Link>)}</div>}
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{e.description}</p><Link className="mt-2 block text-xs text-primary underline" to={universePath(readingNodeId(e.url))}>Explore connections →</Link>{objectsForReading(e.url).length>0&&<div className="mt-3 space-y-1 border-t border-border pt-2"><p className="text-xs font-semibold">Explore in the Atlas</p>{objectsForReading(e.url).map(({object,relation})=><Link key={object.id} className="block text-xs text-primary underline" to={atlasPath(object.id,relation.kind==="historical-context"?"history":"anatomy")}>{object.name} →</Link>)}</div>}
           </article>)}
         </div>
       </section>})}

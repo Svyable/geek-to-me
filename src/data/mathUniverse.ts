@@ -14,7 +14,10 @@ export type UniverseEdge = { id: string; from: string; to: string; kind: Relatio
 const key = (kind: string, value: string) => kind + ":" + value;
 export const universePath = (id?: string) => "/universe" + (id ? "?node=" + encodeURIComponent(id) : "");
 export const objectNodeId = (id: string) => key("object", id);
-const notationId = (path: string) => key("notation", path);
+export const notationId = (path: string) => key("notation", path);
+export const readingNodeId = (url:string) => key("reading",url);
+export const personNodeId = (source:string) => key("person",source);
+export const historyNodeId = (event:{source:string;date:string;text:string}) => key("history",JSON.stringify([event.source,event.date,event.text]));
 const fieldId = (field: string) => key("field", field);
 const edgeId = (from: string, kind: RelationKind, to: string) => JSON.stringify([from, kind, to]);
 
@@ -95,23 +98,24 @@ for (const o of atlasObjects) {
   const id=add({id:objectNodeId(o.id),kind:"object",title:o.name,description:o.summary,route:atlasPath(o.id)});
   connect(id,field(o.field),"in-field","Existing workshop field");
 }
-for (const book of libraryEntries) add({id:key("reading",book.url),kind:"reading",title:book.title,description:book.description,source:book.url,route:"/library"});
+for (const book of libraryEntries) add({id:readingNodeId(book.url),kind:"reading",title:book.title,description:book.description,source:book.url,route:"/library"});
 for (const o of atlasObjects) {
   const id=objectNodeId(o.id);
   for (const ref of o.references) connect(id,notationId(ref.path),"references-notation","Authored contextual reference: "+ref.label+". A glyph may have unrelated meanings.");
   for (const def of o.definitions) connect(id,objectNodeId(def),"references-definition","Authored workshop component reference; not a certified proof dependency.");
   for (const related of o.related) connect(id,objectNodeId(related),"curated-context","Authored Atlas context; not a claim of implication.");
   for (const p of o.people) {
-    const person=add({id:key("person",p.source),kind:"person",title:p.name,description:"Sourced biography. Roles are recorded on individual connections.",source:p.source});
+    const person=add({id:personNodeId(p.source),kind:"person",title:p.name,description:"Sourced biography. Roles are recorded on individual connections.",source:p.source});
     connect(id,person,"person-context",p.role,p.source);
   }
   for (const h of o.history) {
-    const event=add({id:key("history",JSON.stringify([h.source,h.date,h.text])),kind:"history",title:h.date+" · "+h.text,description:h.text,source:h.source});
+    const event=add({id:historyNodeId(h),kind:"history",title:h.date+" · "+h.text,description:h.text,source:h.source});
     connect(id,event,"historical-context",h.text,h.source);
   }
   if (o.experiment) {
     const names: Record<string,string>={"complex-plane":"Complex-plane rotation","fourier-series":"Fourier series laboratory","heat-spectrum":"Periodic heat diffusion","diffusion-bridge":"Gaussian diffusion and random walk","chaos-lab":"Logistic-map dynamics"};
-    const exp=add({id:key("experiment",o.experiment==="foundations"?o.experiment+":"+o.id:o.experiment),kind:"experiment",title:o.experiment==="foundations"?o.name+" experiment":names[o.experiment]??o.experiment,description:"Interactive illustration, not proof. Open an associated object to run it.",route:atlasPath(o.id,"experiments")});
+    const specific=["foundations","physics-lab","research-lab"].includes(o.experiment);
+    const exp=add({id:key("experiment",specific?o.experiment+":"+o.id:o.experiment),kind:"experiment",title:specific?o.name+" experiment":names[o.experiment]??o.experiment,description:"Interactive illustration, not proof. Open an associated object to run it.",route:atlasPath(o.id,"experiments")});
     connect(id,exp,"illustrated-by",o.id==="fourier"?"Related periodic Fourier series experiment, not the continuous transform.":"Existing Atlas experiment; numerical or analytic illustration, not formal certification.");
   }
   const proof=o.proofKey?leanEquations[o.proofKey]:undefined;
