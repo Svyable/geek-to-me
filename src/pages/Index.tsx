@@ -12,6 +12,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useFavorites } from "@/hooks/useFavorites";
 import MathDescent from "@/components/MathDescent";
+import UniverseGateway from "@/components/UniverseGateway";
 import EquationTickerCarousel, { type IconicEquation } from "@/components/EquationTickerCarousel";
 import { leanEquations } from "@/data/leanEquations";
 import { useI18n } from "@/i18n/I18nContext";
@@ -477,6 +478,7 @@ const Index = () => {
         </div>
       </div>
 
+      <UniverseGateway />
       <MathDescent />
 
       {/* ═══════ FAVORITES SECTION ═══════ */}
