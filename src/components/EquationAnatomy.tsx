@@ -13,8 +13,8 @@ function MathText({ latex }: { latex: string }) {
 }
 type Leader = { id: string; x: number; y: number; endX: number; endY: number; bend: number };
 
-export default function EquationAnatomy() {
-  const [index, setIndex] = useState(0);
+export default function EquationAnatomy({ specimenId }: { specimenId?: string } = {}) {
+  const [index, setIndex] = useState(() => Math.max(0, anatomyEquations.findIndex(item => item.id === specimenId)));
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [leaders, setLeaders] = useState<Leader[]>([]);
@@ -94,11 +94,11 @@ export default function EquationAnatomy() {
       <div><p className="anatomy-kicker"><ScanLine size={15} aria-hidden /> EQUATION ANATOMY / {equation.field}</p>
         <h2 id={uid + "-title"}>{equation.title}</h2>
         <p className="anatomy-intro">Take mathematics apart. See how every piece fits.</p></div>
-      <label className="anatomy-picker">Specimen
+      {!specimenId && <label className="anatomy-picker">Specimen
         <select value={index} onChange={e => { setIndex(Number(e.target.value)); setActive(null); setLeaders([]); }}>
           {anatomyEquations.map((item, i) => <option key={item.id} value={i}>{item.title}</option>)}
         </select>
-      </label>
+      </label>}
     </div>
     <div className="anatomy-toolbar">
       <span className="anatomy-status"><span aria-hidden /> {expanded ? "EXPLODED" : "ASSEMBLED"} · {equation.parts.length} components</span>
