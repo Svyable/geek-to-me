@@ -30,7 +30,7 @@ describe("mathematical atlas", () => {
     expect(atlasNeighbors("fourier").map(x=>x.id)).toContain("heat");
     expect(atlasNeighbors("growth-theorem").map(x=>x.id)).toContain("dominating-number");
     expect(atlasObject("euler-identity")?.history.length).toBeGreaterThan(0);
-    expect(atlasObject("mass-energy")?.history).toEqual([]);
+    expect(atlasObject("mass-energy")?.history.length).toBeGreaterThan(0);
     expect(atlasObject("heat")?.experiment).toBe("heat-spectrum");
     expect(atlasObject("fourier")?.experiment).toBe("fourier-series");
   });
@@ -50,6 +50,10 @@ describe("mathematical atlas", () => {
       const o=atlasObject(id);expect(o?.experiment).toBe("foundations");expect(o?.history.length).toBeGreaterThan(0);expect(o?.people.length).toBeGreaterThan(0);
     }
     expect(atlasNeighbors("cantor-diagonal").map(o=>o.id)).toContain("dominating-number");
+  });
+  it("exposes the formerly missing physics and research experiments", () => {
+    for(const id of ["mass-energy","gravitation","gauss","ampere","faraday","boltzmann","euler-lagrange","schrodinger","einstein-field"]){const o=atlasObject(id);expect(o?.experiment).toBe("physics-lab");expect(o?.history.length).toBeGreaterThan(0);}
+    for(const id of ["maximum-modulus","eventual-domination","dominating-number"])expect(atlasObject(id)?.experiment).toBe("research-lab");
   });
   it("round trips the five shareable lens links", () => {
     for(const lens of atlasLenses)expect(readAtlasLens(new URL(atlasPath("euler-identity",lens),"https://example.org").searchParams.get("lens"))).toBe(lens);
