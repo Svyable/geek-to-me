@@ -4,13 +4,16 @@ export type AtlasLens = typeof atlasLenses[number];
 type Source = { date: string; text: string; source: string };
 type Person = { name: string; role: string; source: string };
 type Reference = { label: string; path: string };
-type Curated = { history: Source[]; people: Person[]; references?: Reference[]; experiment?: "complex-plane" | "fourier-series" | "heat-spectrum"; related?: string[] };
+type Curated = { history: Source[]; people: Person[]; references?: Reference[]; experiment?: "complex-plane" | "fourier-series" | "heat-spectrum" | "diffusion-bridge"; related?: string[] };
 const fourierHistory = [
   { date:"1807", text:"Fourier presented work on heat propagation to the Institut de France.", source:"https://mathshistory.st-andrews.ac.uk/Extras/Grattan-Guinness_books/" },
   { date:"1822", text:"His Analytical Theory of Heat was published, developing trigonometric series in the study of heat conduction. This is historical context for modern Fourier analysis, not a priority claim for the modern transform notation.", source:"https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/" },
 ];
 const fourierPeople = [{name:"Joseph Fourier (1768–1830)",role:"Developed the mathematical theory of heat conduction and used trigonometric series to solve it.",source:"https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/"}];
 const curated: Record<string, Curated> = {
+  "standard-normal-density": {history:[],people:[],experiment:"diffusion-bridge",related:["real-line-heat-kernel"]},
+  "real-line-heat-kernel": {history:[],people:[],experiment:"diffusion-bridge",related:["heat","fourier","brownian-marginal"]},
+  "brownian-marginal": {history:[],people:[],experiment:"diffusion-bridge",related:["standard-normal-density"]},
   euler: {
     history: [{date:"Early 18th century",text:"De Moivre's formula provided a precursor to Euler's exponential–trigonometric relationship.",source:"https://mathshistory.st-andrews.ac.uk/HistTopics/e/"},{date:"1748",text:"Euler's Introductio developed the connection between the complex exponential and trigonometric functions; the identity is its half-turn specialization.",source:"https://mathshistory.st-andrews.ac.uk/HistTopics/e/"}],
     people: [{name:"Leonhard Euler (1707–1783)",role:"Developed the exponential–trigonometric relationship underlying the identity.",source:"https://mathshistory.st-andrews.ac.uk/Biographies/Euler/"},{name:"Abraham de Moivre (1667–1754)",role:"Earlier work on complex powers and trigonometric functions.",source:"https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/"}],
