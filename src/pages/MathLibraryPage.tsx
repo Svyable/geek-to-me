@@ -1,8 +1,9 @@
 import { readingNodeId, universePath } from "@/data/mathUniverse";
 import { Link, useSearchParams } from "react-router-dom";
-import { browseLibrary, readLibraryFilters, type LibraryFilters } from "@/data/libraryBrowse";
+import { browseLibrary, readLibraryFilters, readingListOptions, type LibraryFilters } from "@/data/libraryBrowse";
 import { graphSnapshot, objectsForReading } from "@/data/atlasGraph";
 import { atlasObject, atlasPath } from "@/data/mathAtlas";
+import { maithPractice } from "@/data/maithLinks";
 import ThemeToggle from "@/components/ThemeToggle";
 import { libraryEntries, libraryShelves } from "@/data/mathLibrary";
 
@@ -18,6 +19,8 @@ export default function MathLibraryPage() {
   const { query, shelf, objectId } = filters;
   const object = objectId ? atlasObject(objectId) : undefined;
   const results = browseLibrary(filters);
+  const readingLists = readingListOptions();
+  const practice = object ? maithPractice(object.id) : undefined;
   function changeFilter(key: keyof LibraryFilters, value: string, replaceHistory = false) {
     const next = new URLSearchParams(params);
     const param = key === "query" ? "q" : key === "objectId" ? "object" : "shelf";
@@ -33,8 +36,17 @@ export default function MathLibraryPage() {
       <p className="max-w-3xl text-lg text-muted-foreground">From the printed Elements and Newton’s handwritten revisions to the living source code of formal mathematics. Browse the shelves and open a work at its original archive or project.</p>
       <p className="text-xs text-muted-foreground">English catalogue · free to browse · no account required. Book jackets are original typographic designs, not images of the archival copies.</p>
       <label className="block max-w-2xl text-sm font-medium">Search the library<input value={query} onChange={e=>changeFilter("query", e.target.value, true)} placeholder="Newton, Lean, primes, geometry…" className="mt-2 block w-full rounded-lg border border-border bg-card px-4 py-3"/></label>
+      <label className="block max-w-2xl text-sm font-medium">Browse curated reading lists
+        <select value={objectId} onChange={e=>changeFilter("objectId", e.target.value)} className="mt-2 block w-full rounded-lg border border-border bg-card px-4 py-3">
+          <option value="">All mathematical objects</option>
+          {objectId && !readingLists.some(item=>item.id===objectId) && <option value={objectId}>{object?.name??"Unknown object"} (no curated sources)</option>}
+          {readingLists.map(item=><option key={item.id} value={item.id}>{item.name} ({item.count})</option>)}
+        </select>
+      </label>
       {objectId && <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-card p-3 text-sm">
         <span>{object ? <>Reading list for <Link className="text-primary underline" to={atlasPath(object.id)}>{object.name}</Link></> : "Unknown Atlas object"}</span>
+        {object && <Link className="text-primary underline" to={atlasPath(object.id,"experiments")}>Explore experiment →</Link>}
+        {practice && <a className="text-primary underline" href={practice.href}>mAIth · {practice.label} ↗</a>}
         <button className="text-primary underline" onClick={()=>changeFilter("objectId", "")}>Show all objects' readings</button>
       </div>}
       <nav aria-label="Library shelves" className="flex flex-wrap gap-2">{(["All shelves", ...libraryShelves] as const).map(s=><button key={s} aria-pressed={shelf===s} onClick={()=>changeFilter("shelf", s)} className={"rounded-full border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-primary "+(shelf===s?"border-primary bg-primary/10 text-primary":"border-border bg-card")}>{s}</button>)}</nav>

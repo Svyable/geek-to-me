@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browseLibrary, libraryPathForObject, readLibraryFilters } from "./libraryBrowse";
+import { browseLibrary, libraryPathForObject, readLibraryFilters, readingListOptions } from "./libraryBrowse";
 import { libraryEntries } from "./mathLibrary";
 import { readingRelations, readingsForObject } from "./atlasGraph";
 
@@ -17,6 +17,15 @@ describe("shareable library reading lists", () => {
       expect(new Set(browseLibrary(filters).map(entry => entry.url))).toEqual(
         new Set(readingsForObject(id).map(({ entry }) => entry.url))
       );
+    }
+  });
+  it("offers every resolved reading list exactly once, with accurate counts", () => {
+    const options=readingListOptions();
+    expect(new Set(options.map(option=>option.id))).toEqual(new Set(readingRelations.map(edge=>edge.objectId)));
+    expect(options).toHaveLength(new Set(options.map(option=>option.id)).size);
+    for(const option of options) {
+      expect(option.count).toBe(readingsForObject(option.id).length);
+      expect(option.count).toBeGreaterThan(0);
     }
   });
   it("intersects search, shelf and object without unrelated results", () => {
