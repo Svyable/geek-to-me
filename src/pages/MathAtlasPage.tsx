@@ -12,6 +12,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { ComplexPlane, FourierLab } from "@/pages/LabPage";
 import { atlasObjects, atlasObject, atlasPath, atlasLenses, readAtlasLens, atlasNeighbors, type AtlasLens } from "@/data/mathAtlas";
 import { readingsForObject, relationsBetween } from "@/data/atlasGraph";
+import { objectNodeId, universePath } from "@/data/mathUniverse";
 import { libraryPathForObject } from "@/data/libraryBrowse";
 import { leanEquations } from "@/data/leanEquations";
 import "katex/dist/katex.min.css";
@@ -41,7 +42,7 @@ export default function MathAtlasPage() {
         <p className="font-mono text-sm tracking-widest text-primary">α → ∞ / INTERCONNECTED MATHEMATICS</p>
         <h1 className="text-4xl font-bold">{id ? "Object not found" : "Mathematical atlas"}</h1>
         <p className="text-muted-foreground">Explore a mathematical object through its anatomy, history, people, experiments and formal evidence. All workshop specimens are available; missing evidence is explicitly marked.</p>
-        <label className="block text-sm font-medium">Search mathematical objects<input value={query} onChange={e=>setQuery(e.target.value)} className="mt-2 block w-full rounded-lg border border-border bg-background px-4 py-3" placeholder="Equation, field, person, notation…"/></label><p className="text-sm text-muted-foreground">{filtered.length} of {atlasObjects.length} objects</p>{filtered.map(item => <Link key={item.id} className={card+" block hover:border-primary"} to={atlasPath(item.id)}><div className="overflow-x-auto"><KaTeX math={item.latex}/></div><h2 className="text-xl font-semibold">{item.name}</h2><p className="text-muted-foreground">{item.summary}</p><p className="mt-2 text-xs text-primary">{item.history.length ? "Curated history" : "History pending"} · {item.experiment ? "Experiment linked" : "Experiment pending"}</p></Link>)}
+        <Link className={link+" block"} to={universePath()}>Explore the mathematical universe →</Link><label className="block text-sm font-medium">Search mathematical objects<input value={query} onChange={e=>setQuery(e.target.value)} className="mt-2 block w-full rounded-lg border border-border bg-background px-4 py-3" placeholder="Equation, field, person, notation…"/></label><p className="text-sm text-muted-foreground">{filtered.length} of {atlasObjects.length} objects</p>{filtered.map(item => <Link key={item.id} className={card+" block hover:border-primary"} to={atlasPath(item.id)}><div className="overflow-x-auto"><KaTeX math={item.latex}/></div><h2 className="text-xl font-semibold">{item.name}</h2><p className="text-muted-foreground">{item.summary}</p><p className="mt-2 text-xs text-primary">{item.history.length ? "Curated history" : "History pending"} · {item.experiment ? "Experiment linked" : "Experiment pending"}</p></Link>)}
       </section> : <>
         <section className="my-12 text-center">
           <p className="font-mono text-sm tracking-widest text-primary">{object.field} / MATHEMATICAL ATLAS</p>
@@ -58,6 +59,7 @@ export default function MathAtlasPage() {
           </nav>
         </section>
         <MaithCompanion objectId={object.id}/>
+        <div className="my-4"><Link className={link} to={universePath(objectNodeId(object.id))}>Explore this object in the mathematical universe →</Link></div>
         <div aria-label={lenses[lens].title}>
           {lens==="anatomy" && <><EquationAnatomy key={object.id} initialId={object.specimenId} locked/><section className={card+" mt-6"}><h2 className="text-xl font-semibold">Connected notation</h2>{!object.references.length && <p className="mt-3 text-muted-foreground">No contextual notation links curated yet.</p>}<div className="mt-4 flex flex-wrap gap-4">{object.references.map(ref=><Link className={link} key={ref.path} to={ref.path}>{ref.label} →</Link>)}</div></section></>}
           {lens==="history" && <section className={card}><h2 className="text-2xl font-bold">Origins and evolution</h2>{!object.history.length && <p className="mt-4 text-muted-foreground">No reviewed chronology yet. {object.author && "Workshop attribution: "+object.author+(object.year?", "+object.year:"")+". Attribution is not a priority claim."}</p>}<ol className="mt-6 space-y-6 border-l border-border pl-5">{object.history.map(event=><li key={event.date}><strong className="text-primary">{event.date}</strong><p className="my-2">{event.text}</p><a className={link} href={event.source}>Historical source →</a></li>)}</ol><Link className={link+" mt-6 inline-block"} to="/timeline">Explore the wider timeline →</Link></section>}
