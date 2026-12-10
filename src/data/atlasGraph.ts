@@ -34,6 +34,17 @@ export const readingRelations: ReadingRelation[] = [
   ...["standard-normal-density","real-line-heat-kernel","brownian-marginal"].map(objectId=>({objectId,url:dlmf,kind:"modern-reference" as const,reason:"Reference for Gaussian integrals and error functions; not a proof of the stochastic model."})),
   {objectId:"fourier",url:dlmf,kind:"modern-reference",reason:"Modern reference for integral transforms and special functions."},
   {objectId:"maximum-modulus",url:euler,kind:"historical-context",reason:"Historical background on analytic functions, not a source for the modern maximum modulus theorem."},
+  {"objectId":"euler-identity","url":"https://dlmf.nist.gov/4","kind":"modern-reference","reason":"Elementary exponential and trigonometric functions; modern reference, not historical evidence."},
+  {"objectId":"maximum-modulus","url":"https://textbooks.aimath.org/textbooks/approved-textbooks/beck-marchesi-pixton-sabalka/","kind":"modern-reference","reason":"Complex analysis textbook for holomorphic functions and maximum principles."},
+  {"objectId":"heat","url":"https://textbooks.aimath.org/textbooks/approved-textbooks/lebl-de/","kind":"modern-reference","reason":"Differential equations textbook with introductory PDE treatment."},
+  {"objectId":"real-line-heat-kernel","url":"https://dlmf.nist.gov/7","kind":"modern-reference","reason":"Error functions and Gaussian integrals relevant to diffusion."},
+  {"objectId":"standard-normal-density","url":"https://dlmf.nist.gov/7","kind":"modern-reference","reason":"Error functions provide a representation of the Gaussian cumulative distribution."},
+  {"objectId":"brownian-marginal","url":"https://dlmf.nist.gov/7","kind":"modern-reference","reason":"Error-function formulas for Gaussian marginal probabilities, not a construction of Brownian motion."},
+  {"objectId":"standard-normal-density","url":"https://textbooks.aimath.org/textbooks/approved-textbooks/grinstead-snell/","kind":"modern-reference","reason":"Probability textbook covering continuous distributions."},
+  {"objectId":"standard-normal-density","url":"https://textbooks.aimath.org/textbooks/approved-textbooks/diez-barr-cetinkaya-rundel/","kind":"modern-reference","reason":"Statistical context for normal distributions."},
+  {"objectId":"growth-theorem","url":"https://textbooks.aimath.org/textbooks/approved-textbooks/beck-marchesi-pixton-sabalka/","kind":"modern-reference","reason":"Complex-analysis prerequisites; not a proof or source of the featured research theorem."},
+  {"objectId":"eventual-domination","url":"https://textbooks.aimath.org/textbooks/approved-textbooks/hammack/","kind":"modern-reference","reason":"Background on sets and functions; not a source for the cardinal invariant."},
+  {"objectId":"euler-lagrange","url":"https://www.gutenberg.org/ebooks/33283","kind":"historical-context","reason":"Elementary calculus prerequisites, not a derivation of the variational equation."},
 ];
 export function readingsForObject(id:string) {
   return readingRelations.filter(e=>e.objectId===id).flatMap(relation=>{
