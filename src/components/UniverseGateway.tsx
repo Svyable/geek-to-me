@@ -1,6 +1,6 @@
 import {Link} from "react-router-dom";
 import {Network,History,ScanLine,FlaskConical,BookOpen,Infinity as InfinityIcon,ArrowUpRight} from "lucide-react";
-import {atlasObjects,atlasPath} from "@/data/mathAtlas";
+import {atlasObjects} from "@/data/mathAtlas";
 import {chronology} from "@/data/atlasChronology";
 import {universeNodes,universeEdges} from "@/data/mathUniverse";
 import {libraryEntries} from "@/data/mathLibrary";
@@ -10,7 +10,7 @@ const portals=[
  {name:"Take mathematics apart",glyph:"∑",icon:ScanLine,route:"/atlas",description:"Inspect every component, its meaning, and the definitions beneath it."},
  {name:"Make equations move",glyph:"∂ₜu",icon:FlaskConical,route:"/atlas/logistic-map?lens=experiments",description:"Start in deterministic chaos, then explore linked interactive models."},
  {name:"Read the original ideas",glyph:"∫",icon:BookOpen,route:"/library",description:"Explore curated books, historical sources and modern mathematical references."},
- {name:"Reach the research frontier",glyph:"𝔡",icon:InfinityIcon,route:atlasPath("growth-theorem","experiments"),description:"Experiment with a growth comparison witness and follow the formal evidence."},
+ {name:"Reach the research frontier",glyph:"𝔡",icon:InfinityIcon,route:"/frontier",description:"Explore the seven Millennium problems, dated evidence and linked mathematical investigations."},
 ];
 export default function UniverseGateway(){
  const counts=[["Mathematical objects",atlasObjects.length],["Interactive object routes",atlasObjects.filter(o=>o.experiment).length],["Historical milestones",chronology.length],["Graph nodes",universeNodes.length],["Graph edges",universeEdges.length],["Library resources",libraryEntries.length]] as const;
