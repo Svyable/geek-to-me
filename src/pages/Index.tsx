@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import UniverseOverview from "@/components/UniverseOverview";
 import { ExpeditionEntry } from "@/components/Expedition";
 import MaithCompanion from "@/components/MaithCompanion";
 import { Link } from "react-router-dom";
@@ -324,6 +326,7 @@ const CategoryBar = ({ name, count, maxCount, index }: { name: string; count: nu
 // ═══════ COMPONENT ═══════
 
 const Index = () => {
+  const navigateUniverse=useNavigate();
   const factIndex = useRotatingIndex(funFacts.length, 5000);
   const quoteIndex = useRotatingIndex(QUOTE_COUNT, 10000);
   const { t } = useI18n();
@@ -594,7 +597,8 @@ const Index = () => {
         </div>
 
         <EquationTickerCarousel equations={iconicEquations} leanEquations={leanEquations} interval={7000} />
-        <div className="mt-6 text-center"><Link to="/atlas" className="inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Explore the interconnected mathematical atlas →</Link> <Link to="/library" className="mt-3 inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Browse the Library of Mathematics →</Link></div>
+        <div className="mx-auto mt-8 max-w-3xl"><UniverseOverview kind="all" onSelect={kind=>navigateUniverse("/universe?kind="+encodeURIComponent(kind))}/></div>
+        <div className="mt-6 text-center"><Link to="/universe" className="inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Explore the mathematical universe →</Link> <Link to="/atlas" className="inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Explore the interconnected mathematical atlas →</Link> <Link to="/library" className="mt-3 inline-flex rounded-full border border-primary/40 px-6 py-3 font-semibold text-primary hover:bg-primary/10">Browse the Library of Mathematics →</Link></div>
       </section>
 
       <div className="mx-auto max-w-5xl px-4"><ExpeditionEntry/><MaithCompanion/></div>
