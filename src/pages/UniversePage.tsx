@@ -1,14 +1,51 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import ThemeToggle from "@/components/ThemeToggle";
+import { universeOverview } from "@/data/mathUniverse";
 import { nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, unresolvedUniverseReferences, type NodeKind, type UniverseNode } from "@/data/mathUniverse";
 
-const labels: Record<NodeKind,string> = {object:"Mathematical objects",notation:"Notation",field:"Fields",person:"People",history:"History",experiment:"Experiments","formal-evidence":"Formal evidence",reading:"Library",application:"Applications","open-problem":"Frontier problems"};
+const labels: Record<NodeKind,string> = {object:"Mathematical objects",notation:"Notation",field:"Fields",person:"Mathematicians",history:"History",experiment:"Experiments","formal-evidence":"Formal evidence",reading:"Library",application:"Applications","open-problem":"Frontier problems"};
 const colors: Record<NodeKind,string> = {object:"#60a5fa",notation:"#a78bfa",field:"#94a3b8",person:"#eab308",history:"#f59e0b",experiment:"#34d399","formal-evidence":"#22d3ee",reading:"#c084fc",application:"#f472b6","open-problem":"#fb7185"};
 const card="rounded-xl border border-border bg-card p-4";
 const link="text-primary underline underline-offset-4";
 const pageSize=30;
 const short=(s:string,n=24)=>s.length>n?s.slice(0,n-1)+"…":s;
+
+function UniverseOverview({kind,onSelect}:{kind:NodeKind|"all";onSelect:(kind:NodeKind)=>void}) {
+  const points = universeOverview.groups.map((group,i)=>{
+    const angle=-Math.PI/2+i*2*Math.PI/nodeKinds.length;
+    return {...group,angle,x:250+157*Math.cos(angle),y:250+157*Math.sin(angle)};
+  });
+  const byKind = new Map(points.map(p=>[p.kind,p]));
+  return <section className={card+" space-y-4"} aria-label="Live mathematical universe overview">
+    <div><h2 className="text-xl font-semibold">The mathematical universe</h2><p className="text-sm text-muted-foreground">Select a constellation to filter the directory, or a satellite to explore a real mathematical node.</p></div>
+    <svg viewBox="0 0 500 500" className="mx-auto block w-full max-w-[640px] rounded-xl bg-[#080c13]" aria-label="Interactive map of the ten knowledge categories">
+      <title>Mathematical universe: live category graph</title>
+      {universeOverview.pairs.map(pair=>{
+        const a=byKind.get(pair.from)!,b=byKind.get(pair.to)!;
+        const active=kind==="all"||kind===pair.from||kind===pair.to;
+        return <line key={pair.from+"|"+pair.to} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#a7b6ca" strokeOpacity={active ? .38 : .07} strokeWidth={Math.min(4,0.7+Math.log2(pair.count+1)/2)}><title>{labels[pair.from]} ↔ {labels[pair.to]}: {pair.count} recorded relationships</title></line>;
+      })}
+      <circle cx="250" cy="250" r="57" fill="#102b42" stroke="#60a5fa" strokeWidth="1.5"/>
+      <text x="250" y="245" textAnchor="middle" fill="#f1f5f9" fontSize="15" fontWeight="bold">GEEK TO ME</text>
+      <text x="250" y="269" textAnchor="middle" fill="#93c5fd" fontSize="20">α → ∞</text>
+      {points.map(p=>{
+        const active=kind==="all"||kind===p.kind;
+        return <g key={p.kind} opacity={active?1:.32}>
+          {p.representatives.map((node,i)=>{
+            const angle=p.angle-1.1+2.2*i/Math.max(1,p.representatives.length-1);
+            const x=p.x+40*Math.cos(angle),y=p.y+40*Math.sin(angle);
+            return <g key={node.id}><line x1={p.x} y1={p.y} x2={x} y2={y} stroke={colors[p.kind]} strokeOpacity=".4"/><Link to={universePath(node.id)} aria-label={node.title}><title>{node.title}</title><circle cx={x} cy={y} r="12" fill="transparent"/><circle cx={x} cy={y} r="5" fill={colors[p.kind]} opacity=".8"/></Link></g>;
+          })}
+          <g role="button" tabIndex={0} aria-label={labels[p.kind]+": "+p.count+" nodes"} aria-pressed={kind===p.kind} className="cursor-pointer focus-visible:outline-none focus-visible:stroke-white" onClick={()=>onSelect(p.kind)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onSelect(p.kind);}}}>
+            <title>{labels[p.kind]}: {p.count} nodes</title><circle cx={p.x} cy={p.y} r="22" fill="transparent"/><circle cx={p.x} cy={p.y} r={kind===p.kind?18:15} fill={colors[p.kind]} stroke={kind===p.kind?"#fff":colors[p.kind]} strokeWidth="2"/><text x={p.x} y={p.y+4} textAnchor="middle" fill="#080c13" fontSize="10" fontWeight="bold">{p.count}</text>
+          </g>
+        </g>;
+      })}
+    </svg>
+    <p className="text-xs text-muted-foreground">Live aggregate of recorded cross-category relationships. Satellites are up to five real representative nodes per category; satellite spokes indicate membership, not proof dependencies. The directory includes every node.</p>
+  </section>;
+}
 
 function NodeLink({node}:{node:UniverseNode}) {
   return <Link className="block rounded-lg border border-border p-3 hover:border-primary focus-visible:outline focus-visible:outline-primary" to={universePath(node.id)}>
@@ -76,6 +113,7 @@ export default function UniversePage() {
     {selected?<><section className={card+" space-y-3"}><Link to={universePath()} className={link}>← Universe overview</Link><p className="font-mono text-sm" style={{color:colors[selected.kind]}}>{labels[selected.kind]}</p><h2 className="text-3xl font-bold break-words">{selected.glyph&&selected.glyph+" · "}{selected.title}</h2><p>{selected.description}</p><div className="flex flex-wrap gap-4">{selected.route&&<Link className={link} to={selected.route}>Open full resource →</Link>}{selected.source&&<a className={link} href={selected.source} target="_blank" rel="noreferrer">Source ↗</a>}</div></section><Neighborhood key={selected.id} node={selected}/><PathFinder key={selected.id} node={selected}/></>:<>
       {id&&<p role="status">Unknown node. Explore the directory below.</p>}
       <Link className={card+" block hover:border-primary"} to={universePath(objectNodeId("euler-identity"))}><p className="text-3xl text-primary font-serif">eⁱπ + 1 = 0</p><strong>Start with Euler’s identity →</strong><p className="text-sm text-muted-foreground">Follow its symbols, people, history, experiments and proof evidence.</p></Link>
+      <UniverseOverview kind={kind} onSelect={k=>{setKind(kind===k?"all":k);setPage(0);}}/>
       <section aria-label="Universe by node type" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{nodeKinds.map(k=><button className={card+" text-left hover:border-primary aria-pressed:border-primary"} aria-pressed={kind===k} key={k} onClick={()=>{setKind(kind===k?"all":k);setPage(0);}}><strong className="block text-2xl" style={{color:colors[k]}}>{counts[k]}</strong><span className="text-sm">{labels[k]}</span></button>)}</section>
     </>}
     <section className={card+" space-y-4"}><h2 className="text-xl font-semibold">Explore the full directory</h2><label className="block text-sm">Search all mathematical nodes<input className="mt-1 block w-full rounded border border-border bg-background p-3" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Symbol, person, theorem, field, book…"/></label>

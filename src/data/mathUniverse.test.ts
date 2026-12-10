@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { indexUniverse, nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, type UniverseNode, type UniverseEdge } from "./mathUniverse";
+import { summarizeUniverse, indexUniverse, nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, type UniverseNode, type UniverseEdge } from "./mathUniverse";
 import { atlasObjects } from "./mathAtlas";
 import { libraryEntries } from "./mathLibrary";
 import { readingRelations } from "./atlasGraph";
@@ -32,6 +32,17 @@ describe("mathematical universe",()=>{
     expect(snapshot.edges).toHaveLength(universeEdges.length);
     expect(snapshot.semantics).toContain("do not establish");
     expect(universeEdges.filter(e=>e.status==="upstream-formal-reference").every(e=>e.source?.startsWith("https://github.com/"))).toBe(true);
+  });
+  it("builds the overview from real category membership and cross-category edges",()=>{
+    const overview=summarizeUniverse(universeNodes,universeEdges);
+    expect(overview.groups.reduce((sum,g)=>sum+g.count,0)).toBe(universeNodes.length);
+    for(const group of overview.groups) {
+      expect(group.representatives.length).toBeLessThanOrEqual(5);
+      expect(group.representatives.every(n=>n.kind===group.kind && universe.byId.has(n.id))).toBe(true);
+    }
+    const cross=universeEdges.filter(e=>universe.byId.get(e.from)!.kind!==universe.byId.get(e.to)!.kind);
+    expect(overview.pairs.reduce((sum,p)=>sum+p.count,0)).toBe(cross.length);
+    for(const pair of overview.pairs) expect(pair.count).toBe(cross.filter(e=>{const kinds=[universe.byId.get(e.from)!.kind,universe.byId.get(e.to)!.kind];return kinds.includes(pair.from)&&kinds.includes(pair.to);}).length);
   });
   it("handles a 10,000-node sparse hub without manufacturing pairwise edges",()=>{
     const nodes:UniverseNode[]=Array.from({length:10000},(_,i)=>({id:String(i),kind:"notation",title:String(i),description:"synthetic fixture"}));

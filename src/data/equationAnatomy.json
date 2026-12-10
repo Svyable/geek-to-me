@@ -2518,6 +2518,422 @@
         }
       ],
       "leanStatus": "not-tracked"
+    },
+    {
+      "id": "pythagorean-theorem",
+      "title": "Pythagorean theorem",
+      "field": "Geometry",
+      "kind": "theorem",
+      "reading": "The square on the hypotenuse equals the sum of the squares on the legs.",
+      "note": "Right triangle in Euclidean geometry; modern symbolic notation is not an ancient transcription.",
+      "parts": [
+        {
+          "id": "leg-a",
+          "latex": "a^2",
+          "title": "First leg squared",
+          "summary": "Area of the square constructed on one perpendicular leg.",
+          "explanation": "Area of the square constructed on one perpendicular leg.",
+          "role": "quantity"
+        },
+        {
+          "id": "leg-b",
+          "latex": "b^2",
+          "title": "Second leg squared",
+          "summary": "Area of the square constructed on the other perpendicular leg.",
+          "explanation": "Area of the square constructed on the other perpendicular leg.",
+          "role": "quantity"
+        },
+        {
+          "id": "hypotenuse",
+          "latex": "c^2",
+          "title": "Hypotenuse squared",
+          "summary": "The sum of the other two square areas in Euclidean geometry.",
+          "explanation": "The sum of the other two square areas in Euclidean geometry.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "leg-a",
+          "children": [
+            {
+              "latex": "a^2"
+            }
+          ]
+        },
+        {
+          "latex": "+"
+        },
+        {
+          "part": "leg-b",
+          "children": [
+            {
+              "latex": "b^2"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "hypotenuse",
+          "children": [
+            {
+              "latex": "c^2"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Euclid · MacTutor",
+          "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euclid/"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "euclidean-algorithm",
+      "title": "Euclidean algorithm",
+      "field": "Number theory · algorithms",
+      "kind": "identity",
+      "reading": "Repeated remainder reduction finds a greatest common divisor.",
+      "note": "Positive integers a,b; stop when the second argument is zero and return the first.",
+      "parts": [
+        {
+          "id": "left",
+          "latex": "\\gcd(a,b)",
+          "title": "Greatest common divisor",
+          "summary": "Largest positive integer dividing both positive integers.",
+          "explanation": "Largest positive integer dividing both positive integers.",
+          "role": "quantity"
+        },
+        {
+          "id": "right",
+          "latex": "\\gcd(b,a\\bmod b)",
+          "title": "Euclidean reduction",
+          "summary": "Replacing a by its remainder preserves the set of common divisors.",
+          "explanation": "Replacing a by its remainder preserves the set of common divisors.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "left",
+          "children": [
+            {
+              "latex": "\\gcd(a,b)"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "right",
+          "children": [
+            {
+              "latex": "\\gcd(b,a\\bmod b)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Euclid · MacTutor",
+          "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euclid/"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "completing-square",
+      "title": "Completing the square",
+      "field": "Algebra",
+      "kind": "identity",
+      "reading": "Transform a monic quadratic into a shifted square and a correction.",
+      "note": "Identity for real x,b; medieval rhetorical and geometric methods differed from this modern notation.",
+      "parts": [
+        {
+          "id": "original",
+          "latex": "x^2+bx",
+          "title": "Quadratic and linear terms",
+          "summary": "The original expression contains a square and a linear term.",
+          "explanation": "The original expression contains a square and a linear term.",
+          "role": "quantity"
+        },
+        {
+          "id": "square",
+          "latex": "(x+b/2)^2",
+          "title": "Completed square",
+          "summary": "Expanding gives x²+bx+b²/4.",
+          "explanation": "Expanding gives x²+bx+b²/4.",
+          "role": "quantity"
+        },
+        {
+          "id": "correction",
+          "latex": "b^2/4",
+          "title": "Correction",
+          "summary": "Subtract the extra term introduced by completing the square.",
+          "explanation": "Subtract the extra term introduced by completing the square.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "original",
+          "children": [
+            {
+              "latex": "x^2+bx"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "square",
+          "children": [
+            {
+              "latex": "(x+b/2)^2"
+            }
+          ]
+        },
+        {
+          "latex": "-"
+        },
+        {
+          "part": "correction",
+          "children": [
+            {
+              "latex": "b^2/4"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Al-Khwarizmi · MacTutor",
+          "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "fundamental-calculus",
+      "title": "Fundamental theorem of calculus",
+      "field": "Analysis · calculus",
+      "kind": "theorem",
+      "reading": "Definite integration can be computed by evaluating an antiderivative.",
+      "note": "a≤b, f continuous on [a,b], F differentiable with F'=f (one-sided at endpoints as needed).",
+      "parts": [
+        {
+          "id": "integral",
+          "latex": "\\int_a^b f(x)\\,dx",
+          "title": "Definite integral",
+          "summary": "Signed accumulation of a continuous function on [a,b].",
+          "explanation": "Signed accumulation of a continuous function on [a,b].",
+          "role": "quantity"
+        },
+        {
+          "id": "difference",
+          "latex": "F(b)-F(a)",
+          "title": "Antiderivative difference",
+          "summary": "Evaluate any antiderivative F at the two endpoints.",
+          "explanation": "Evaluate any antiderivative F at the two endpoints.",
+          "role": "quantity"
+        },
+        {
+          "id": "derivative",
+          "latex": "F'=f",
+          "title": "Hypothesis",
+          "summary": "The derivative of F equals f on the interval.",
+          "explanation": "The derivative of F equals f on the interval.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "integral",
+          "children": [
+            {
+              "latex": "\\int_a^b f(x)\\,dx"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "difference",
+          "children": [
+            {
+              "latex": "F(b)-F(a)"
+            }
+          ]
+        },
+        {
+          "latex": ",\\quad "
+        },
+        {
+          "part": "derivative",
+          "children": [
+            {
+              "latex": "F'=f"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rise of calculus · MacTutor",
+          "url": "https://mathshistory.st-andrews.ac.uk/HistTopics/The_rise_of_calculus/"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "euler-prime-product",
+      "title": "Euler product for the zeta function",
+      "field": "Number theory · analysis",
+      "kind": "identity",
+      "reading": "An infinite sum over integers factors into an infinite product over primes.",
+      "note": "Absolute convergence for complex s with Re(s)>1; not an assertion of convergence in the critical strip.",
+      "parts": [
+        {
+          "id": "series",
+          "latex": "\\sum_{n=1}^{\\infty}n^{-s}",
+          "title": "Dirichlet series",
+          "summary": "Sum over positive integers; absolutely convergent for Re(s)>1.",
+          "explanation": "Sum over positive integers; absolutely convergent for Re(s)>1.",
+          "role": "quantity"
+        },
+        {
+          "id": "product",
+          "latex": "\\prod_{p\\ \\mathrm{prime}}",
+          "title": "Prime product",
+          "summary": "One factor for each prime.",
+          "explanation": "One factor for each prime.",
+          "role": "quantity"
+        },
+        {
+          "id": "factor",
+          "latex": "(1-p^{-s})^{-1}",
+          "title": "Geometric factor",
+          "summary": "Expands into powers of p⁻ˢ; unique factorization combines the factors.",
+          "explanation": "Expands into powers of p⁻ˢ; unique factorization combines the factors.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "series",
+          "children": [
+            {
+              "latex": "\\sum_{n=1}^{\\infty}n^{-s}"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "product",
+          "children": [
+            {
+              "latex": "\\prod_{p\\ \\mathrm{prime}}"
+            }
+          ]
+        },
+        {
+          "part": "factor",
+          "children": [
+            {
+              "latex": "(1-p^{-s})^{-1}"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "NIST DLMF · Euler products",
+          "url": "https://dlmf.nist.gov/27.4"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "cantor-diagonal",
+      "title": "Cantor's diagonal argument",
+      "field": "Set theory · foundations",
+      "kind": "theorem",
+      "reading": "Any proposed enumeration of infinite binary sequences misses a constructed sequence.",
+      "note": "For a list (a_n) of functions ℕ→{0,1}; the finite interactive display illustrates the construction, not an exhaustive infinite check.",
+      "parts": [
+        {
+          "id": "diagonal",
+          "latex": "d(n)",
+          "title": "Diagonal sequence",
+          "summary": "Construct a binary sequence differing from the nth listed sequence at its nth position.",
+          "explanation": "Construct a binary sequence differing from the nth listed sequence at its nth position.",
+          "role": "quantity"
+        },
+        {
+          "id": "flip",
+          "latex": "1-a_n(n)",
+          "title": "Bit complement",
+          "summary": "If the diagonal bit is 0 choose 1, and vice versa.",
+          "explanation": "If the diagonal bit is 0 choose 1, and vice versa.",
+          "role": "quantity"
+        },
+        {
+          "id": "different",
+          "latex": "d\\ne a_n",
+          "title": "Missing from the list",
+          "summary": "The constructed sequence differs from every listed sequence, so the list cannot enumerate all infinite binary sequences.",
+          "explanation": "The constructed sequence differs from every listed sequence, so the list cannot enumerate all infinite binary sequences.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "diagonal",
+          "children": [
+            {
+              "latex": "d(n)"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "flip",
+          "children": [
+            {
+              "latex": "1-a_n(n)"
+            }
+          ]
+        },
+        {
+          "latex": ",\\quad "
+        },
+        {
+          "part": "different",
+          "children": [
+            {
+              "latex": "d\\ne a_n"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cantor's diagonal process · MacTutor",
+          "url": "https://mathshistory.st-andrews.ac.uk/Societies/German/"
+        }
+      ],
+      "leanStatus": "not-tracked"
     }
   ]
 }

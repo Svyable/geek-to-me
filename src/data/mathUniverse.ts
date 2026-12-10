@@ -111,7 +111,7 @@ for (const o of atlasObjects) {
   }
   if (o.experiment) {
     const names: Record<string,string>={"complex-plane":"Complex-plane rotation","fourier-series":"Fourier series laboratory","heat-spectrum":"Periodic heat diffusion","diffusion-bridge":"Gaussian diffusion and random walk","chaos-lab":"Logistic-map dynamics"};
-    const exp=add({id:key("experiment",o.experiment),kind:"experiment",title:names[o.experiment]??o.experiment,description:"Interactive illustration, not proof. Open an associated object to run it.",route:atlasPath(o.id,"experiments")});
+    const exp=add({id:key("experiment",o.experiment==="foundations"?o.experiment+":"+o.id:o.experiment),kind:"experiment",title:o.experiment==="foundations"?o.name+" experiment":names[o.experiment]??o.experiment,description:"Interactive illustration, not proof. Open an associated object to run it.",route:atlasPath(o.id,"experiments")});
     connect(id,exp,"illustrated-by",o.id==="fourier"?"Related periodic Fourier series experiment, not the continuous transform.":"Existing Atlas experiment; numerical or analytic illustration, not formal certification.");
   }
   const proof=o.proofKey?leanEquations[o.proofKey]:undefined;
@@ -153,3 +153,28 @@ export function searchUniverse(query:string, kind?: NodeKind) {
 export function universeSnapshot() {
   return {schemaVersion:1,semantics:"Navigation graph; catalogue and sourced context do not establish logical dependencies or proofs.",nodes:universeNodes,edges:universeEdges,unresolvedReferences:unresolved};
 }
+
+
+/** An aggregate map is a view of recorded relationships, not invented topology.
+ * Representatives are deterministic and bounded; the full directory remains available. */
+export function summarizeUniverse(inputNodes: UniverseNode[], inputEdges: UniverseEdge[], sampleLimit = 5) {
+  const indexed = indexUniverse(inputNodes, inputEdges);
+  const groups = nodeKinds.map(kind => {
+    const members = inputNodes.filter(n => n.kind === kind);
+    const representatives = [...members].sort((a,b) =>
+      indexed.incident.get(b.id)!.length - indexed.incident.get(a.id)!.length || a.id.localeCompare(b.id)
+    ).slice(0, Math.max(0, sampleLimit));
+    return {kind, count: members.length, representatives};
+  });
+  const pairs = new Map<string, {from: NodeKind; to: NodeKind; count: number}>();
+  for (const edge of inputEdges) {
+    const a = indexed.byId.get(edge.from)!.kind, b = indexed.byId.get(edge.to)!.kind;
+    if (a === b) continue;
+    const [from,to] = nodeKinds.indexOf(a) < nodeKinds.indexOf(b) ? [a,b] : [b,a];
+    const id = from + "|" + to;
+    const pair = pairs.get(id);
+    if (pair) pair.count++; else pairs.set(id,{from,to,count:1});
+  }
+  return {groups, pairs:[...pairs.values()]};
+}
+export const universeOverview = summarizeUniverse(universeNodes, universeEdges);
