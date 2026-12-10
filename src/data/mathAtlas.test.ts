@@ -45,6 +45,12 @@ describe("mathematical atlas", () => {
     for(const id of ["logistic-map","logistic-fixed-point","logistic-lyapunov"])expect(atlasObject(id)?.experiment).toBe("chaos-lab");
     expect(atlasNeighbors("logistic-map").map(x=>x.id)).toEqual(expect.arrayContaining(["logistic-fixed-point","logistic-lyapunov","brownian-marginal"]));
   });
+  it("exposes all six foundation objects with history, people and experiments", () => {
+    for(const id of ["pythagorean-theorem","euclidean-algorithm","completing-square","fundamental-calculus","euler-prime-product","cantor-diagonal"]){
+      const o=atlasObject(id);expect(o?.experiment).toBe("foundations");expect(o?.history.length).toBeGreaterThan(0);expect(o?.people.length).toBeGreaterThan(0);
+    }
+    expect(atlasNeighbors("cantor-diagonal").map(o=>o.id)).toContain("dominating-number");
+  });
   it("round trips the five shareable lens links", () => {
     for(const lens of atlasLenses)expect(readAtlasLens(new URL(atlasPath("euler-identity",lens),"https://example.org").searchParams.get("lens"))).toBe(lens);
     expect(readAtlasLens("invalid")).toBe("anatomy");
