@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import ThemeToggle from "@/components/ThemeToggle";
 import UniverseOverview from "@/components/UniverseOverview";
-import { nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, unresolvedUniverseReferences, type NodeKind, type UniverseNode } from "@/data/mathUniverse";
+import { readRouteMode, universeJourneyPath, type RouteMode, nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, unresolvedUniverseReferences, type NodeKind, type UniverseNode } from "@/data/mathUniverse";
 
 const labels: Record<NodeKind,string> = {object:"Mathematical objects",notation:"Notation",field:"Fields",person:"Mathematicians",history:"History",experiment:"Experiments","formal-evidence":"Formal evidence",reading:"Library",application:"Applications","open-problem":"Frontier problems"};
 const colors: Record<NodeKind,string> = {object:"#60a5fa",notation:"#a78bfa",field:"#94a3b8",person:"#eab308",history:"#f59e0b",experiment:"#34d399","formal-evidence":"#22d3ee",reading:"#c084fc",application:"#f472b6","open-problem":"#fb7185"};
@@ -44,15 +44,20 @@ function Neighborhood({node}:{node:UniverseNode}) {
 }
 
 function PathFinder({node}:{node:UniverseNode}) {
+  const [params,setParams]=useSearchParams();
   const [query,setQuery]=useState("");
-  const [target,setTarget]=useState("");
+  const target=params.get("to")??"";
+  const mode=readRouteMode(params.get("mode"));
   const matches=useMemo(()=>query.trim()?searchUniverse(query).filter(n=>n.id!==node.id).slice(0,12):[],[query,node.id]);
-  const path=target?universe.path(node.id,target):undefined;
-  return <section className={card+" space-y-3"}><h2 className="text-xl font-semibold">Find a path through mathematics</h2>
-    <p className="text-sm text-muted-foreground">Shortest catalogue route, ignoring relationship direction. Not a derivation or proof. Search is bounded to 10,000 visited nodes.</p>
-    <label className="block text-sm">Destination<input className="mt-1 w-full rounded border border-border bg-background p-2" value={query} onChange={e=>{setQuery(e.target.value);setTarget("");}} placeholder="Try Fourier, pi or heat"/></label>
-    <div className="flex flex-wrap gap-2">{matches.map(n=><button className="rounded border border-border px-3 py-2 text-sm aria-pressed:border-primary" aria-pressed={target===n.id} key={n.id} onClick={()=>setTarget(n.id)}>{n.title}</button>)}</div>
-    {target&&(path?<ol className="flex flex-wrap items-center gap-2">{path.map((id,i)=><li key={id}>{i>0&&<span aria-hidden="true"> → </span>}<Link className={link} to={universePath(id)}>{universe.byId.get(id)?.title}</Link></li>)}</ol>:<p role="status">No route found within the search bound.</p>)}
+  const journey=useMemo(()=>target?universe.journey(node.id,target,mode):undefined,[node.id,target,mode]);
+  function update(to:string,nextMode:RouteMode){const next=new URLSearchParams(params);if(to)next.set("to",to);else next.delete("to");if(nextMode==="all")next.delete("mode");else next.set("mode",nextMode);setParams(next);}
+  return <section className={card+" space-y-4"}><h2 className="text-xl font-semibold">Journey through mathematics</h2>
+    <p className="text-sm text-muted-foreground">Find a shortest navigation route through recorded relationships. No route establishes a proof or logical implication. Search is bounded to 10,000 visited nodes.</p>
+    <label className="block text-sm">Destination<input className="mt-1 w-full rounded border border-border bg-background p-2" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try Fourier, pi or heat"/></label>
+    <div className="flex flex-wrap gap-2">{matches.map(n=><button className="rounded border border-border px-3 py-2 text-sm aria-pressed:border-primary" aria-pressed={target===n.id} key={n.id} onClick={()=>update(n.id,mode)}>{n.title}</button>)}</div>
+    <label className="block text-sm">Route mode <select className="rounded border border-border bg-background p-2" value={mode} onChange={e=>update(target,readRouteMode(e.target.value))}><option value="all">All recorded connections</option><option value="sourced">Source-linked connections only</option><option value="outgoing">Follow recorded direction only</option></select></label>
+    {target&&<div className="flex flex-wrap gap-3 text-sm"><strong>Destination: {universe.byId.get(target)?.title??"Unknown node"}</strong><button className={link} onClick={()=>update("",mode)}>Clear destination</button><Link className={link} to={universeJourneyPath(node.id,target,mode)}>Shareable journey URL →</Link></div>}
+    {target&&(journey?<div className="space-y-3"><p role="status" className="text-sm text-muted-foreground">{journey.steps.length} recorded steps</p><ol className="space-y-3 border-l border-primary/40 pl-4"><li><Link className={link+" font-semibold"} to={universePath(node.id)}>{node.title}</Link></li>{journey.steps.map(step=><li key={step.to} className="space-y-2"><div className="rounded border border-border p-3 text-sm">{step.edges.map(edge=><div key={edge.id} className="my-1"><p className="font-mono text-xs text-muted-foreground">{edge.kind} · {edge.status} · {edge.from===step.from?"recorded direction":"reverse traversal"}</p><p>{edge.evidence}</p>{edge.source&&<a className={link} href={edge.source} target="_blank" rel="noreferrer">Relationship source ↗</a>}</div>)}</div><Link className={link+" font-semibold"} to={universePath(step.to)}>{universe.byId.get(step.to)?.title}</Link></li>)}</ol></div>:<p role="status">No route found under this mode within the search bound. Try all recorded connections.</p>)}
   </section>;
 }
 
