@@ -62,3 +62,16 @@ describe("mathematical universe",()=>{
     expect(()=>indexUniverse(nodes,[{...edges[0],to:"unknown"}])).toThrow("Invalid edge");
   });
 });
+
+describe("universe search relevance",()=>{
+  it("ranks an exact symbol or title above incidental references",()=>{
+    expect(searchUniverse("π","notation")[0]?.id).toBe("notation:/letter/pi");
+    expect(searchUniverse(universe.byId.get(objectNodeId("euler-identity"))!.title,"object")[0]?.id).toBe(objectNodeId("euler-identity"));
+  });
+  it("indexes library authors, editions and custodians and folds accents",()=>{
+    expect(searchUniverse("Newton Cambridge","reading").some(n=>n.source==="https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001/1")).toBe(true);
+    expect(searchUniverse("theorie chaleur","reading").some(n=>n.title.includes("Théorie"))).toBe(true);
+    expect(searchUniverse("Newton Cambridge","notation")).toEqual([]);
+    expect(searchUniverse("")).toEqual(universeNodes);
+  });
+});

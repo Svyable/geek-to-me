@@ -64,12 +64,15 @@ export default function UniversePage() {
   const [params,setParams]=useSearchParams();
   const id=params.get("node");
   const selected=id?universe.byId.get(id):undefined;
-  const [query,setQuery]=useState("");
+  const query=params.get("q")??"";
+  function setQuery(value:string){const next=new URLSearchParams(params);if(value.trim())next.set("q",value);else next.delete("q");next.delete("page");setParams(next,{replace:true});}
   const rawKind=params.get("kind");
   const kind:NodeKind|"all"=nodeKinds.find(k=>k===rawKind)??"all";
-  function setKind(k:NodeKind|"all"){const next=new URLSearchParams(params);if(k==="all")next.delete("kind");else next.set("kind",k);setParams(next);}
-  const [page,setPage]=useState(0);
+  function setKind(k:NodeKind|"all"){const next=new URLSearchParams(params);if(k==="all")next.delete("kind");else next.set("kind",k);next.delete("page");setParams(next);}
   const matches=useMemo(()=>searchUniverse(query,kind==="all"?undefined:kind),[query,kind]);
+  const rawPage=params.get("page")??"0";
+  const page=Math.min(/^\d{1,6}$/.test(rawPage)?Number(rawPage):0,Math.max(0,Math.ceil(matches.length/pageSize)-1));
+  function setDirectoryPage(value:number){const next=new URLSearchParams(params);if(value>0)next.set("page",String(value));else next.delete("page");setParams(next);}
   const counts=useMemo(()=>Object.fromEntries(nodeKinds.map(k=>[k,universeNodes.filter(n=>n.kind===k).length])),[]);
   return <main className="min-h-screen bg-background text-foreground"><div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
     <header className="flex flex-wrap items-center justify-between gap-3"><Link className={link} to="/">← Geek to Me</Link><Link className={link} to="/atlas">Mathematical atlas</Link><Link className={link} to="/library">Library</Link><ThemeToggle/></header>
@@ -79,13 +82,13 @@ export default function UniversePage() {
     {selected?<><section className={card+" space-y-3"}><Link to={universePath()} className={link}>← Universe overview</Link><p className="font-mono text-sm" style={{color:colors[selected.kind]}}>{labels[selected.kind]}</p><h2 className="text-3xl font-bold break-words">{selected.glyph&&selected.glyph+" · "}{selected.title}</h2><p>{selected.description}</p><div className="flex flex-wrap gap-4">{selected.route&&<Link className={link} to={selected.route}>Open full resource →</Link>}{selected.source&&<a className={link} href={selected.source} target="_blank" rel="noreferrer">Source ↗</a>}</div></section><Neighborhood key={selected.id} node={selected}/><PathFinder key={selected.id} node={selected}/></>:<>
       {id&&<p role="status">Unknown node. Explore the directory below.</p>}
       <Link className={card+" block hover:border-primary"} to={universePath(objectNodeId("euler-identity"))}><p className="text-3xl text-primary font-serif">eⁱπ + 1 = 0</p><strong>Start with Euler’s identity →</strong><p className="text-sm text-muted-foreground">Follow its symbols, people, history, experiments and proof evidence.</p></Link>
-      <UniverseOverview kind={kind} onSelect={k=>{setKind(kind===k?"all":k);setPage(0);}}/>
-      <section aria-label="Universe by node type" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{nodeKinds.map(k=><button className={card+" text-left hover:border-primary aria-pressed:border-primary"} aria-pressed={kind===k} key={k} onClick={()=>{setKind(kind===k?"all":k);setPage(0);}}><strong className="block text-2xl" style={{color:colors[k]}}>{counts[k]}</strong><span className="text-sm">{labels[k]}</span></button>)}</section>
+      <UniverseOverview kind={kind} onSelect={k=>{setKind(kind===k?"all":k);}}/>
+      <section aria-label="Universe by node type" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{nodeKinds.map(k=><button className={card+" text-left hover:border-primary aria-pressed:border-primary"} aria-pressed={kind===k} key={k} onClick={()=>{setKind(kind===k?"all":k);}}><strong className="block text-2xl" style={{color:colors[k]}}>{counts[k]}</strong><span className="text-sm">{labels[k]}</span></button>)}</section>
     </>}
-    <section className={card+" space-y-4"}><h2 className="text-xl font-semibold">Explore the full directory</h2><label className="block text-sm">Search all mathematical nodes<input className="mt-1 block w-full rounded border border-border bg-background p-3" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Symbol, person, theorem, field, book…"/></label>
-      <label className="block text-sm">Filter <select className="rounded border border-border bg-background p-2" value={kind} onChange={e=>{setKind(e.target.value as NodeKind|"all");setPage(0);}}><option value="all">All node types</option>{nodeKinds.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
+    <section className={card+" space-y-4"}><h2 className="text-xl font-semibold">Explore the full directory</h2><label className="block text-sm">Search all mathematical nodes<input className="mt-1 block w-full rounded border border-border bg-background p-3" value={query} onChange={e=>{setQuery(e.target.value);}} placeholder="Symbol, person, theorem, field, book…"/></label>
+      <label className="block text-sm">Filter <select className="rounded border border-border bg-background p-2" value={kind} onChange={e=>{setKind(e.target.value as NodeKind|"all");}}><option value="all">All node types</option>{nodeKinds.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
       <p role="status" className="text-sm text-muted-foreground">{matches.length} matching nodes</p><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{matches.slice(page*pageSize,(page+1)*pageSize).map(n=><NodeLink key={n.id} node={n}/>)}</div>
-      <div className="flex items-center gap-3"><button className="rounded border border-border px-3 py-2 disabled:opacity-40" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Previous</button><span className="text-sm">{matches.length?page*pageSize+1:0}–{Math.min((page+1)*pageSize,matches.length)} of {matches.length}</span><button className="rounded border border-border px-3 py-2 disabled:opacity-40" disabled={(page+1)*pageSize>=matches.length} onClick={()=>setPage(p=>p+1)}>Next</button></div>
+      <div className="flex items-center gap-3"><button className="rounded border border-border px-3 py-2 disabled:opacity-40" disabled={page===0} onClick={()=>setDirectoryPage(page-1)}>Previous</button><span className="text-sm">{matches.length?page*pageSize+1:0}–{Math.min((page+1)*pageSize,matches.length)} of {matches.length}</span><button className="rounded border border-border px-3 py-2 disabled:opacity-40" disabled={(page+1)*pageSize>=matches.length} onClick={()=>setDirectoryPage(page+1)}>Next</button></div>
     </section>
     <footer className="text-sm text-muted-foreground">Catalogue links, sourced context and upstream formal references are different kinds of evidence. Missing connections are not evidence of mathematical independence.</footer>
   </div></main>;
