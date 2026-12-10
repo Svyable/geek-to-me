@@ -1,3 +1,4 @@
+import AtlasBacklinks from "@/components/AtlasBacklinks";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { greekLetters } from "@/data/greekLetters";
@@ -47,6 +48,7 @@ export default function LetterPage() {
           </div>
         </div>
 
+        <AtlasBacklinks path={"/letter/"+slug}/>
         {/* Hero card */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
