@@ -16,6 +16,11 @@ describe("mathematics library", () => {
     expect(searchLibrary("Galois","Rare books & manuscripts").some(e=>e.creator==="Évariste Galois")).toBe(true);
     expect(searchLibrary("zeta","Reference chapters").map(e=>e.url)).toEqual(["https://dlmf.nist.gov/25"]);
   });
+  it("catalogues seven course landing pages separately from textbooks", () => {
+    expect(libraryEntries.filter(e=>e.shelf==="Open courses")).toHaveLength(7);
+    expect(searchLibrary("nonlinear dynamics","Open courses").map(e=>e.url)).toEqual(["https://ocw.mit.edu/courses/18-353j-nonlinear-dynamics-i-chaos-fall-2012/"]);
+    expect(searchLibrary("theorem proving in lean 4","Formal mathematics").some(e=>e.url==="https://lean-lang.org/theorem_proving_in_lean4/index.html")).toBe(true);
+  });
   it("searches accent-insensitively and filters shelves", () => {
     expect(searchLibrary("THEORIE chaleur").some(e=>e.creator==="Joseph Fourier")).toBe(true);
     expect(searchLibrary("Newton", "Rare books & manuscripts")).toHaveLength(2);
