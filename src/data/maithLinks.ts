@@ -4,6 +4,9 @@ const topics: Record<string,{slug:string;label:string}> = {
   "euler-identity": {slug:"complex-analysis",label:"Complex analysis"},
   fourier: {slug:"differential-equations",label:"Differential equations"},
   heat: {slug:"differential-equations",label:"Differential equations"},
+  "real-line-heat-kernel": {slug:"differential-equations",label:"Differential equations"},
+  "standard-normal-density": {slug:"probability-stats",label:"Probability & statistics"},
+  "brownian-marginal": {slug:"probability-stats",label:"Probability & statistics"},
 };
 export function maithPractice(id?:string) {
   const topic=id?topics[id]:undefined;

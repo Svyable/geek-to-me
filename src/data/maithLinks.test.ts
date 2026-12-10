@@ -3,7 +3,7 @@ import { maithPractice } from "./maithLinks";
 import { atlasObject } from "./mathAtlas";
 describe("mAIth companion",()=>{
   it("links curated objects to the correct topic setup",()=>{
-    for(const [id,topic] of [["euler-identity","complex-analysis"],["fourier","differential-equations"],["heat","differential-equations"]]){
+    for(const [id,topic] of [["euler-identity","complex-analysis"],["fourier","differential-equations"],["heat","differential-equations"],["real-line-heat-kernel","differential-equations"],["standard-normal-density","probability-stats"],["brownian-marginal","probability-stats"]]){
       expect(atlasObject(id)).toBeDefined();
       const url=new URL(maithPractice(id).href);
       expect(url.origin).toBe("https://maith.lovable.app");
