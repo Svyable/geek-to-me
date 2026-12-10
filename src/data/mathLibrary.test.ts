@@ -29,3 +29,11 @@ describe("mathematics library", () => {
     expect(searchLibrary("formal conjectures").some(e=>e.creator==="Svyable")).toBe(true);
   });
 });
+
+describe("historical and research reading",()=>{
+  it("preserves the distinction between original papers, translations and collection indexes",()=>{
+    expect(searchLibrary("Noether").some(e=>e.url==="https://arxiv.org/abs/physics/0503066"&&e.edition.includes("translation"))).toBe(true);
+    expect(searchLibrary("Hilbert mathematical problems").some(e=>e.url==="https://www.gutenberg.org/ebooks/71655")).toBe(true);
+    expect(searchLibrary("measure theory","Open textbooks").some(e=>e.creator==="Terence Tao")).toBe(true);
+  });
+});
