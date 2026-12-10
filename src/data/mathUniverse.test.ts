@@ -1,9 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { universeJourneyPath, readRouteMode, summarizeUniverse, indexUniverse, nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, type UniverseNode, type UniverseEdge } from "./mathUniverse";
+import { expressionNodeId, meaningNodeId, notationId, universeJourneyPath, readRouteMode, summarizeUniverse, indexUniverse, nodeKinds, objectNodeId, searchUniverse, universe, universeEdges, universeNodes, universePath, universeSnapshot, type UniverseNode, type UniverseEdge } from "./mathUniverse";
 import { atlasObjects } from "./mathAtlas";
 import { libraryEntries } from "./mathLibrary";
 import { readingRelations } from "./atlasGraph";
+import { greekLetters } from "./greekLetters";
+import { mathSymbols } from "./mathSymbols";
+import { latinLetters } from "./latinLetters";
 describe("mathematical universe",()=>{
+  it("indexes every nonblank inherited expression as a lexical example with a source-page connection",()=>{
+    const records=[
+      ...greekLetters.map(s=>({path:"/letter/"+s.slug,examples:[...s.formulaExamples,...s.stemUsageTable.map(r=>r.formula),...s.equationBreakdowns.map(e=>e.equation)]})),
+      ...mathSymbols.map(s=>({path:"/symbol/"+s.slug,examples:s.equations.map(e=>e.equation)})),
+      ...latinLetters.map(s=>({path:"/latin/"+s.slug,examples:[...s.uses.map(u=>u.example),...s.equations.map(e=>e.equation)]})),
+    ];
+    const strings=new Set<string>();
+    for(const r of records) for(const value of r.examples.filter(e=>e.trim())) {
+      strings.add(value);
+      expect(universe.byId.get(expressionNodeId(value))?.kind).toBe("expression");
+      expect(universe.neighbors(notationId(r.path)).some(n=>n.node.id===expressionNodeId(value)&&n.edges.some(e=>e.kind==="catalogue-example"&&e.status==="catalogue"))).toBe(true);
+    }
+    expect(universeNodes.filter(n=>n.kind==="expression")).toHaveLength(strings.size);
+    expect(strings.size).toBeGreaterThan(100);
+  });
+  it("keeps alpha's contextual roles distinct and links each back to its source",()=>{
+    const alpha=greekLetters.find(s=>s.slug==="alpha")!;
+    for(const row of alpha.stemUsageTable) {
+      const id=meaningNodeId("/letter/alpha",row.field,alpha.lowerChar,row.meaning);
+      expect(universe.byId.get(id)?.route).toBe("/letter/alpha");
+      expect(universe.neighbors(id).some(n=>n.node.id===notationId("/letter/alpha"))).toBe(true);
+      expect(universe.neighbors(id).some(n=>n.node.id===expressionNodeId(row.formula))).toBe(true);
+    }
+    expect(universeEdges.filter(e=>["catalogue-example","contextual-meaning","illustrates-meaning"].includes(e.kind)).every(e=>e.status==="catalogue")).toBe(true);
+  });
   it("indexes every existing object and library entry without duplicating identities",()=>{
     expect(new Set(universeNodes.map(n=>n.id)).size).toBe(universeNodes.length);
     for(const o of atlasObjects) expect(universe.byId.has(objectNodeId(o.id))).toBe(true);

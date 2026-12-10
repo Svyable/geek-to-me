@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { nodeKinds, universeOverview, universePath, type NodeKind } from "@/data/mathUniverse";
-const labels: Record<NodeKind,string> = {object:"Mathematical objects",notation:"Notation",field:"Fields",person:"Mathematicians",history:"History",experiment:"Experiments","formal-evidence":"Formal evidence",reading:"Library",application:"Applications","open-problem":"Frontier problems"};
-const colors: Record<NodeKind,string> = {object:"#60a5fa",notation:"#a78bfa",field:"#94a3b8",person:"#eab308",history:"#f59e0b",experiment:"#34d399","formal-evidence":"#22d3ee",reading:"#c084fc",application:"#f472b6","open-problem":"#fb7185"};
+const labels: Record<NodeKind,string> = {object:"Mathematical objects",notation:"Notation",field:"Fields",person:"Mathematicians",history:"History",experiment:"Experiments","formal-evidence":"Formal evidence",reading:"Library",application:"Applications","open-problem":"Frontier problems",expression:"Expression examples",meaning:"Contextual meanings"};
+const colors: Record<NodeKind,string> = {object:"#60a5fa",notation:"#a78bfa",field:"#94a3b8",person:"#eab308",history:"#f59e0b",experiment:"#34d399","formal-evidence":"#22d3ee",reading:"#c084fc",application:"#f472b6","open-problem":"#fb7185",expression:"#2dd4bf",meaning:"#fbbf24"};
 const card="rounded-xl border border-border bg-card p-4";
 export default function UniverseOverview({kind,onSelect}:{kind:NodeKind|"all";onSelect?:(kind:NodeKind)=>void}) {
   const points = universeOverview.groups.map((group,i)=>{
@@ -11,7 +11,7 @@ export default function UniverseOverview({kind,onSelect}:{kind:NodeKind|"all";on
   const byKind = new Map(points.map(p=>[p.kind,p]));
   return <section className={card+" space-y-4"} aria-label="Live mathematical universe overview">
     <div><h2 className="text-xl font-semibold">The mathematical universe</h2><p className="text-sm text-muted-foreground">Select a constellation to explore a category, or a satellite to visit a real mathematical node.</p></div>
-    <svg viewBox="0 0 500 500" className="mx-auto block w-full max-w-[640px] rounded-xl bg-[#080c13]" aria-label="Interactive map of the ten knowledge categories">
+    <svg viewBox="0 0 500 500" className="mx-auto block w-full max-w-[640px] rounded-xl bg-[#080c13]" aria-label="Interactive map of the mathematical knowledge categories">
       <title>Mathematical universe: live category graph</title>
       {universeOverview.pairs.map(pair=>{
         const a=byKind.get(pair.from)!,b=byKind.get(pair.to)!;
