@@ -154,6 +154,7 @@ export default function TimelinePage() {
             <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
               The Symbol Timeline
             </h1>
+            <Link to="/math-history" className="inline-block my-3 rounded-lg border border-primary px-4 py-2 text-primary">Travel through equations in the mathematical time machine →</Link>
             <p className="text-muted-foreground max-w-2xl leading-relaxed">
               Every symbol you'll encounter in STEM — from <span className="font-glyph text-primary">𝛼</span> to <span className="font-glyph text-primary">∞</span> — traced 
               through history. From Phoenician pictograms to modern machine learning notation.
