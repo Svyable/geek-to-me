@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
+import { atlasObjects, atlasPath } from "@/data/mathAtlas";
 import { motion, AnimatePresence } from "framer-motion";
 import KaTeX from "@/components/KaTeX";
 import { Braces } from "lucide-react";
@@ -127,6 +128,7 @@ export default function EquationTickerCarousel({ equations, leanEquations, inter
 
   const eq = equations[index];
   const lean = leanEquations[eq.name];
+  const atlas = atlasObjects.find(item => item.proofKey === eq.name);
 
   const goTo = useCallback((i: number) => {
     setIndex(i);
@@ -282,6 +284,8 @@ export default function EquationTickerCarousel({ equations, leanEquations, inter
             {eq.significance}
           </motion.p>
         </AnimatePresence>
+
+        {atlas && <div className="mt-6 text-center"><Link to={atlasPath(atlas.id)} className="inline-flex rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/20">Explore the whole equation →</Link></div>}
 
         {/* Lean status + expandable formalization workspace */}
         <div className="mt-6 flex justify-center">
