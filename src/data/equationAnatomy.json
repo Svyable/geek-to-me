@@ -2259,6 +2259,265 @@
         }
       ],
       "leanStatus": "not-tracked"
+    },
+    {
+      "id": "logistic-map",
+      "title": "Logistic map",
+      "kind": "definition",
+      "field": "Dynamical systems · chaos",
+      "reading": "Repeated nonlinear feedback generates distinct long-run regimes.",
+      "note": "For 0≤r≤4 and x₀∈[0,1]. This discrete map is not the continuous logistic differential equation.",
+      "parts": [
+        {
+          "id": "next",
+          "latex": "x_{n+1}",
+          "title": "Next state",
+          "summary": "One deterministic iteration.",
+          "explanation": "One deterministic iteration.",
+          "role": "quantity"
+        },
+        {
+          "id": "parameter",
+          "latex": "r",
+          "title": "Growth parameter",
+          "summary": "For 0≤r≤4 the map sends [0,1] into itself.",
+          "explanation": "For 0≤r≤4 the map sends [0,1] into itself.",
+          "role": "quantity"
+        },
+        {
+          "id": "state",
+          "latex": "x_n",
+          "title": "Current state",
+          "summary": "The value before the next iteration.",
+          "explanation": "The value before the next iteration.",
+          "role": "quantity"
+        },
+        {
+          "id": "feedback",
+          "latex": "(1-x_n)",
+          "title": "Negative feedback",
+          "summary": "Suppresses growth near the upper boundary.",
+          "explanation": "Suppresses growth near the upper boundary.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "next",
+          "children": [
+            {
+              "latex": "x_{n+1}"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "parameter",
+          "children": [
+            {
+              "latex": "r"
+            }
+          ]
+        },
+        {
+          "part": "state",
+          "children": [
+            {
+              "latex": "x_n"
+            }
+          ]
+        },
+        {
+          "part": "feedback",
+          "children": [
+            {
+              "latex": "(1-x_n)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Robert May · Nature (1976)",
+          "url": "https://doi.org/10.1038/261459a0"
+        },
+        {
+          "label": "Rutgers · Logistic map and Lyapunov exponent",
+          "url": "https://web.physics.rutgers.edu/grad/509/Logistic%20map.html"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "logistic-fixed-point",
+      "title": "Logistic map: attracting fixed point",
+      "kind": "theorem",
+      "field": "Dynamical systems · chaos",
+      "reading": "The nonzero fixed point is locally attracting for 1<r<3.",
+      "note": "The open interval follows from the strict derivative criterion; the endpoints require separate analysis.",
+      "parts": [
+        {
+          "id": "fixed",
+          "latex": "x_*",
+          "title": "Nonzero-branch fixed point",
+          "summary": "Solve x=r x(1−x); zero is the other fixed point.",
+          "explanation": "Solve x=r x(1−x); zero is the other fixed point.",
+          "role": "quantity",
+          "ref": "logistic-map"
+        },
+        {
+          "id": "branch",
+          "latex": "1-\\frac1r",
+          "title": "Fixed-point branch",
+          "summary": "For r>1 this lies inside the positive state interval.",
+          "explanation": "For r>1 this lies inside the positive state interval.",
+          "role": "quantity"
+        },
+        {
+          "id": "condition",
+          "latex": "1<r<3",
+          "title": "Attracting interval",
+          "summary": "The derivative at this fixed point is 2−r; absolute value below one implies local attraction.",
+          "explanation": "The derivative at this fixed point is 2−r; absolute value below one implies local attraction.",
+          "role": "quantity"
+        }
+      ],
+      "expression": [
+        {
+          "part": "fixed",
+          "children": [
+            {
+              "latex": "x_*"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "branch",
+          "children": [
+            {
+              "latex": "1-\\frac1r"
+            }
+          ]
+        },
+        {
+          "latex": ",\\quad "
+        },
+        {
+          "part": "condition",
+          "children": [
+            {
+              "latex": "1<r<3"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Robert May · Nature (1976)",
+          "url": "https://doi.org/10.1038/261459a0"
+        },
+        {
+          "label": "Rutgers · Logistic map and Lyapunov exponent",
+          "url": "https://web.physics.rutgers.edu/grad/509/Logistic%20map.html"
+        }
+      ],
+      "leanStatus": "not-tracked"
+    },
+    {
+      "id": "logistic-lyapunov",
+      "title": "Logistic map: finite-time Lyapunov exponent",
+      "kind": "definition",
+      "field": "Dynamical systems · chaos",
+      "reading": "The average logarithmic stretching along a finite orbit estimates sensitivity to initial conditions.",
+      "note": "The asymptotic exponent requires a limit when it exists; a finite positive estimate does not prove chaos.",
+      "parts": [
+        {
+          "id": "exponent",
+          "latex": "\\lambda_N",
+          "title": "Finite-time Lyapunov estimate",
+          "summary": "Mean logarithmic magnitude of local stretching, over N iterations.",
+          "explanation": "Mean logarithmic magnitude of local stretching, over N iterations.",
+          "role": "quantity"
+        },
+        {
+          "id": "average",
+          "latex": "\\frac1N",
+          "title": "Time average",
+          "summary": "Divide by the number of terms.",
+          "explanation": "Divide by the number of terms.",
+          "role": "quantity"
+        },
+        {
+          "id": "sum",
+          "latex": "\\sum_{k=0}^{N-1}",
+          "title": "Orbit sum",
+          "summary": "Accumulate logarithmic derivative magnitudes.",
+          "explanation": "Accumulate logarithmic derivative magnitudes.",
+          "role": "quantity"
+        },
+        {
+          "id": "stretch",
+          "latex": "\\log|r(1-2x_k)|",
+          "title": "Logarithmic stretching",
+          "summary": "The derivative of the logistic map; a zero derivative contributes negative infinity.",
+          "explanation": "The derivative of the logistic map; a zero derivative contributes negative infinity.",
+          "role": "quantity",
+          "ref": "logistic-map"
+        }
+      ],
+      "expression": [
+        {
+          "part": "exponent",
+          "children": [
+            {
+              "latex": "\\lambda_N"
+            }
+          ]
+        },
+        {
+          "latex": "="
+        },
+        {
+          "part": "average",
+          "children": [
+            {
+              "latex": "\\frac1N"
+            }
+          ]
+        },
+        {
+          "part": "sum",
+          "children": [
+            {
+              "latex": "\\sum_{k=0}^{N-1}"
+            }
+          ]
+        },
+        {
+          "part": "stretch",
+          "children": [
+            {
+              "latex": "\\log|r(1-2x_k)|"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Robert May · Nature (1976)",
+          "url": "https://doi.org/10.1038/261459a0"
+        },
+        {
+          "label": "Rutgers · Logistic map and Lyapunov exponent",
+          "url": "https://web.physics.rutgers.edu/grad/509/Logistic%20map.html"
+        }
+      ],
+      "leanStatus": "not-tracked"
     }
   ]
 }
