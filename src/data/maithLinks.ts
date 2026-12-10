@@ -12,3 +12,88 @@ export function maithPractice(id?:string) {
   const topic=id?topics[id]:undefined;
   return topic ? {label:topic.label,href:MAITH_HOME+"?topic="+encodeURIComponent(topic.slug)+"#quiz-setup"} : {label:"Browse practice topics",href:MAITH_HOME+"learn"};
 }
+
+/** Reverse projection of mAIth's pinned public concept-to-Atlas mapping.
+ * These are pedagogical associations, not mathematical prerequisites or user mastery data. */
+export const MAITH_CONCEPT_REVISION="c341591671d43fa14d44a3149adc64879cd278d3";
+export const MAITH_CONCEPT_SOURCE="https://github.com/Svyable/maith/blob/"+MAITH_CONCEPT_REVISION+"/src/config/concept-atlas-bridges.ts";
+export const maithConceptMappings=[
+  {
+    "conceptId": "derivatives",
+    "objectId": "fundamental-calculus",
+    "kind": "context",
+    "scope": "Connect a derivative to accumulation through the fundamental theorem, under its stated continuity assumptions.",
+    "label": "Derivatives",
+    "field": "math",
+    "topic": "calculus"
+  },
+  {
+    "conceptId": "antiderivatives",
+    "objectId": "fundamental-calculus",
+    "kind": "application",
+    "scope": "See how an antiderivative evaluates a definite integral under the theorem’s assumptions.",
+    "label": "Antiderivatives",
+    "field": "math",
+    "topic": "calculus"
+  },
+  {
+    "conceptId": "expectation-variance",
+    "objectId": "standard-normal-density",
+    "kind": "example",
+    "scope": "The standard normal is a particular distribution with mean zero and variance one.",
+    "label": "Expectation & Variance",
+    "field": "math",
+    "topic": "probability-stats"
+  },
+  {
+    "conceptId": "expectation-variance",
+    "objectId": "real-line-heat-kernel",
+    "kind": "example",
+    "scope": "The real-line diffusion kernel has variance 2αt for positive α and t.",
+    "label": "Expectation & Variance",
+    "field": "math",
+    "topic": "probability-stats"
+  },
+  {
+    "conceptId": "probability-distributions",
+    "objectId": "standard-normal-density",
+    "kind": "example",
+    "scope": "Explore one continuous probability density, not the entire class of distributions.",
+    "label": "Probability Distributions",
+    "field": "math",
+    "topic": "probability-stats"
+  },
+  {
+    "conceptId": "variational-mechanics",
+    "objectId": "euler-lagrange",
+    "kind": "application",
+    "scope": "Study the stationary-action equation for smooth Lagrangians and fixed-endpoint variations.",
+    "label": "Variational Mechanics",
+    "field": "physics",
+    "topic": "classical-mechanics"
+  },
+  {
+    "conceptId": "classical-chaos-stability",
+    "objectId": "logistic-map",
+    "kind": "example",
+    "scope": "Explore discrete nonlinear dynamics; this map is not a general model of classical mechanical motion.",
+    "label": "Chaos & Stability",
+    "field": "physics",
+    "topic": "classical-mechanics"
+  },
+  {
+    "conceptId": "force-energy-dynamics",
+    "objectId": "gravitation",
+    "kind": "example",
+    "scope": "Explore Newtonian gravitational force for point masses or non-overlapping spherical bodies.",
+    "label": "Force, Work & Energy",
+    "field": "physics",
+    "topic": "classical-mechanics"
+  }
+] as const;
+export function maithConceptsForObject(id?:string){
+  return maithConceptMappings.filter(b=>b.objectId===id).map(b=>({...b,
+    id:b.conceptId+":"+b.kind+":"+b.objectId,
+    href:MAITH_HOME+"learn/"+encodeURIComponent(b.field)+"/"+encodeURIComponent(b.topic)
+  }));
+}
