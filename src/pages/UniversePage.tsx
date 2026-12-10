@@ -37,33 +37,49 @@ function Neighborhood({node}:{node:UniverseNode}) {
     </svg>:<p className="text-muted-foreground">No recorded connections of this type yet.</p>}
     <div className="grid gap-3 sm:grid-cols-2">{visible.map(({node:other,edges})=><article key={other.id} className="rounded-lg border border-border p-3">
       <Link className={link+" font-semibold"} to={universePath(other.id)}>{other.title} →</Link>
-      {edges.map(edge=><div className="mt-2 text-sm" key={edge.id}><p className="font-mono text-xs text-muted-foreground">{edge.from===node.id?"Outgoing":"Incoming"} · {edge.kind} · {edge.status}</p><p>{edge.evidence}</p>{edge.source&&<a className={link} href={edge.source} target="_blank" rel="noreferrer">Relationship source ↗</a>}</div>)}
+      {edges.map(edge=><div className="mt-2 text-sm" key={edge.id}><p className="font-mono text-xs text-muted-foreground">{edge.from===node.id?"Outgoing":"Incoming"} · {edge.kind} · {edge.status}</p><p>{edge.evidence}</p>{edge.source&&<a className={link} href={edge.source} target="_blank" rel="noreferrer">Relationship source ↗</a>}<AssertionDetails id={edge.id}/></div>)}
     </article>)}</div>
     <div className="flex flex-wrap items-center gap-3"><button className="rounded border border-border px-3 py-2 disabled:opacity-40" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Previous</button><span className="text-sm">{filtered.length? page*12+1:0}–{Math.min((page+1)*12,filtered.length)} of {filtered.length}</span><button className="rounded border border-border px-3 py-2 disabled:opacity-40" disabled={(page+1)*12>=filtered.length} onClick={()=>setPage(p=>p+1)}>Next</button></div>
   </section>;
 }
 
+function AssertionDetails({id}:{id:string}){
+  const edge=canonicalAssertion(id);
+  if(!edge)return null;
+  return <details className="mt-2 text-xs"><summary className="cursor-pointer text-primary">Assertion details</summary><p className="mt-2 font-mono">{edge.kind} · {edge.direction} · {edge.evidenceStatus}</p><ul className="mt-2 list-disc pl-4">{edge.assumptions.map(a=><li key={a}>{a}</li>)}</ul>{edge.provenance.map((p,i)=><p key={i} className="mt-2"><a className="break-all text-primary underline" href={p.source} target="_blank" rel="noreferrer">{p.locator} ↗</a><span className="block text-muted-foreground">{p.description}</span></p>)}<p className="mt-2 break-all font-mono text-muted-foreground">{edge.id}</p></details>;
+}
 function PathFinder({node}:{node:UniverseNode}) {
-  const [params,setParams]=useSearchParams();
   const [query,setQuery]=useState("");
+  const [params,setParams]=useSearchParams();
   const target=params.get("to")??"";
-  const mode=readRouteMode(params.get("mode"));
+  const relation:RelationshipKind|"all"=relationshipKinds.find(k=>k===params.get("relation"))??"all";
+  const evidence=params.get("evidence")==="formal"?"formal":params.get("evidence")==="sourced"||params.get("mode")==="sourced"?"sourced":"all";
+  const direction=params.get("direction")==="incoming"?"incoming":params.get("direction")==="outgoing"||params.get("mode")==="outgoing"?"outgoing":"either";
+  function update(key:string,value:string){const next=new URLSearchParams(params);if(key==="evidence"||key==="direction")next.delete("mode");if(value&&value!=="all"&&value!=="either")next.set(key,value);else next.delete(key);setParams(next);}
+  const setTarget=(v:string)=>update("to",v);
+  const setRelation=(v:string)=>update("relation",v);
+  const setEvidence=(v:string)=>update("evidence",v);
+  const setDirection=(v:string)=>update("direction",v);
+  const statuses:readonly EvidenceStatus[]|undefined=evidence==="sourced"?["sourced","upstream-reference","certified"]:evidence==="formal"?["upstream-reference","certified"]:undefined;
   const matches=useMemo(()=>query.trim()?searchUniverse(query).filter(n=>n.id!==node.id).slice(0,12):[],[query,node.id]);
-  const journey=useMemo(()=>target?universe.journey(node.id,target,mode):undefined,[node.id,target,mode]);
-  function update(to:string,nextMode:RouteMode){const next=new URLSearchParams(params);if(to)next.set("to",to);else next.delete("to");if(nextMode==="all")next.delete("mode");else next.set("mode",nextMode);setParams(next);}
-  return <section className={card+" space-y-4"}><h2 className="text-xl font-semibold">Journey through mathematics</h2>
-    <p className="text-sm text-muted-foreground">Find a shortest navigation route through recorded relationships. No route establishes a proof or logical implication. Search is bounded to 10,000 visited nodes.</p>
+  const result=target?canonicalGraph.findPath(node.id,target,{kinds:relation==="all"?undefined:[relation],statuses,direction}):undefined;
+  return <section className={card+" space-y-3"}><p className="font-mono text-xs tracking-widest text-primary">INVESTIGATION / EVIDENCE-AWARE PATHFINDER</p><h2 className="text-xl font-semibold">Connect two ideas</h2>
+    <p className="text-sm text-muted-foreground">Find the shortest recorded route under your chosen constraints. A navigational route is not a derivation, even if it contains formal references.</p>
+    <div className="grid gap-3 sm:grid-cols-3">
+      <label className="grid gap-1 text-xs">Relationship<select className="rounded border border-border bg-background p-2" value={relation} onChange={e=>setRelation(e.target.value as RelationshipKind|"all")}><option value="all">All recorded</option>{relationshipKinds.map(k=><option key={k} value={k}>{k.replace(/_/g," ")}</option>)}</select></label>
+      <label className="grid gap-1 text-xs">Evidence<select className="rounded border border-border bg-background p-2" value={evidence} onChange={e=>setEvidence(e.target.value as typeof evidence)}><option value="all">All evidence</option><option value="sourced">Source-linked or formal</option><option value="formal">Formal references only</option></select></label>
+      <label className="grid gap-1 text-xs">Direction<select className="rounded border border-border bg-background p-2" value={direction} onChange={e=>setDirection(e.target.value as typeof direction)}><option value="either">Either direction</option><option value="outgoing">Follow outgoing</option><option value="incoming">Follow incoming</option></select></label>
+    </div>
     <label className="block text-sm">Destination<input className="mt-1 w-full rounded border border-border bg-background p-2" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try Fourier, pi or heat"/></label>
-    <div className="flex flex-wrap gap-2">{matches.map(n=><button className="rounded border border-border px-3 py-2 text-sm aria-pressed:border-primary" aria-pressed={target===n.id} key={n.id} onClick={()=>update(n.id,mode)}>{n.title}</button>)}</div>
-    <label className="block text-sm">Route mode <select className="rounded border border-border bg-background p-2" value={mode} onChange={e=>update(target,readRouteMode(e.target.value))}><option value="all">All recorded connections</option><option value="sourced">Source-linked connections only</option><option value="outgoing">Follow recorded direction only</option></select></label>
-    {target&&<div className="flex flex-wrap gap-3 text-sm"><strong>Destination: {universe.byId.get(target)?.title??"Unknown node"}</strong><button className={link} onClick={()=>update("",mode)}>Clear destination</button><Link className={link} to={universeJourneyPath(node.id,target,mode)}>Shareable journey URL →</Link></div>}
-    {target&&(journey?<div className="space-y-3"><p role="status" className="text-sm text-muted-foreground">{journey.steps.length} recorded steps</p><ol className="space-y-3 border-l border-primary/40 pl-4"><li><Link className={link+" font-semibold"} to={universePath(node.id)}>{node.title}</Link></li>{journey.steps.map(step=><li key={step.to} className="space-y-2"><div className="rounded border border-border p-3 text-sm">{step.edges.map(edge=><div key={edge.id} className="my-1"><p className="font-mono text-xs text-muted-foreground">{edge.kind} · {edge.status} · {edge.from===step.from?"recorded direction":"reverse traversal"}</p><p>{edge.evidence}</p>{edge.source&&<a className={link} href={edge.source} target="_blank" rel="noreferrer">Relationship source ↗</a>}</div>)}</div><Link className={link+" font-semibold"} to={universePath(step.to)}>{universe.byId.get(step.to)?.title}</Link></li>)}</ol></div>:<p role="status">No route found under this mode within the search bound. Try all recorded connections.</p>)}
+    <div className="flex flex-wrap gap-2">{matches.map(n=><button className="rounded border border-border px-3 py-2 text-sm aria-pressed:border-primary" aria-pressed={target===n.id} key={n.id} onClick={()=>setTarget(n.id)}>{n.title}</button>)}</div>
+    {target&&<div className="flex flex-wrap gap-3 text-sm"><strong>Destination: {universe.byId.get(target)?.title??"Unknown node"}</strong><button className={link} onClick={()=>setTarget("")}>Clear destination</button><p className="text-muted-foreground">Current URL preserves investigation settings.</p></div>}
+    {result&&(result.status==="found"?<div className="space-y-2"><p role="status" className="text-xs text-muted-foreground">{result.hops.length} recorded hops · {result.visited} visited entities</p><Link to={universePath(node.id)} className={link+" font-semibold"}>{node.title}</Link><ol className="space-y-3 border-l border-border pl-4">{result.hops.map((hop,i)=><li key={i} className="rounded-lg border border-border p-3"><p className="font-mono text-xs text-primary">{hop.edge.direction==="symmetric"?"↔":hop.reversed?"← traversed in reverse":"→"} · {hop.edge.kind} · {hop.edge.evidenceStatus}</p><p className="my-2 text-sm">{hop.edge.claim}</p><Link className={link+" font-semibold"} to={universePath(hop.to)}>{universe.byId.get(hop.to)?.title}</Link><details className="mt-2 text-xs"><summary className="cursor-pointer">Evidence and assumptions</summary>{hop.edge.assumptions.map(a=><p className="my-1" key={a}>{a}</p>)}{hop.edge.provenance.map((p,j)=><a key={j} className="block break-all text-primary underline" href={p.source} target="_blank" rel="noreferrer">{p.locator} ↗</a>)}</details></li>)}</ol></div>:<p role="status">{result.status==="limit-reached"?"Search bound reached; no route established.":"No recorded route matches these constraints."} Missing graph connections do not prove mathematical independence.</p>)}
   </section>;
 }
 
-function downloadGraph() {
-  const url=URL.createObjectURL(new Blob([JSON.stringify(universeSnapshot(),null,2)],{type:"application/json"}));
-  const a=document.createElement("a");a.href=url;a.download="geek-to-me-universe-v1.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+function downloadGraph(v3=false) {
+  const url=URL.createObjectURL(new Blob([JSON.stringify(v3?canonicalGraphSnapshot():universeSnapshot(),null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download=v3?"geek-to-me-graph-v3.json":"geek-to-me-universe-v1.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export default function UniversePage() {
   const [params,setParams]=useSearchParams();
@@ -82,7 +98,7 @@ export default function UniversePage() {
   return <main className="min-h-screen bg-background text-foreground"><div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
     <header className="flex flex-wrap items-center justify-between gap-3"><Link className={link} to="/">← Geek to Me</Link><Link className={link} to="/atlas">Mathematical atlas</Link><Link className={link} to="/library">Library</Link><ThemeToggle/></header>
     <section className="space-y-3 py-5"><p className="font-mono text-sm tracking-widest text-primary">α → ∞ / MATHEMATICAL ATLAS V3</p><h1 className="text-4xl font-bold">The mathematical universe</h1><p className="text-muted-foreground">One knowledge graph, many ways in. Explore notation, objects, historical context, experiments and the research frontier.</p>
-      <div className="flex flex-wrap items-center gap-4 text-sm"><strong>{universeNodes.length} nodes</strong><strong>{universeEdges.length} typed edges</strong><button className={link} onClick={downloadGraph}>Export graph JSON</button>{unresolvedUniverseReferences.length>0&&<span className="text-muted-foreground">{unresolvedUniverseReferences.length} unresolved references excluded from navigation</span>}</div>
+      <div className="flex flex-wrap items-center gap-4 text-sm"><strong>{universeNodes.length} nodes</strong><strong>{universeEdges.length} typed edges</strong><button className={link} onClick={()=>downloadGraph(true)}>Export V3 assertions</button><button className={link} onClick={()=>downloadGraph()}>Legacy JSON</button>{unresolvedUniverseReferences.length>0&&<span className="text-muted-foreground">{unresolvedUniverseReferences.length} unresolved references excluded from navigation</span>}</div>
     </section>
     {selected?<><section className={card+" space-y-3"}><Link to={universePath()} className={link}>← Universe overview</Link><p className="font-mono text-sm" style={{color:colors[selected.kind]}}>{labels[selected.kind]}</p><h2 className="text-3xl font-bold break-words">{selected.glyph&&selected.glyph+" · "}{selected.title}</h2><p>{selected.description}</p><div className="flex flex-wrap gap-4">{selected.route&&<Link className={link} to={selected.route}>Open full resource →</Link>}{selected.source&&<a className={link} href={selected.source} target="_blank" rel="noreferrer">Source ↗</a>}</div></section><Neighborhood key={selected.id} node={selected}/><PathFinder key={selected.id} node={selected}/></>:<>
       {id&&<p role="status">Unknown node. Explore the directory below.</p>}
