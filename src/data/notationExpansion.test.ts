@@ -26,7 +26,10 @@ const additions = [
   {
     "slug": "indicator-function",
     "char": "𝟙"
-  }
+  },
+  {"slug":"function-restriction","char":"↾"},
+  {"slug":"indexed-disjoint-union","char":"⨿"},
+  {"slug":"perpendicular-independence","char":"⟂"}
 ];
 describe("context-qualified notation expansion", () => {
   for (const { slug, char } of additions) {
