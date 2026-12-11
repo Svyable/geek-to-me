@@ -8200,6 +8200,68 @@ export const mathSymbols: MathSymbol[] = [
       }
     ]
   },
+  {
+    "char": "⋆",
+    "slug": "hodge-star",
+    "name": "Hodge Star (Differential Forms)",
+    "unicodeName": "STAR OPERATOR",
+    "category": "Geometry & Topology",
+    "description": "On an oriented n-dimensional real inner product space, the Hodge star maps alternating k-forms to (n−k)-forms using the metric and orientation. Applied pointwise on an oriented Riemannian manifold, it relates differential forms of complementary degree.",
+    "domainTags": [
+      "Differential Geometry",
+      "Exterior Algebra",
+      "Riemannian Geometry"
+    ],
+    "typicalUses": [
+      "Hodge dual of differential forms",
+      "Volume forms",
+      "Codifferential and Hodge Laplacian"
+    ],
+    "relatedSymbols": [
+      "star-operator",
+      "exterior-product",
+      "norm-delimiter",
+      "orthogonal"
+    ],
+    "history": [],
+    "equations": [
+      {
+        "equation": "α ∧ ⋆β = ⟨α,β⟩ vol",
+        "name": "Defining identity of the Hodge star",
+        "description": "For real k-forms α and β on an oriented finite-dimensional positive-definite inner product space, with the induced inner product on forms and oriented unit volume form.",
+        "symbols": [
+          {
+            "symbol": "⋆",
+            "meaning": "Hodge star"
+          },
+          {
+            "symbol": "∧",
+            "meaning": "Exterior product"
+          }
+        ]
+      },
+      {
+        "equation": "⋆⋆α = (−1)^{k(n−k)} α",
+        "name": "Double Hodge star",
+        "description": "For a k-form on an oriented n-dimensional real positive-definite inner product space. Indefinite metrics require a signature-dependent sign.",
+        "symbols": [
+          {
+            "symbol": "⋆",
+            "meaning": "Hodge star"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "Not ordinary multiplication or convolution. The Hodge star depends on metric and orientation; it is not the exterior derivative.",
+    "latexCode": "\\star",
+    "htmlEntity": "&#x22C6;",
+    "references": [
+      {
+        "label": "John M. Lee — Introduction to Riemannian Manifolds (background)",
+        "url": "https://doi.org/10.1007/978-3-319-91755-9"
+      }
+    ]
+  },
 ];
 const seen = new Set<string>();
 export const allMathSymbols = mathSymbols.filter((s) => {
