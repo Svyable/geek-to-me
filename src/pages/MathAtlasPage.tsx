@@ -53,7 +53,7 @@ export default function MathAtlasPage() {
         <label className="block text-sm font-medium">Search mathematical objects<input value={query} onChange={e=>setQuery(e.target.value)} className="mt-2 block w-full rounded-lg border border-border bg-background px-4 py-3" placeholder="Equation, field, person, notation…"/></label><p className="text-sm text-muted-foreground">{filtered.length} of {atlasObjects.length} objects</p>{filtered.map(item => <Link key={item.id} className={card+" block hover:border-primary"} to={atlasPath(item.id)}><div className="overflow-x-auto"><KaTeX math={item.latex}/></div><h2 className="text-xl font-semibold">{item.name}</h2><p className="text-muted-foreground">{item.summary}</p><p className="mt-2 text-xs text-primary">{item.history.length ? "Curated history" : "History pending"} · {item.experiment ? "Experiment linked" : "Experiment pending"}</p></Link>)}
       </section> : <>
         <section className="my-12 text-center">
-          <p className="font-mono text-sm tracking-widest text-primary">{object.field} / MATHEMATICAL ATLAS</p>
+          <p className="font-mono text-sm tracking-widest text-primary"><Link className="underline underline-offset-4" to={universePath("field:"+object.field)}>{object.field}</Link> / MATHEMATICAL ATLAS</p>
           <h1 className="mt-3 text-3xl font-bold md:text-5xl">{object.name}</h1><Link className={link+" mt-3 inline-block text-sm"} to={universePath(objectNodeId(object.id))}>Explore this object in the universe →</Link>
           <div className="my-8 overflow-x-auto text-primary"><KaTeX math={object.latex} className="[&_.katex]:text-3xl md:[&_.katex]:text-5xl"/></div>
           <p className="mx-auto max-w-xl text-muted-foreground">{object.summary}</p>
