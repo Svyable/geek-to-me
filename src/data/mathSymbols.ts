@@ -8018,6 +8018,142 @@ export const mathSymbols: MathSymbol[] = [
     ],
     "htmlEntity": "&#x1D7D9;"
   },
+  {
+    "char": "↾",
+    "slug": "function-restriction",
+    "name": "Function Restriction",
+    "unicodeName": "UPWARDS HARPOON WITH BARB RIGHTWARDS",
+    "category": "Set Theory",
+    "description": "For a function f:X→Y and a subset A of X, f restricted to A has domain A, codomain Y and the same values as f on A.",
+    "domainTags": [
+      "Set Theory",
+      "Analysis",
+      "Model Theory"
+    ],
+    "typicalUses": [
+      "f↾A — restriction to a subset",
+      "Restriction of a structure to a smaller language (with separate conventions)"
+    ],
+    "relatedSymbols": [
+      "subset-or-equal",
+      "mapsto",
+      "right-arrow"
+    ],
+    "equations": [
+      {
+        "equation": "(f↾A)(x) = f(x)",
+        "name": "Restriction evaluation",
+        "description": "For x ∈ A ⊆ X and f:X→Y.",
+        "symbols": [
+          {
+            "symbol": "↾",
+            "meaning": "Restriction to a subset"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "Often written with a vertical bar instead; restriction changes the domain, not necessarily the codomain.",
+    "latexCode": "\\upharpoonright",
+    "references": [
+      {
+        "label": "Stacks Project — Sheaves",
+        "url": "https://stacks.math.columbia.edu/tag/006S"
+      }
+    ],
+    "history": [],
+    "htmlEntity": "&#x21BE;"
+  },
+  {
+    "char": "⨿",
+    "slug": "indexed-disjoint-union",
+    "name": "Disjoint Union (Coproduct)",
+    "unicodeName": "AMALGAMATION OR COPRODUCT",
+    "category": "Set Theory",
+    "description": "The disjoint union of a family of sets consists of tagged elements (i,x), where x belongs to the set indexed by i. Tags keep elements from different summands distinct even when their underlying values agree.",
+    "domainTags": [
+      "Set Theory",
+      "Category Theory",
+      "Topology"
+    ],
+    "typicalUses": [
+      "Tagged unions",
+      "Coproducts of sets",
+      "Topological sums with the coproduct topology"
+    ],
+    "relatedSymbols": [
+      "coproduct",
+      "multiset-union",
+      "indexed-direct-sum"
+    ],
+    "equations": [
+      {
+        "equation": "⨿ᵢ Aᵢ = {(i,x) : i ∈ I, x ∈ Aᵢ}",
+        "name": "Tagged disjoint union",
+        "description": "For a set-indexed family of sets Aᵢ.",
+        "symbols": [
+          {
+            "symbol": "⨿",
+            "meaning": "Disjoint union"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "Ordinary union forgets tags. The glyph is also used for coproducts in other categories.",
+    "latexCode": "\\amalg",
+    "references": [
+      {
+        "label": "Mathlib — sum types",
+        "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Sum/Basic.html"
+      }
+    ],
+    "history": [],
+    "htmlEntity": "&#x2A3F;"
+  },
+  {
+    "char": "⟂",
+    "slug": "perpendicular-independence",
+    "name": "Perpendicular Sign (Orthogonality)",
+    "unicodeName": "PERPENDICULAR",
+    "category": "Geometry & Topology",
+    "description": "The perpendicular sign denotes orthogonality in geometry or inner product spaces. A doubled perpendicular sign is also used for statistical independence, which is a different relation.",
+    "domainTags": [
+      "Geometry",
+      "Linear Algebra",
+      "Functional Analysis"
+    ],
+    "typicalUses": [
+      "Orthogonal vectors",
+      "Orthogonal subspaces"
+    ],
+    "relatedSymbols": [
+      "perpendicular",
+      "orthogonal",
+      "norm-delimiter"
+    ],
+    "equations": [
+      {
+        "equation": "u ⟂ v ⇔ ⟨u,v⟩ = 0",
+        "name": "Inner product orthogonality",
+        "description": "For vectors in the same real or complex inner product space.",
+        "symbols": [
+          {
+            "symbol": "⟂",
+            "meaning": "Orthogonal to"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "Visually similar to ⊥; neither glyph alone determines the intended mathematical relation.",
+    "latexCode": "\\perp",
+    "references": [
+      {
+        "label": "Mathlib — inner product spaces",
+        "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Basic.html"
+      }
+    ],
+    "history": [],
+    "htmlEntity": "&#x27C2;"
+  },
 ];
 const seen = new Set<string>();
 export const allMathSymbols = mathSymbols.filter((s) => {
