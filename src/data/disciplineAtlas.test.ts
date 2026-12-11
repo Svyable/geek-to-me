@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {disciplineAtlas,disciplineDirectory} from "./disciplineAtlas";
+import {disciplineAtlas,disciplineDirectory,compareDisciplines} from "./disciplineAtlas";
 import {canonicalGraph,objectNodeId,universe,universeNodes} from "./mathUniverse";
 import {atlasObjects} from "./atlasSeed";
 describe("discipline atlas projections",()=>{
@@ -38,5 +38,35 @@ describe("discipline atlas projections",()=>{
     const euler=atlasObjects.find(o=>o.id==="euler-identity")!;
     const field=disciplineAtlas("field:"+euler.field)!;
     expect(field.groups.flatMap(g=>g.resources).some(r=>r.node.kind==="experiment")).toBe(true);
+  });
+});
+
+describe("cross-discipline comparison",()=>{
+  it("matches precisely the intersection of recorded projections and preserves both evidence paths",()=>{
+    const fields=disciplineDirectory.filter(d=>d.objects>0);
+    expect(fields.length).toBeGreaterThan(1);
+    let hasOverlap=false;
+    for(const a of fields)for(const b of fields){
+      if(a.node.id===b.node.id)continue;
+      const left=disciplineAtlas(a.node.id)!,right=disciplineAtlas(b.node.id)!;
+      const ids=(f:typeof left)=>new Set([...f.members.map(m=>m.node.id),...f.groups.flatMap(g=>g.resources.map(r=>r.node.id))]);
+      const l=ids(left),r=ids(right),expected=[...l].filter(id=>r.has(id)).sort();
+      const result=compareDisciplines(a.node.id,b.node.id)!;
+      expect(result.shared.map(s=>s.node.id).sort()).toEqual(expected);
+      expect(result.leftOnly).toBe(l.size-expected.length);
+      expect(result.rightOnly).toBe(r.size-expected.length);
+      if(expected.length)hasOverlap=true;
+      for(const s of result.shared){
+        for(const side of [s.left,s.right]){
+          expect(side.node.id).toBe(s.node.id);
+          expect(Boolean(side.member)!==Boolean(side.resource)).toBe(true);
+          const assertions=side.member?[side.member.assertion]:side.resource!.via.map(v=>v.assertion);
+          for(const assertion of assertions)expect(canonicalGraph.relationship(assertion.id)).toBe(assertion);
+        }
+      }
+    }
+    expect(hasOverlap).toBe(true);
+    expect(compareDisciplines(fields[0].node.id,fields[0].node.id)).toBeUndefined();
+    expect(compareDisciplines(fields[0].node.id,"missing")).toBeUndefined();
   });
 });

@@ -40,3 +40,21 @@ export const disciplineDirectory=universeNodes.filter(n=>n.kind==="field").map(n
   const atlas=disciplineAtlas(n.id)!;
   return {node:n,members:atlas.members.length,objects:atlas.members.filter(m=>m.node.kind==="object").length,frontier:atlas.members.filter(m=>m.node.kind==="open-problem").length,resources:atlas.resourceCount};
 }).sort((a,b)=>b.objects-a.objects||b.frontier-a.frontier||a.node.title.localeCompare(b.node.title));
+
+export type FieldConnection = {node:UniverseNode; member?:FieldMember; resource?:FieldResource};
+function connectionIndex(atlas:NonNullable<ReturnType<typeof disciplineAtlas>>) {
+  const index=new Map<string,FieldConnection>();
+  for(const member of atlas.members)index.set(member.node.id,{node:member.node,member});
+  for(const group of atlas.groups)for(const resource of group.resources)index.set(resource.node.id,{node:resource.node,resource});
+  return index;
+}
+/** Intersect existing projections, not mathematical equivalence or dependence. */
+export function compareDisciplines(leftId:string,rightId:string){
+  if(leftId===rightId)return undefined;
+  const left=disciplineAtlas(leftId),right=disciplineAtlas(rightId);
+  if(!left||!right)return undefined;
+  const a=connectionIndex(left),b=connectionIndex(right);
+  const shared=[...a.values()].flatMap(l=>{const r=b.get(l.node.id);return r?[{node:l.node,left:l,right:r}]:[];})
+    .sort((x,y)=>x.node.kind.localeCompare(y.node.kind)||x.node.title.localeCompare(y.node.title)||x.node.id.localeCompare(y.node.id));
+  return {left:left.field,right:right.field,shared,leftOnly:a.size-shared.length,rightOnly:b.size-shared.length};
+}
