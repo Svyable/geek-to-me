@@ -162,6 +162,14 @@ for (const o of atlasObjects) {
   connect(id,field(o.field),"in-field","Existing workshop field");
 }
 for (const book of libraryEntries) add({id:readingNodeId(book.url),kind:"reading",title:book.title,description:book.description,source:book.url,route:"/library"});
+ // Explicit symbol reading references are navigable sources, not proof dependencies.
+ for (const s of mathSymbols) {
+   for (const ref of s.references ?? []) {
+     const target = add({id:readingNodeId(ref.url),kind:"reading",title:ref.label,description:"Background reading cited by the notation catalogue.",source:ref.url});
+     connect(notationId("/symbol/"+s.slug),target,"reading-context","Background reading: "+ref.label+"; not a proof certificate.",ref.url);
+   }
+ }
+
 for (const o of atlasObjects) {
   const id=objectNodeId(o.id);
   for (const ref of o.references) connect(id,notationId(ref.path),"references-notation","Authored contextual reference: "+ref.label+". A glyph may have unrelated meanings.");
@@ -242,7 +250,8 @@ for(const edge of edges.values()){
   const origin=nodes.get(edge.from)?.route??"";
   const catalogueFile=origin.startsWith("/letter/")?"greekLetters.ts":origin.startsWith("/latin/")?"latinLetters.ts":"mathSymbols.ts";
   const dossierEdge=edge.kind==="frontier-context"||(edge.kind==="reading-context"&&edge.from.startsWith("open-problem:"));
-  const registryProvenance=dossierEdge?{source:"https://github.com/Svyable/geek-to-me/blob/a588a725a98ca4c64801dc14a24f35d208a37fb8/src/data/frontierDossiers.ts",locator:edge.id,description:"Dated dossier's authored study context or subject classification; not proof evidence."}:catalogueEdge?{source:sourceRoot+"src/data/"+catalogueFile,locator:origin||edge.id,description:"Inherited catalogue entry; not individually verified."}:{source:sourceRoot+"src/data/mathUniverse.ts",locator:edge.id,description:"Pinned source registry."};
+  const symbolReading=edge.kind==="reading-context"&&origin.startsWith("/symbol/");
+  const registryProvenance=symbolReading?{source:"https://github.com/Svyable/geek-to-me/blob/87b179ca1a1e1e0efdda24077f9cd96129c34a8a/src/data/mathSymbols.ts",locator:origin,description:"Authored background reading reference; not proof evidence."}:dossierEdge?{source:"https://github.com/Svyable/geek-to-me/blob/a588a725a98ca4c64801dc14a24f35d208a37fb8/src/data/frontierDossiers.ts",locator:edge.id,description:"Dated dossier's authored study context or subject classification; not proof evidence."}:catalogueEdge?{source:sourceRoot+"src/data/"+catalogueFile,locator:origin||edge.id,description:"Inherited catalogue entry; not individually verified."}:{source:sourceRoot+"src/data/mathUniverse.ts",locator:edge.id,description:"Pinned source registry."};
   if(catalogueEdge)assumptions.push("Lexical or editorial context only; not a proof or semantic equivalence.");
   const assertion=makeRelationship({from:edge.from,to:edge.to,kind,claim:edge.evidence,evidenceStatus:status,assumptions,provenance:[registryProvenance,...(edge.source?[{source:edge.source,locator:"Linked reference",description:edge.evidence}]:[])]},edge.kind);
   if(!uniqueAssertions.has(assertion.id))uniqueAssertions.set(assertion.id,assertion);
