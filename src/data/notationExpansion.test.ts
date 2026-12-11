@@ -54,3 +54,16 @@ describe("context-qualified notation expansion", () => {
     });
   }
 });
+
+ it("distinguishes exterior multiplication from logical conjunction in search and graph", () => {
+  const wedge = getSymbolBySlug("exterior-product")!;
+  expect(wedge.char).toBe(getSymbolBySlug("logical-and")!.char);
+  expect(mathSymbols.filter(s => s.slug === wedge.slug)).toHaveLength(1);
+  expect(wedge.references?.length).toBeGreaterThan(0);
+  for (const related of wedge.relatedSymbols) expect(getSymbolBySlug(related)).toBeDefined();
+  const id = notationId("/symbol/exterior-product");
+  expect(searchUniverse("∧", "notation").map(n => n.id)).toEqual(expect.arrayContaining([id, notationId("/symbol/logical-and")]));
+  const target = expressionNodeId(wedge.equations[0].equation);
+  expect(universe.neighbors(id).some(n => n.node.id === target && n.edges.some(e => e.status === "catalogue"))).toBe(true);
+  expect(canonicalGraph.findPath(id,target,{statuses:["certified"]}).status).toBe("not-found");
+ });
