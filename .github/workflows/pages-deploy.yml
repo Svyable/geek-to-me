@@ -25,6 +25,7 @@ jobs:
       - name: Verify static output
         run: |
           test -s docs/data/proof-replay-v1.json
+          test -s docs/data/proof-catalogue-v1.json
           test -f docs/index.html
           test -f docs/.nojekyll
           test -d docs/assets
