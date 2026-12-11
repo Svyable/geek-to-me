@@ -10,10 +10,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Check exact theorem and audit axioms
+      - name: Check exact catalogue and audit axioms
         run: bash scripts/replay-proof.sh proof-replay-v1.json
       - uses: actions/upload-artifact@v4
         with:
           name: proof-replay-v1
-          path: proof-replay-v1.json
+          path: |
+            proof-replay-v1.json
+            proof-catalogue-v1.json
           if-no-files-found: error

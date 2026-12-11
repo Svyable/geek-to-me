@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {readPublishedReplay,proofId,proofTheorem,proofToolchain} from "./formalReplay";
+import {readPublishedReplay,proofId,proofTheorem,proofToolchain,proofCatalogue,proofsForObject,selectPublishedReplay} from "./formalReplay";
 import {newNotebook,parseNotebook} from "./investigations";
 describe("formal replay evidence",()=>{
  const hash="a".repeat(64);
@@ -7,6 +7,15 @@ describe("formal replay evidence",()=>{
  it("rejects stale source, unrelated theorem, unapproved axioms and non-CI records",()=>{
   expect(readPublishedReplay(record,hash)).toEqual(record);
   for(const patch of [{sourceSha256:"d".repeat(64)},{theorem:"Other"},{axioms:["sorryAx"]},{trace:"sorryAx"},{runId:null},{status:"failed"},{archiveSha256:null}])expect(readPublishedReplay({...record,...patch},hash)).toBeUndefined();
+ });
+ it("selects exact catalogue records, preserves Cantor and rejects duplicate or mismatched proof identities",()=>{
+  expect(proofCatalogue).toHaveLength(3);
+  expect(proofsForObject("euclidean-algorithm")).toHaveLength(2);
+  const records=proofCatalogue.map(s=>({...record,proofId:s.id,theorem:s.theorem,sourcePath:s.sourcePath,trace:s.theorem}));
+  const bundle={schemaVersion:1,records};
+  expect(selectPublishedReplay(bundle,"euclid-step-v1",hash)?.theorem).toBe("GeekToMe.euclid_step");
+  expect(selectPublishedReplay({...bundle,records:[records[0],records[1],records[1]]},"euclid-step-v1",hash)).toBeUndefined();
+  expect(readPublishedReplay(records[1],hash)).toBeUndefined();
  });
  it("imports only the known formal reference and discards claimed verification status",()=>{
   const n=newNotebook();

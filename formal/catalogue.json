@@ -1,0 +1,29 @@
+[
+  {
+    "id": "cantor-diagonal-v1",
+    "objectId": "cantor-diagonal",
+    "title": "Every list of binary sequences misses a sequence",
+    "theorem": "GeekToMe.cantor_diagonal",
+    "sourcePath": "formal/CantorDiagonal.lean",
+    "statement": "∀ f : Nat → Nat → Bool, ∃ g : Nat → Bool, ∀ n : Nat, g ≠ f n",
+    "scope": "Exact binary-sequence diagonal theorem."
+  },
+  {
+    "id": "euclid-step-v1",
+    "objectId": "euclidean-algorithm",
+    "title": "Euclidean step: invariant and strict descent",
+    "theorem": "GeekToMe.euclid_step",
+    "sourcePath": "formal/EuclidStep.lean",
+    "statement": "∀ a b : Nat, 0 < b → Nat.gcd a b = Nat.gcd b (a % b) ∧ a % b < b",
+    "scope": "One remainder step for natural numbers with positive divisor. The invariant and decreasing measure are checked, not the JavaScript implementation."
+  },
+  {
+    "id": "euclid-gcd-v1",
+    "objectId": "euclidean-algorithm",
+    "title": "Greatest common divisor: divisibility characterization",
+    "theorem": "GeekToMe.euclid_gcd",
+    "sourcePath": "formal/EuclidGcd.lean",
+    "statement": "∀ a b d : Nat, d ∣ Nat.gcd a b ↔ d ∣ a ∧ d ∣ b",
+    "scope": "Universal common-divisor property for natural numbers, including zero. Uses Lean core's gcd theorem."
+  }
+]
