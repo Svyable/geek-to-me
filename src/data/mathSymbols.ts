@@ -31,6 +31,7 @@ export interface MathSymbol {
   latexCode?: string;
   htmlEntity?: string;
   altForms?: string[];
+  references?: { label: string; url: string }[];
 }
 
 export type SymbolCategory =
@@ -7718,6 +7719,304 @@ export const mathSymbols: MathSymbol[] = [
     equations: [],
     latexCode: "\\longleftarrow",
     htmlEntity: "&#x27F5;",
+  },
+  // Context-qualified notation expansion; sources are reading references, not proof certificates.
+  {
+    "char": "⌣",
+    "slug": "cup-product",
+    "name": "Cup Product",
+    "unicodeName": "SMILE",
+    "category": "Geometry & Topology",
+    "description": "For singular cohomology with coefficients in a commutative ring R, the cup product combines classes of degrees p and q into a class of degree p+q. It gives cohomology a graded ring structure, retaining information not captured by the additive groups alone.",
+    "domainTags": [
+      "Algebraic Topology",
+      "Cohomology"
+    ],
+    "typicalUses": [
+      "Cohomology rings",
+      "Graded multiplication"
+    ],
+    "relatedSymbols": [
+      "cap-product",
+      "tensor-product",
+      "n-ary-union"
+    ],
+    "history": [],
+    "equations": [
+      {
+        "equation": "a ⌣ b ∈ H^{p+q}(X; R)",
+        "name": "Degree of a cup product",
+        "description": "For a ∈ H^p(X; R) and b ∈ H^q(X; R), with R a commutative ring.",
+        "symbols": [
+          {
+            "symbol": "⌣",
+            "meaning": "Cohomology cup product"
+          },
+          {
+            "symbol": "H^{p+q}(X; R)",
+            "meaning": "Cohomology group in degree p+q"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "Not set union ∪; the operands are cohomology classes, not sets.",
+    "latexCode": "\\smile",
+    "references": [
+      {
+        "label": "Hatcher, Algebraic Topology, §3.2",
+        "url": "https://pi.math.cornell.edu/~hatcher/AT/ATpage.html"
+      }
+    ],
+    "htmlEntity": "&#x2323;"
+  },
+  {
+    "char": "⌢",
+    "slug": "cap-product",
+    "name": "Cap Product",
+    "unicodeName": "FROWN",
+    "category": "Geometry & Topology",
+    "description": "The cap product pairs cohomology with homology. For a cohomology class of degree p and a homology class of degree n with coefficients in a commutative ring R, the result lies in homology of degree n−p (for 0 ≤ p ≤ n). Capping with a fundamental class gives the Poincaré duality isomorphism for closed R-orientable manifolds.",
+    "domainTags": [
+      "Algebraic Topology",
+      "Homology",
+      "Cohomology"
+    ],
+    "typicalUses": [
+      "Poincaré duality",
+      "Pairing cohomology with homology"
+    ],
+    "relatedSymbols": [
+      "cup-product",
+      "tensor-product",
+      "intersection"
+    ],
+    "history": [],
+    "equations": [
+      {
+        "equation": "a ⌢ z ∈ H_{n−p}(X; R)",
+        "name": "Degree of a cap product",
+        "description": "Here a ∈ H^p(X; R) and z ∈ H_n(X; R); the cohomology class is written first.",
+        "symbols": [
+          {
+            "symbol": "⌢",
+            "meaning": "Cap product"
+          },
+          {
+            "symbol": "H_{n−p}(X; R)",
+            "meaning": "Homology group in degree n−p"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "Not set intersection ∩. Some texts reverse the order of the cap product operands.",
+    "latexCode": "\\frown",
+    "references": [
+      {
+        "label": "Hatcher, Algebraic Topology, §3.3",
+        "url": "https://pi.math.cornell.edu/~hatcher/AT/ATpage.html"
+      }
+    ],
+    "htmlEntity": "&#x2322;"
+  },
+  {
+    "char": "⨁",
+    "slug": "indexed-direct-sum",
+    "name": "Indexed Direct Sum",
+    "unicodeName": "N-ARY CIRCLED PLUS OPERATOR",
+    "category": "Algebra & Number Theory",
+    "description": "For a family of modules over a fixed ring, the direct sum is the module of tuples with finite support: only finitely many components may be nonzero. It is the coproduct in the category of modules. For finite families it agrees with the direct product.",
+    "domainTags": [
+      "Algebra",
+      "Linear Algebra",
+      "Category Theory"
+    ],
+    "typicalUses": [
+      "Graded modules",
+      "Decomposition into summands"
+    ],
+    "relatedSymbols": [
+      "direct-sum",
+      "coproduct",
+      "direct-product",
+      "indexed-tensor-product"
+    ],
+    "history": [],
+    "equations": [
+      {
+        "equation": "dim(⨁ᵢ Vᵢ) = ∑ᵢ dim(Vᵢ)",
+        "name": "Dimension of a finite direct sum",
+        "description": "For a finite family of finite-dimensional vector spaces over the same field, dimensions add.",
+        "symbols": [
+          {
+            "symbol": "⨁",
+            "meaning": "Indexed direct sum"
+          },
+          {
+            "symbol": "∑",
+            "meaning": "Sum of dimensions"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "For infinite families, direct sums require finite support, unlike direct products.",
+    "latexCode": "\\bigoplus",
+    "references": [
+      {
+        "label": "Mathlib documentation: DirectSum",
+        "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/DirectSum/Basic.html"
+      }
+    ],
+    "htmlEntity": "&#x2A01;"
+  },
+  {
+    "char": "⨂",
+    "slug": "indexed-tensor-product",
+    "name": "Indexed Tensor Product",
+    "unicodeName": "N-ARY CIRCLED TIMES OPERATOR",
+    "category": "Algebra & Number Theory",
+    "description": "For a finite family of vector spaces over a common field, the indexed tensor product is the vector space representing multilinear maps out of the family. It combines the factors through multilinearity rather than by taking tuples.",
+    "domainTags": [
+      "Linear Algebra",
+      "Multilinear Algebra",
+      "Quantum Mechanics"
+    ],
+    "typicalUses": [
+      "Finite multipartite quantum systems",
+      "Multilinear maps"
+    ],
+    "relatedSymbols": [
+      "tensor-product",
+      "indexed-direct-sum",
+      "product"
+    ],
+    "history": [],
+    "equations": [
+      {
+        "equation": "dim(⨂ᵢ Vᵢ) = ∏ᵢ dim(Vᵢ)",
+        "name": "Dimension of a finite tensor product",
+        "description": "For a finite nonempty family of finite-dimensional vector spaces over the same field, dimensions multiply.",
+        "symbols": [
+          {
+            "symbol": "⨂",
+            "meaning": "Indexed tensor product"
+          },
+          {
+            "symbol": "∏",
+            "meaning": "Product of dimensions"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "This entry concerns finite tensor products; infinite tensor products need additional definitions and conventions.",
+    "latexCode": "\\bigotimes",
+    "references": [
+      {
+        "label": "Mathlib documentation: inner products on tensor products",
+        "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/TensorProduct.html"
+      }
+    ],
+    "htmlEntity": "&#x2A02;"
+  },
+  {
+    "char": "‖",
+    "slug": "norm-delimiter",
+    "name": "Norm Delimiter",
+    "unicodeName": "DOUBLE VERTICAL LINE",
+    "category": "Calculus & Analysis",
+    "description": "A pair of double vertical lines encloses the argument of a norm. A norm on a real or complex vector space is nonnegative, vanishes only at zero, is absolutely homogeneous and satisfies the triangle inequality.",
+    "domainTags": [
+      "Functional Analysis",
+      "Linear Algebra",
+      "Optimization"
+    ],
+    "typicalUses": [
+      "‖x‖₂ — Euclidean norm",
+      "‖A‖ — an operator norm when specified",
+      "‖f‖ — a function-space norm"
+    ],
+    "relatedSymbols": [
+      "parallel",
+      "square-root",
+      "less-than-or-equal"
+    ],
+    "history": [],
+    "equations": [
+      {
+        "equation": "‖x+y‖ ≤ ‖x‖ + ‖y‖",
+        "name": "Norm triangle inequality",
+        "description": "An axiom for vectors x and y in the same normed vector space.",
+        "symbols": [
+          {
+            "symbol": "‖",
+            "meaning": "Norm delimiter"
+          },
+          {
+            "symbol": "≤",
+            "meaning": "Less than or equal to"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "The separate parallel sign ∥ is a relation; the paired norm delimiters measure size. The norm depends on the space and choice of norm.",
+    "latexCode": "\\Vert",
+    "references": [
+      {
+        "label": "Mathlib documentation: normed groups",
+        "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Group/Basic.html"
+      }
+    ],
+    "htmlEntity": "&#x2016;"
+  },
+  {
+    "char": "𝟙",
+    "slug": "indicator-function",
+    "name": "Indicator Function",
+    "unicodeName": "MATHEMATICAL DOUBLE-STRUCK DIGIT ONE",
+    "category": "Set Theory",
+    "description": "The indicator of a set A is the function that takes value 1 on A and 0 outside A. For a measurable set in a probability space, its expectation equals the probability of the set.",
+    "domainTags": [
+      "Probability",
+      "Measure Theory",
+      "Set Theory"
+    ],
+    "typicalUses": [
+      "Event indicators",
+      "Counting via sums of indicators",
+      "Integration over subsets"
+    ],
+    "relatedSymbols": [
+      "element-of",
+      "not-element-of",
+      "intersection",
+      "summation",
+      "integral"
+    ],
+    "history": [],
+    "equations": [
+      {
+        "equation": "𝟙_A(x) 𝟙_B(x) = 𝟙_{A∩B}(x)",
+        "name": "Indicator of an intersection",
+        "description": "For subsets A and B of a common ambient set, the pointwise product of their real-valued indicators is the indicator of their intersection.",
+        "symbols": [
+          {
+            "symbol": "𝟙",
+            "meaning": "Indicator function"
+          },
+          {
+            "symbol": "∩",
+            "meaning": "Set intersection"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "A double-struck 1 may also denote an identity operator or constant one; the subscript and context matter.",
+    "references": [
+      {
+        "label": "Mathlib documentation: indicator functions",
+        "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Notation/Indicator.html"
+      }
+    ],
+    "htmlEntity": "&#x1D7D9;"
   },
 ];
 const seen = new Set<string>();

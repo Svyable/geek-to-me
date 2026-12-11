@@ -133,6 +133,18 @@ export default function SymbolPage() {
           )}
         </motion.section>
 
+        {symbol.references && symbol.references.length > 0 && (
+          <section className={section} aria-label="Reading references">
+            <h2 className="text-lg font-semibold text-foreground mb-3">Reading references</h2>
+            <p className="text-xs text-muted-foreground mb-3">Background sources, not local proof certificates.</p>
+            <ul className="space-y-2">
+              {symbol.references.map(ref => (
+                <li key={ref.url}><a className="text-sm text-primary underline break-words" href={ref.url}>{ref.label}</a></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Typical Uses */}
         {symbol.typicalUses.length > 0 && (
           <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.4 }} className={section}>
