@@ -8154,6 +8154,52 @@ export const mathSymbols: MathSymbol[] = [
     "history": [],
     "htmlEntity": "&#x27C2;"
   },
+  {
+    "char": "∧",
+    "slug": "exterior-product",
+    "name": "Exterior Product (Wedge)",
+    "unicodeName": "LOGICAL AND",
+    "category": "Algebra & Number Theory",
+    "description": "The exterior product is the alternating multiplication in the exterior algebra of a vector space. For differential forms it combines a p-form and a q-form into a (p+q)-form.",
+    "domainTags": [
+      "Exterior Algebra",
+      "Differential Geometry",
+      "Linear Algebra"
+    ],
+    "typicalUses": [
+      "Differential forms",
+      "Oriented area elements",
+      "Exterior powers"
+    ],
+    "relatedSymbols": [
+      "logical-and",
+      "tensor-product",
+      "cup-product"
+    ],
+    "history": [],
+    "equations": [
+      {
+        "equation": "u ∧ v = −v ∧ u",
+        "name": "Anticommutativity on vectors",
+        "description": "For vectors in an exterior algebra over a field; the alternating relation also gives u ∧ u = 0, including in characteristic two.",
+        "symbols": [
+          {
+            "symbol": "∧",
+            "meaning": "Exterior product"
+          }
+        ]
+      }
+    ],
+    "confusionWarning": "The same glyph denotes logical conjunction; the operands and ambient algebra distinguish these meanings.",
+    "latexCode": "\\wedge",
+    "htmlEntity": "&#x2227;",
+    "references": [
+      {
+        "label": "Mathlib — exterior algebra",
+        "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/ExteriorAlgebra/Basic.html"
+      }
+    ]
+  },
 ];
 const seen = new Set<string>();
 export const allMathSymbols = mathSymbols.filter((s) => {
