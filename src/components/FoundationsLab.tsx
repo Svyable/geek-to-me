@@ -1,6 +1,6 @@
 import { useState } from "react";
 import KaTeX from "@/components/KaTeX";
-import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas,divisionBarSegments } from "@/lib/foundations";
+import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas,divisionBarSegments,pythagoreanSquares } from "@/lib/foundations";
 function Slider({label,value,min,max,step=1,onChange}:{label:string;value:number;min:number;max:number;step?:number;onChange:(x:number)=>void}){
   return <label className="block text-sm">{label}: {value}<input className="block w-full accent-primary" type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))}/></label>;
 }
@@ -24,19 +24,53 @@ function DivisionBars({a,b}:{a:number;b:number}){
     </figcaption>
   </figure>;
 }
+function PythagoreanDiagram({a,b}:{a:number;b:number}){
+  const {triangle,squares}=pythagoreanSquares(a,b);
+  // Fit all three exterior squares at a single scale, centered in the viewport.
+  const width=a+2*b,height=2*a+b,scale=268/Math.max(width,height);
+  const tx=150+(b-(a+b))*scale/2,ty=150+((a+b)-a)*scale/2;
+  const project=([x,y]:[number,number])=>[tx+x*scale,ty+y*scale];
+  const polygon=(points:[number,number][])=>points.map(p=>project(p).join(",")).join(" ");
+  const marker=Math.min(a,b)/4;
+  return <figure className="space-y-3">
+    <svg viewBox="0 0 300 300" role="img" aria-label={`A right triangle with legs ${a} and ${b}. Exterior squares on its bottom, left and sloping sides have areas ${a*a}, ${b*b} and ${a*a+b*b} square units, respectively.`} className="w-full max-w-md mx-auto">
+      {squares.map(({label,area,points},i)=>{
+        const [x,y]=project([points.reduce((sum,p)=>sum+p[0],0)/4,points.reduce((sum,p)=>sum+p[1],0)/4]);
+        return <g key={label}>
+          <polygon points={polygon(points)} fill={i===2?"hsl(var(--primary)/.32)":"hsl(var(--primary)/.12)"} stroke="currentColor" strokeWidth="1.2"/>
+          {Math.sqrt(area)*scale>=38&&<text x={x} y={y} dominantBaseline="middle" textAnchor="middle" fontSize="12" fill="currentColor">{label}</text>}
+        </g>;
+      })}
+      <polygon points={polygon(triangle)} fill="hsl(var(--card))" stroke="currentColor" strokeWidth="1.5"/>
+      <polyline points={polygon([[0,-marker],[marker,-marker],[marker,0]])} fill="none" stroke="currentColor" strokeWidth="1"/>
+    </svg>
+    <figcaption className="grid gap-2 text-sm sm:grid-cols-3">
+      <div className="rounded border border-border p-2">Bottom square: a² = {a*a}</div>
+      <div className="rounded border border-border p-2">Left square: b² = {b*b}</div>
+      <div className="rounded border border-border p-2">Sloping-side square: c² = {a*a+b*b}</div>
+    </figcaption>
+  </figure>;
+}
 export default function FoundationsLab({id}:{id:string}){
   const [a,setA]=useState(id==="euclidean-algorithm"?24:3),[b,setB]=useState(id==="euclidean-algorithm"?18:4),[n,setN]=useState(20);
   const [matrix,setMatrix]=useState(()=>Array.from({length:6},(_,i)=>Array.from({length:6},(_,j)=>(i+j+i*j)%2)));
   const diagonal=diagonalFlip(matrix);
   const {gcd,rows}=euclidSteps(a,b);
-  const c=Math.hypot(a,b),scale=120/Math.max(a,b),w=a*scale,h=b*scale;
+  const c=Math.hypot(a,b);
   const areas=completingSquareAreas(a,b),square=areas.side;
   return <section className="rounded-2xl border border-border bg-card p-5 md:p-8 space-y-5">
     {id==="pythagorean-theorem"&&<>
-      <h2 className="text-2xl font-bold">The geometry of squares</h2><p>Change the perpendicular legs. The area identity remains exact, although displayed lengths are rounded.</p>
-      <svg viewBox="0 0 300 240" role="img" aria-label="Right triangle with adjustable perpendicular legs" className="w-full max-w-md mx-auto"><path d={`M60 180h${w}L60 ${180-h}Z`} fill="hsl(var(--primary)/.1)" stroke="hsl(var(--primary))" strokeWidth="2"/><path d="M60 168h12v12" stroke="currentColor" fill="none"/><g fill="currentColor" fontSize="12"><text x={60+w/2} y="200">a</text><text x="40" y={180-h/2}>b</text><text x={70+w/2} y={170-h/2}>c</text></g></svg>
+      <h2 className="text-2xl font-bold">Three squares on a right triangle</h2>
+      <p>Build one square on each side of a right triangle. The areas of the two squares on the perpendicular legs add up to the area of the square on the longest side (the hypotenuse).</p>
       <Slider label="Leg a" value={a} min={1} max={12} onChange={setA}/><Slider label="Leg b" value={b} min={1} max={12} onChange={setB}/>
-      <p className="font-mono">{a*a} + {b*b} = {a*a+b*b}; c ≈ {c.toFixed(5)}</p><KaTeX math={String.raw`a^2+b^2=c^2`}/>
+      <PythagoreanDiagram a={a} b={b}/>
+      <p className="font-mono" aria-live="polite">{a*a} + {b*b} = {a*a+b*b} square units; c ≈ {c.toFixed(5)}</p><KaTeX math={String.raw`a^2+b^2=c^2`}/>
+      <div className="rounded-lg border border-border p-3 space-y-2">
+        <h3 className="font-semibold">Worked example: legs 3 and 4</h3>
+        <p>The leg squares have areas 9 and 16. Their sum is 25, so the hypotenuse square has side √25 = 5. The diagram uses one common length scale for all three squares.</p>
+        <p><strong>Notice:</strong> Double both legs from 3 and 4 to 6 and 8. Predict the new hypotenuse length and how many times larger each square's area will be, then try it.</p>
+      </div>
+      <p className="text-sm">The area identity is exact; the displayed decimal length is rounded. The diagram rescales to fit when you move a slider.</p>
     </>}
     {id==="euclidean-algorithm"&&<>
       <h2 className="text-2xl font-bold">Division as a proof-preserving transformation</h2><p>Each remainder step preserves common divisors: a=qb+r, so a divisor of a and b divides r, and a divisor of b and r divides a.</p>

@@ -30,3 +30,16 @@ export function divisionBarSegments(a:number,b:number) {
   const q=Math.floor(a/b);
   return {groups:Array.from({length:q},(_,i)=>({start:i*b,length:b})),remainder:{start:q*b,length:a%b}};
 }
+
+/** Exterior squares on a right triangle with positive perpendicular legs a and b.
+ * Coordinates use the SVG convention (positive y downward). */
+type Point = [number, number];
+export function pythagoreanSquares(a:number,b:number) {
+  const o:Point=[0,0],u:Point=[a,0],v:Point=[0,-b];
+  const squares:{label:string;area:number;points:Point[]}[]=[
+    {label:"a²",area:a*a,points:[o,u,[a,a],[0,a]]},
+    {label:"b²",area:b*b,points:[v,o,[-b,0],[-b,-b]]},
+    {label:"c²",area:a*a+b*b,points:[u,v,[b,-b-a],[a+b,-a]]},
+  ];
+  return {triangle:[o,u,v],squares};
+}
