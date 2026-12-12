@@ -74,7 +74,8 @@ describe("Pythagorean exterior squares",()=>{
         for(let i=0;i<4;i++){
           const [x,y]=points[i],[u,v]=points[(i+1)%4],[w,z]=points[(i+2)%4];
           expect((u-x)**2+(v-y)**2).toBe(area);
-          expect((u-x)*(w-u)+(v-y)*(z-v)).toBe(0);
+          // IEEE-754 signed zero is still an exact zero dot product.
+          expect(Math.abs((u-x)*(w-u)+(v-y)*(z-v))).toBe(0);
           twiceArea+=x*v-y*u;
         }
         expect(Math.abs(twiceArea)).toBe(2*area);
