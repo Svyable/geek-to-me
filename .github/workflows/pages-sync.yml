@@ -1,0 +1,74 @@
+name: Multi-URL Pages sync
+# One canonical repo, N mirror repos, same site at every URL.
+# Canonical (pages-sites.json sourceRepo): validate build + links; existing
+#   pages-deploy.yml deploys it.
+# Mirror: pull canonical main, force-push self to match (replica semantics —
+#   never commit to a mirror), build, deploy own Pages. Pull-based, so the
+#   default GITHUB_TOKEN suffices; no cross-repo PAT. Schedule bounds lag.
+# Add a URL: add a row to .github/pages-sites.json, create the mirror repo
+#   with this history, enable Pages (build_type: workflow) there. Done.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-sync-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  sync-build-deploy:
+    if: github.event_name != 'schedule' || github.repository != 'Svyable/geek-to-me'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: role
+        run: |
+          src=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(".github/pages-sites.json","utf8")).sourceRepo)')
+          if [ "$GITHUB_REPOSITORY" = "$src" ]; then echo "role=canonical" >> "$GITHUB_OUTPUT";
+          else echo "role=mirror" >> "$GITHUB_OUTPUT"; fi
+          echo "repo=$GITHUB_REPOSITORY source=$src"
+      - name: Sync mirror to canonical main
+        if: steps.role.outputs.role == 'mirror'
+        run: |
+          git remote add canonical "https://github.com/Svyable/geek-to-me.git" 2>/dev/null || true
+          git fetch canonical main
+          echo "mirror $(git rev-parse HEAD) canonical $(git rev-parse canonical/main)"
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse canonical/main)" ]; then
+            git reset --hard canonical/main
+            git push --force origin HEAD:main
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - if: steps.role.outputs.role == 'mirror'
+        run: npm test
+      - run: npm run build
+      - if: steps.role.outputs.role == 'mirror'
+        run: bash scripts/replay-proof.sh docs/data/proof-replay-v1.json
+      - run: node scripts/inject-canonical.mjs
+      - run: node scripts/check-links.mjs
+      - if: steps.role.outputs.role == 'mirror'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - if: steps.role.outputs.role == 'mirror'
+        uses: actions/configure-pages@v5
+      - if: steps.role.outputs.role == 'mirror'
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Summary
+        run: |
+          echo "role=${{ steps.role.outputs.role }} sha=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          node -e 'for(const s of JSON.parse(require("fs").readFileSync(".github/pages-sites.json","utf8")).sites) console.log(`- ${s.url} (${s.repo})`)' >> "$GITHUB_STEP_SUMMARY"
