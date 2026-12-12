@@ -18,3 +18,9 @@ export function zetaPartial(s:number,bound:number){
   for(let n=1;n<=bound;n++)value+=n**(-s);
   return value;
 }
+
+/** Area decomposition of a completed square (geometric interpretation for x,b > 0). */
+export function completingSquareAreas(x:number,b:number) {
+  const half=b/2,side=x+half;
+  return {half,side,original:x*x,strip:x*half,corner:half*half,total:side*side};
+}
