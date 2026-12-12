@@ -1,11 +1,31 @@
 import { useState } from "react";
 import KaTeX from "@/components/KaTeX";
-import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas } from "@/lib/foundations";
+import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas,divisionBarSegments } from "@/lib/foundations";
 function Slider({label,value,min,max,step=1,onChange}:{label:string;value:number;min:number;max:number;step?:number;onChange:(x:number)=>void}){
   return <label className="block text-sm">{label}: {value}<input className="block w-full accent-primary" type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))}/></label>;
 }
+function DivisionBars({a,b}:{a:number;b:number}){
+  const {groups,remainder}=divisionBarSegments(a,b);
+  const scale=248/Math.max(a,b);
+  return <figure className="space-y-2">
+    <svg viewBox="0 0 288 132" role="img" aria-label={`A bar of length ${a} split into ${groups.length} full groups of length ${b} and a remainder of ${remainder.length}. A reference bar of length ${b} uses the same scale.`} className="w-full max-w-md mx-auto">
+      <g fill="currentColor" fontSize="12"><text x="20" y="17">Dividend a = {a}</text><text x="20" y="83">Divisor b = {b}</text></g>
+      <g stroke="currentColor" strokeWidth=".8">
+        {groups.map(g=><rect key={g.start} x={20+g.start*scale} y="24" width={g.length*scale} height="30" fill="hsl(var(--primary)/.35)"/>)}
+        {remainder.length>0&&<rect x={20+remainder.start*scale} y="24" width={remainder.length*scale} height="30" fill="none" strokeDasharray="3 2"/>}
+        <rect x="20" y="90" width={b*scale} height="30" fill="hsl(var(--primary)/.35)"/>
+      </g>
+    </svg>
+    <figcaption className="text-sm space-y-1">
+      <p><span aria-hidden="true" className="inline-block w-3 h-3 mr-2 border border-current bg-primary/30"/>Full groups: {groups.length} × {b}</p>
+      <p><span aria-hidden="true" className="inline-block w-3 h-3 mr-2 border border-dashed border-current"/>Leftover: {remainder.length}{remainder.length===0?" (nothing left)":""}</p>
+      <p aria-live="polite" className="font-mono">{a} = {groups.length} × {b} + {remainder.length}</p>
+      <p>The two bars use the same scale for this pair of integers.</p>
+    </figcaption>
+  </figure>;
+}
 export default function FoundationsLab({id}:{id:string}){
-  const [a,setA]=useState(3),[b,setB]=useState(4),[n,setN]=useState(20);
+  const [a,setA]=useState(id==="euclidean-algorithm"?24:3),[b,setB]=useState(id==="euclidean-algorithm"?18:4),[n,setN]=useState(20);
   const [matrix,setMatrix]=useState(()=>Array.from({length:6},(_,i)=>Array.from({length:6},(_,j)=>(i+j+i*j)%2)));
   const diagonal=diagonalFlip(matrix);
   const {gcd,rows}=euclidSteps(a,b);
@@ -21,7 +41,13 @@ export default function FoundationsLab({id}:{id:string}){
     {id==="euclidean-algorithm"&&<>
       <h2 className="text-2xl font-bold">Division as a proof-preserving transformation</h2><p>Each remainder step preserves common divisors: a=qb+r, so a divisor of a and b divides r, and a divisor of b and r divides a.</p>
       <Slider label="Integer a" value={a} min={1} max={100} onChange={setA}/><Slider label="Integer b" value={b} min={1} max={100} onChange={setB}/>
+      <DivisionBars a={a} b={b}/>
       <div className="space-y-2">{rows.map((row,i)=><p className="rounded-lg border border-border p-3 font-mono" key={i}>{row.a} = {row.q} × {row.b} + {row.r}</p>)}</div><p className="text-xl font-mono text-primary">gcd = {gcd}</p><p>Positive nonzero remainders strictly decrease after the initial step, so the procedure terminates.</p>
+      <div className="rounded-lg border border-border p-3 space-y-2">
+        <h3 className="font-semibold">Worked example: 24 and 18</h3>
+        <p>One full group of 18 fits in 24, leaving 6. Any common divisor of 24 and 18 must also divide the leftover 6. Since 18 is three groups of 6, the next remainder is zero and the greatest common divisor is 6.</p>
+        <p><strong>Notice:</strong> Set a = 24 and b = 18. Predict what happens to the remainder and gcd if you add another full group of 18 to a (making 42). Then try it.</p>
+      </div>
     </>}
     {id==="completing-square"&&<>
       <h2 className="text-2xl font-bold">Complete the missing corner</h2>
