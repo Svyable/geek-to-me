@@ -1,12 +1,16 @@
-name: Multi-URL Pages sync
-# One canonical repo, N mirror repos, same site at every URL.
-# Canonical (pages-sites.json sourceRepo): validate build + links; existing
-#   pages-deploy.yml deploys it.
+name: Multi-URL Pages sync (Mirrors)
+# Mirrors system: https://github.com/Svyable/pages-mirror-system
+# One canonical repo, N mirror repos, same site at every URL. Sync is 1-way.
+# Canonical (pages-sites.json sourceRepo): validate config + links only;
+#   existing pages-deploy.yml builds and deploys it.
 # Mirror: pull canonical main, force-push self to match (replica semantics —
-#   never commit to a mirror), build, deploy own Pages. Pull-based, so the
-#   default GITHUB_TOKEN suffices; no cross-repo PAT. Schedule bounds lag.
+#   never commit to a mirror, no PRs there), build, deploy own Pages.
+#   Pull-based, so the default GITHUB_TOKEN suffices; no cross-repo PAT.
+#   Schedule bounds lag to 15 minutes; unchanged mirrors skip build/deploy.
+#   Deploy steps skip cleanly until Pages is enabled on the mirror
+#   (Settings -> Pages -> Source: GitHub Actions), then work automatically.
 # Add a URL: add a row to .github/pages-sites.json, create the mirror repo
-#   with this history, enable Pages (build_type: workflow) there. Done.
+#   with this history, enable Pages there. Done.
 on:
   push:
     branches: [main]
@@ -24,6 +28,7 @@ jobs:
   sync-build-deploy:
     if: github.event_name != 'schedule' || github.repository != 'Svyable/geek-to-me'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -37,35 +42,67 @@ jobs:
           if [ "$GITHUB_REPOSITORY" = "$src" ]; then echo "role=canonical" >> "$GITHUB_OUTPUT";
           else echo "role=mirror" >> "$GITHUB_OUTPUT"; fi
           echo "repo=$GITHUB_REPOSITORY source=$src"
-      - name: Sync mirror to canonical main
+      - name: Validate config and links (canonical)
+        if: steps.role.outputs.role == 'canonical'
+        run: |
+          node -e 'const c=JSON.parse(require("fs").readFileSync(".github/pages-sites.json","utf8")); if(!c.sites?.length||!c.canonical) throw Error("bad pages-sites.json"); console.log(c.sites.map(s=>s.url).join("\n"))'
+          node scripts/inject-canonical.mjs
+          node scripts/check-links.mjs
+          git checkout -- docs/index.html 2>/dev/null || true
+      - name: Sync mirror to canonical main (one-way)
+        id: sync
         if: steps.role.outputs.role == 'mirror'
         run: |
           git remote add canonical "https://github.com/Svyable/geek-to-me.git" 2>/dev/null || true
-          git fetch canonical main
+          git fetch --no-tags canonical main
           echo "mirror $(git rev-parse HEAD) canonical $(git rev-parse canonical/main)"
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse canonical/main)" ]; then
             git reset --hard canonical/main
             git push --force origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already in sync"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-node@v4
+      - name: Check whether Pages is enabled yet (mirror)
+        id: pages
+        if: steps.role.outputs.role == 'mirror'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages")
+          echo "Pages API status: ${code}"
+          if [ "$code" = "200" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT";
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages not enabled yet on this mirror — sync done, deploy skipped. Enable Settings -> Pages -> Source: GitHub Actions, then re-run this workflow."
+          fi
+      # Build/deploy only when something changed, or on manual dispatch.
+      - if: steps.role.outputs.role == 'mirror' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
-      - if: steps.role.outputs.role == 'mirror'
+      - if: steps.role.outputs.role == 'mirror' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
+        run: npm ci
+      - if: steps.role.outputs.role == 'mirror' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         run: npm test
-      - run: npm run build
-      - if: steps.role.outputs.role == 'mirror'
+      - if: steps.role.outputs.role == 'mirror' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
+        run: npm run build
+      - if: steps.role.outputs.role == 'mirror' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         run: bash scripts/replay-proof.sh docs/data/proof-replay-v1.json
-      - run: node scripts/inject-canonical.mjs
-      - run: node scripts/check-links.mjs
-      - if: steps.role.outputs.role == 'mirror'
+      - if: steps.role.outputs.role == 'mirror' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
+        run: node scripts/inject-canonical.mjs && node scripts/check-links.mjs
+      - if: steps.role.outputs.role == 'mirror' && steps.pages.outputs.enabled == 'true' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
+        uses: actions/configure-pages@v5
+      - if: steps.role.outputs.role == 'mirror' && steps.pages.outputs.enabled == 'true' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs
-      - if: steps.role.outputs.role == 'mirror'
-        uses: actions/configure-pages@v5
-      - if: steps.role.outputs.role == 'mirror'
+      - if: steps.role.outputs.role == 'mirror' && steps.pages.outputs.enabled == 'true' && (steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Summary
