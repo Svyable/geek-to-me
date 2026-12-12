@@ -10,6 +10,10 @@
         {
             "repo": "Svyable/geek2me",
             "url": "https://svyable.github.io/geek2me/"
+        },
+        {
+            "repo": "Svyable/g2m",
+            "url": "https://svyable.github.io/g2m/"
         }
     ],
     "sourceRepo": "Svyable/geek-to-me"
