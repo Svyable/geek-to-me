@@ -56,3 +56,7 @@ https://svyable.github.io/geek-to-me/).
 - `scripts/inject-canonical.mjs` — every mirror's HTML canonicalizes to the
   canonical URL. `scripts/check-links.mjs [--live]` — local refs exist;
   `--live` also checks every configured URL answers 200.
+- Caveat: the default Actions token cannot push changes to
+  `.github/workflows/*` in a mirror. Content syncs automatically;
+  a canonical commit that edits workflow files needs the mirror ref
+  advanced once by hand (or a PAT secret with `workflow` scope).
