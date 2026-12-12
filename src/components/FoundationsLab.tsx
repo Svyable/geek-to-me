@@ -1,6 +1,6 @@
 import { useState } from "react";
 import KaTeX from "@/components/KaTeX";
-import { euclidSteps,diagonalFlip,primeProduct,zetaPartial } from "@/lib/foundations";
+import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas } from "@/lib/foundations";
 function Slider({label,value,min,max,step=1,onChange}:{label:string;value:number;min:number;max:number;step?:number;onChange:(x:number)=>void}){
   return <label className="block text-sm">{label}: {value}<input className="block w-full accent-primary" type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))}/></label>;
 }
@@ -10,7 +10,7 @@ export default function FoundationsLab({id}:{id:string}){
   const diagonal=diagonalFlip(matrix);
   const {gcd,rows}=euclidSteps(a,b);
   const c=Math.hypot(a,b),scale=120/Math.max(a,b),w=a*scale,h=b*scale;
-  const square=a+b/2;
+  const areas=completingSquareAreas(a,b),square=areas.side;
   return <section className="rounded-2xl border border-border bg-card p-5 md:p-8 space-y-5">
     {id==="pythagorean-theorem"&&<>
       <h2 className="text-2xl font-bold">The geometry of squares</h2><p>Change the perpendicular legs. The area identity remains exact, although displayed lengths are rounded.</p>
@@ -24,9 +24,38 @@ export default function FoundationsLab({id}:{id:string}){
       <div className="space-y-2">{rows.map((row,i)=><p className="rounded-lg border border-border p-3 font-mono" key={i}>{row.a} = {row.q} × {row.b} + {row.r}</p>)}</div><p className="text-xl font-mono text-primary">gcd = {gcd}</p><p>Positive nonzero remainders strictly decrease after the initial step, so the procedure terminates.</p>
     </>}
     {id==="completing-square"&&<>
-      <h2 className="text-2xl font-bold">Complete the missing corner</h2><p>The large square has side x+b/2. The original square and two rectangles account for x²+bx; the missing corner has area b²/4.</p>
-      <svg viewBox="0 0 230 230" role="img" aria-label="Square dissection showing the missing corner" className="w-full max-w-xs mx-auto"><g transform={`translate(20 20) scale(${190/square})`} stroke="currentColor" strokeWidth={square/190}><rect width={a} height={a} fill="hsl(var(--primary)/.3)"/><rect x={a} width={b/2} height={a} fill="hsl(var(--primary)/.13)"/><rect y={a} width={a} height={b/2} fill="hsl(var(--primary)/.13)"/><rect x={a} y={a} width={b/2} height={b/2} fill="none" strokeDasharray={square/60}/></g></svg>
-      <Slider label="x" value={a} min={1} max={12} onChange={setA}/><Slider label="b" value={b} min={1} max={12} onChange={setB}/><p className="font-mono">{a*a+a*b} = {square*square} − {b*b/4}</p><p>The diagram uses positive lengths; the algebraic identity extends to all real x and b.</p>
+      <h2 className="text-2xl font-bold">Complete the missing corner</h2>
+      <p>Start with a square of side x. Split the extra area bx into two equal strips, each of width b/2, and attach one to the right and one below. Only a small square is missing.</p>
+      <figure className="space-y-3">
+        <svg viewBox="0 0 240 240" role="img" aria-label={`An x by x square of area ${areas.original}, two strips of area ${areas.strip} each, and a dashed missing corner of area ${areas.corner}. The completed square has side ${square}.`} className="w-full max-w-xs mx-auto">
+          <g transform={`translate(25 25) scale(${190/square})`} stroke="currentColor" strokeWidth={square/190}>
+            <rect width={a} height={a} fill="hsl(var(--primary)/.55)"/>
+            <rect x={a} width={areas.half} height={a} fill="hsl(var(--primary)/.15)"/>
+            <rect y={a} width={a} height={areas.half} fill="hsl(var(--primary)/.15)"/>
+            <rect x={a} y={a} width={areas.half} height={areas.half} fill="none" strokeDasharray={square/60}/>
+          </g>
+          <g fill="currentColor" fontSize="11" textAnchor="middle">
+            <text x={25+95*a/square} y="16">x</text>
+            <text x={25+190*(a+areas.half/2)/square} y="230">b/2</text>
+          </g>
+        </svg>
+        <figcaption className="grid gap-2 text-sm sm:grid-cols-3">
+          <div className="rounded border border-border p-2"><span aria-hidden="true" className="inline-block w-3 h-3 mr-2 border border-current bg-primary/55" style={{backgroundColor:"hsl(var(--primary)/.55)"}}/>Top-left square: x² = {areas.original}</div>
+          <div className="rounded border border-border p-2"><span aria-hidden="true" className="inline-block w-3 h-3 mr-2 border border-current" style={{backgroundColor:"hsl(var(--primary)/.15)"}}/>Right and bottom strips: {areas.strip} each</div>
+          <div className="rounded border border-border p-2"><span aria-hidden="true" className="inline-block w-3 h-3 mr-2 border border-dashed border-current"/>Missing corner: (b/2)² = {areas.corner}</div>
+        </figcaption>
+      </figure>
+      <Slider label="x" value={a} min={1} max={12} onChange={setA}/>
+      <Slider label="b" value={b} min={1} max={12} onChange={setB}/>
+      <p className="font-mono" aria-live="polite">{areas.original} + {areas.strip} + {areas.strip} + {areas.corner} = {areas.total}</p>
+      <p className="text-sm">Completed side: {a} + {areas.half} = {square}. Completed area: {areas.total}.</p>
+      <div className="rounded-lg border border-border p-3 space-y-2">
+        <h3 className="font-semibold">Worked example: x = 3, b = 4</h3>
+        <p>Split 12 into two strips of area 6. Each strip is 2 units wide, so the missing 2 × 2 corner has area 4. Adding it gives 9 + 6 + 6 + 4 = 25, a square of side 5.</p>
+        <p className="font-mono">x² + 4x + 4 = (x + 2)²</p>
+        <p><strong>Notice:</strong> Keep x fixed and double b from 4 to 8. Before moving the slider, predict how many times larger the missing corner becomes.</p>
+      </div>
+      <p>The diagram uses positive lengths; the algebraic identity extends to all real x and b.</p>
     </>}
     {id==="fundamental-calculus"&&<>
       <h2 className="text-2xl font-bold">Accumulation meets differentiation</h2><p>For f(x)=x² on [0,b], rectangles approach the exact area b³/3. The antiderivative computes it without taking an infinite sum by hand.</p>
