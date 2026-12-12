@@ -25,5 +25,14 @@
     "sourcePath": "formal/EuclidGcd.lean",
     "statement": "∀ a b d : Nat, d ∣ Nat.gcd a b ↔ d ∣ a ∧ d ∣ b",
     "scope": "Universal common-divisor property for natural numbers, including zero. Uses Lean core's gcd theorem."
+  },
+  {
+    "id": "euclid-correct-v1",
+    "objectId": "euclidean-algorithm",
+    "title": "Euclidean algorithm: total implementation correctness",
+    "theorem": "GeekToMe.euclid_correct",
+    "sourcePath": "formal/EuclidCorrect.lean",
+    "statement": "∀ a b : Nat, GeekToMe.euclid a b = Nat.gcd a b",
+    "scope": "A total Lean implementation using fuel initialized to the second argument. Induction proves sufficient fuel and gcd correctness for every pair of naturals. This does not certify the browser's JavaScript implementation."
   }
 ]

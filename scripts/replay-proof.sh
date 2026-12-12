@@ -16,7 +16,7 @@ lean_version="$("$lean" --version)"
 mkdir -p "$(dirname "$out")"
 rm -f "$out"
 python3 - "$lean" "$out" "$lean_version" "$archive_hash" <<'PY'
-import hashlib, json, os, pathlib, re, subprocess, sys
+import hashlib, json, os, pathlib, re, subprocess, sys, tempfile
 lean, out, version, archive_hash = sys.argv[1:]
 out = pathlib.Path(out)
 bundle = out.with_name("proof-catalogue-v1.json")
@@ -27,7 +27,14 @@ commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(
 for spec in specs:
     source = spec["sourcePath"]
     name = spec["theorem"]
-    proc = subprocess.run([lean, source], capture_output=True, text=True, timeout=60)
+    # Independently elaborate the exact public catalogue statement against the theorem.
+    # The source itself is unchanged; the generated check is part of the replay trace.
+    source_text = pathlib.Path(source).read_text()
+    statement = spec["statement"]
+    with tempfile.TemporaryDirectory(dir="formal", prefix="replay-") as check_dir:
+        checked = pathlib.Path(check_dir) / "ReplayCheck.lean"
+        checked.write_text(source_text + "\nexample : " + statement + " := " + name + "\n")
+        proc = subprocess.run([lean, str(checked)], capture_output=True, text=True, timeout=60)
     trace = proc.stdout + proc.stderr
     print(trace, flush=True)
     if proc.returncode or not any(line.startswith(name + " ") for line in trace.splitlines()):
@@ -43,7 +50,7 @@ for spec in specs:
         raise SystemExit("Unapproved axiom or admitted proof: " + name)
     records.append({
         "schemaVersion": 1, "proofId": spec["id"], "status": "passed",
-        "theorem": name, "sourcePath": source, "sourceSha256": hashlib.sha256(pathlib.Path(source).read_bytes()).hexdigest(),
+        "theorem": name, "statement": statement, "sourcePath": source, "sourceSha256": hashlib.sha256(pathlib.Path(source).read_bytes()).hexdigest(),
         "sourceCommit": commit, "leanVersion": version, "toolchain": "leanprover/lean4:v4.19.0",
         "archiveSha256": archive_hash, "axioms": axioms, "trace": trace,
         "runId": os.environ.get("GITHUB_RUN_ID"), "repository": os.environ.get("GITHUB_REPOSITORY"),
@@ -56,5 +63,5 @@ def write(path, data):
     temp.replace(path)
 write(out, next(r for r in records if r["proofId"] == "cantor-diagonal-v1"))
 write(bundle, {"schemaVersion": 1, "records": records})
-print("Replayed", len(records), "exact theorems.")
+print("Replayed", len(records), "exact theorems and independently checked catalogue statements.")
 PY
