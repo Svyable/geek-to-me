@@ -1,5 +1,5 @@
 import { describe,it,expect } from "vitest";
-import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas,divisionBarSegments } from "./foundations";
+import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas,divisionBarSegments,pythagoreanSquares } from "./foundations";
 describe("foundational experiments",()=>{
   it("preserves the division identity and terminates at the gcd",()=>{
     const {gcd,rows}=euclidSteps(252,105);
@@ -57,5 +57,34 @@ describe("Euclidean division bars",()=>{
     expect(divisionBarSegments(42,18).remainder.length).toBe(6);
     expect(euclidSteps(42,18).gcd).toBe(euclidSteps(24,18).gcd);
     expect(euclidSteps(24,18).gcd).toBe(6);
+  });
+});
+
+describe("Pythagorean exterior squares",()=>{
+  it("matches the 3-4-5 example and doubles lengths while quadrupling areas",()=>{
+    expect(pythagoreanSquares(3,4).squares.map(s=>s.area)).toEqual([9,16,25]);
+    expect(pythagoreanSquares(6,8).squares.map(s=>s.area)).toEqual([36,64,100]);
+  });
+  it("builds actual exterior squares at every slider pair",()=>{
+    for(let a=1;a<=12;a++) for(let b=1;b<=12;b++){
+      const {triangle,squares}=pythagoreanSquares(a,b);
+      expect(squares.map(s=>s.area)).toEqual([a*a,b*b,a*a+b*b]);
+      for(const {points,area} of squares){
+        let twiceArea=0;
+        for(let i=0;i<4;i++){
+          const [x,y]=points[i],[u,v]=points[(i+1)%4],[w,z]=points[(i+2)%4];
+          expect((u-x)**2+(v-y)**2).toBe(area);
+          expect((u-x)*(w-u)+(v-y)*(z-v)).toBe(0);
+          twiceArea+=x*v-y*u;
+        }
+        expect(Math.abs(twiceArea)).toBe(2*area);
+        const [p,q]=points;
+        expect(triangle).toContainEqual(p);
+        expect(triangle).toContainEqual(q);
+        const other=triangle.find(t=>t!==p&&t!==q)!;
+        const cross=([x,y]:[number,number])=>(q[0]-p[0])*(y-p[1])-(q[1]-p[1])*(x-p[0]);
+        expect(cross(points[2])*cross(other)).toBeLessThan(0);
+      }
+    }
   });
 });
