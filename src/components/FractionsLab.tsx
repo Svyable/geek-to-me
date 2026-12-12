@@ -27,12 +27,12 @@ export default function FractionsLab() {
         </label>
       </div>
       <figure className="space-y-2">
-        <svg viewBox="0 0 320 156" role="img" aria-label={`Two equally long bars. The first has ${original.numerator} of ${original.denominator} equal pieces shaded. The second has ${refined.numerator} of ${refined.denominator} equal pieces shaded. Both have the same shaded length.`} className="w-full max-w-lg mx-auto">
+        <svg viewBox="0 0 320 170" role="img" aria-label={`Two equally long bars. The first has ${original.numerator} of ${original.denominator} equal pieces shaded. The second has ${refined.numerator} of ${refined.denominator} equal pieces shaded. Both have the same shaded length.`} className="w-full max-w-lg mx-auto">
           {rows.map((row, r) => {
             const y = 28 + r * 77;
             const width = 288 / row.denominator;
             return <g key={r}>
-              <text x="16" y={y-9} fontSize="13" fill="currentColor">{r === 0 ? "Original" : "Subdivided"}: {row.numerator} of {row.denominator} pieces</text>
+              <text x="16" y={r === 0 ? y-9 : y+54} fontSize="13" fill="currentColor">{r === 0 ? "Original" : "Subdivided"}: {row.numerator} of {row.denominator} pieces</text>
               {row.cells.map((shaded, i) => <rect key={i} x={16+i*width} y={y} width={width} height="37" fill={shaded ? "hsl(var(--primary)/.45)" : "none"} stroke="currentColor" strokeWidth=".8"/>)}
               {r === 1 && Array.from({ length: denominator-1 }, (_, i) => <line key={i} x1={16+(i+1)*288/denominator} x2={16+(i+1)*288/denominator} y1={y} y2={y+37} stroke="currentColor" strokeWidth="1.8"/>)}
             </g>;
