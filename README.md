@@ -38,3 +38,21 @@ See [ROADMAP.md](ROADMAP.md) for scoped future work. MIT license in this reposit
 ## Public mathematical data
 
 Every static build publishes versioned JSON at `data/manifest.json`, `data/graph-v3.json`, `data/universe-v1.json`, and `data/library-v1.json`. Start with the [public manifest](https://svyable.github.io/geek-to-me/data/manifest.json). The files are generated from the same validated registries as the UI; no API server or scraping is required. Graph assertions retain their evidence status and provenance; a navigation edge is not a proof. Linked works retain their own reuse conditions.
+
+## Multi-URL Pages (mirrors that stay in sync)
+
+This repo is canonical. Mirrors serve the identical site at other URLs and
+pull-sync themselves: [geek2me](https://github.com/Svyable/geek2me) →
+https://svyable.github.io/geek2me/ (canonical:
+https://svyable.github.io/geek-to-me/).
+
+- Config: `.github/pages-sites.json` — one row per site/URL; add a row,
+  create the mirror with this history, enable Pages (`workflow` build type)
+  there, and it self-syncs. No other wiring.
+- `.github/workflows/pages-sync.yml` — on push/schedule (15 min)/manual:
+  mirrors fetch canonical `main`, force-push themselves to match (replica
+  semantics: never commit to a mirror), build, inject canonical tags,
+  link-check, deploy their own Pages. Pull-based, default token only.
+- `scripts/inject-canonical.mjs` — every mirror's HTML canonicalizes to the
+  canonical URL. `scripts/check-links.mjs [--live]` — local refs exist;
+  `--live` also checks every configured URL answers 200.
