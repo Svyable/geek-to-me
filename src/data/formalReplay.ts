@@ -1,9 +1,10 @@
 import source from "../../formal/CantorDiagonal.lean?raw";
 import step from "../../formal/EuclidStep.lean?raw";
 import gcd from "../../formal/EuclidGcd.lean?raw";
+import correct from "../../formal/EuclidCorrect.lean?raw";
 import specs from "../../formal/catalogue.json";
-export type ProofId="cantor-diagonal-v1"|"euclid-step-v1"|"euclid-gcd-v1";
-const sources:Record<ProofId,string>={"cantor-diagonal-v1":source,"euclid-step-v1":step,"euclid-gcd-v1":gcd};
+export type ProofId="cantor-diagonal-v1"|"euclid-step-v1"|"euclid-gcd-v1"|"euclid-correct-v1";
+const sources:Record<ProofId,string>={"cantor-diagonal-v1":source,"euclid-step-v1":step,"euclid-gcd-v1":gcd,"euclid-correct-v1":correct};
 export const proofCatalogue=specs.map(s=>({...s,id:s.id as ProofId,source:sources[s.id as ProofId]}));
 export function proofSpec(id:unknown){return proofCatalogue.find(s=>s.id===id);}
 export function isProofId(id:unknown):id is ProofId{return !!proofSpec(id);}
@@ -13,13 +14,13 @@ export const proofSource=source;
 export const proofStatement="∀ f : Nat → Nat → Bool, ∃ g : Nat → Bool, ∀ n : Nat, g ≠ f n";
 export const proofTheorem="GeekToMe.cantor_diagonal";
 export const proofToolchain="leanprover/lean4:v4.19.0";
-export type ReplayRecord={schemaVersion:1;proofId:ProofId;status:"passed";theorem:string;sourcePath:string;sourceSha256:string;sourceCommit:string;leanVersion:string;toolchain:string;archiveSha256:string;axioms:string[];trace:string;runId:string;repository:string};
+export type ReplayRecord={schemaVersion:1;proofId:ProofId;status:"passed";theorem:string;statement:string;sourcePath:string;sourceSha256:string;sourceCommit:string;leanVersion:string;toolchain:string;archiveSha256:string;axioms:string[];trace:string;runId:string;repository:string};
 const allowed=new Set(["propext","Quot.sound","Classical.choice"]);
 export function readPublishedReplay(value:unknown,expectedHash:string,id:ProofId=proofId):ReplayRecord|undefined{
  if(!value||typeof value!=="object")return;
  const v=value as Partial<ReplayRecord>;
  const spec=proofSpec(id);if(!spec)return;
- if(v.schemaVersion!==1||v.proofId!==id||v.status!=="passed"||v.theorem!==spec.theorem||v.sourcePath!==spec.sourcePath||
+ if(v.schemaVersion!==1||v.proofId!==id||v.status!=="passed"||v.theorem!==spec.theorem||v.statement!==spec.statement||v.sourcePath!==spec.sourcePath||
  !/^[a-f0-9]{64}$/.test(expectedHash)||v.sourceSha256!==expectedHash||typeof v.sourceCommit!=="string"||!/^[a-f0-9]{40}$/.test(v.sourceCommit)||
  v.toolchain!==proofToolchain||typeof v.leanVersion!=="string"||!v.leanVersion.includes("version 4.19.0,")||
  typeof v.archiveSha256!=="string"||!/^[a-f0-9]{64}$/.test(v.archiveSha256)||
