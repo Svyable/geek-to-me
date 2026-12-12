@@ -31,7 +31,7 @@ describe("square-clock mathematics", () => {
   it("updates clock residues, the visible wave's node count, and frequency together", () => {
     render(<HarmonicSquareLab />);
     const index = screen.getByRole("slider", { name: "Harmonic index n" });
-    expect(screen.getByText("3² = 9")).toBeInTheDocument();
+    expect(screen.getAllByText("3² = 9")).toHaveLength(2);
     expect(screen.getByText("330 Hz")).toBeInTheDocument();
     expect(screen.getByTestId("wave-nodes").querySelectorAll("circle")).toHaveLength(4);
 
