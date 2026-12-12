@@ -23,6 +23,7 @@ import NotFound from "./pages/NotFound";
 import QuizPage from "./pages/QuizPage";
 import TimelinePage from "./pages/TimelinePage";
 import KeyboardPage from "./pages/KeyboardPage";
+import MirrorBadge from "@/components/MirrorBadge";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <HashRouter>
+            <MirrorBadge />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/alphabet" element={<AlphabetPage />} />
