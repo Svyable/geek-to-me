@@ -1,5 +1,5 @@
 import { describe,it,expect } from "vitest";
-import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas } from "./foundations";
+import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas,divisionBarSegments } from "./foundations";
 describe("foundational experiments",()=>{
   it("preserves the division identity and terminates at the gcd",()=>{
     const {gcd,rows}=euclidSteps(252,105);
@@ -38,5 +38,24 @@ describe("completing the square",()=>{
   it("quadruples the missing area when b doubles, regardless of x",()=>{
     expect(completingSquareAreas(3,8).corner).toBe(4*completingSquareAreas(3,4).corner);
     expect(completingSquareAreas(12,8).corner).toBe(completingSquareAreas(1,8).corner);
+  });
+});
+
+describe("Euclidean division bars",()=>{
+  it("partitions every positive slider pair exactly, including zero groups and zero remainder",()=>{
+    for(let a=1;a<=100;a++) for(let b=1;b<=100;b++) {
+      const {groups,remainder}=divisionBarSegments(a,b);
+      const first=euclidSteps(a,b).rows[0];
+      expect(groups.length).toBe(first.q);
+      groups.forEach((g,i)=>expect(g).toEqual({start:i*b,length:b}));
+      expect(remainder).toEqual({start:first.q*b,length:first.r});
+      expect(remainder.start+remainder.length).toBe(a);
+    }
+  });
+  it("shows why adding one complete group preserves the remainder and gcd",()=>{
+    expect(divisionBarSegments(24,18)).toEqual({groups:[{start:0,length:18}],remainder:{start:18,length:6}});
+    expect(divisionBarSegments(42,18).remainder.length).toBe(6);
+    expect(euclidSteps(42,18).gcd).toBe(euclidSteps(24,18).gcd);
+    expect(euclidSteps(24,18).gcd).toBe(6);
   });
 });

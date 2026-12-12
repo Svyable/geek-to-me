@@ -24,3 +24,9 @@ export function completingSquareAreas(x:number,b:number) {
   const half=b/2,side=x+half;
   return {half,side,original:x*x,strip:x*half,corner:half*half,total:side*side};
 }
+
+/** Partition a positive integer dividend into full divisor-sized segments and a remainder. */
+export function divisionBarSegments(a:number,b:number) {
+  const q=Math.floor(a/b);
+  return {groups:Array.from({length:q},(_,i)=>({start:i*b,length:b})),remainder:{start:q*b,length:a%b}};
+}
