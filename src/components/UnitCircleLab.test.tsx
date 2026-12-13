@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import UnitCircleLab, { degreeToPiFraction, unitCircleModel, rotationComposition } from "./UnitCircleLab";
+import UnitCircleLab, { degreeToPiFraction, unitCircleModel, rotationComposition, rotationVelocity } from "./UnitCircleLab";
 
 describe("unit circle to waves", () => {
   it("converts every integer degree control state to an exact reduced rational multiple of pi", () => {
@@ -109,5 +109,49 @@ describe("multiplication of unit complex rotations", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(first).toHaveValue("180");
     expect(second).toHaveValue("90");
+  });
+});
+
+describe("rotation velocity per radian", () => {
+  it("has unit speed, is perpendicular to the radius, and agrees with the numerical derivative", () => {
+    const h = 1e-4;
+    for (let angle = 0; angle <= 360; angle++) {
+      const { x, y, vx, vy, start, end, head } = rotationVelocity(angle);
+      expect(x * vx + y * vy).toBeCloseTo(0, 12);
+      expect(vx * vx + vy * vy).toBeCloseTo(1, 12);
+      expect(x * vy - y * vx).toBeCloseTo(1, 12);
+      const t = angle * Math.PI / 180;
+      expect(vx).toBeCloseTo((Math.cos(t + h) - Math.cos(t - h)) / (2 * h), 7);
+      expect(vy).toBeCloseTo((Math.sin(t + h) - Math.sin(t - h)) / (2 * h), 7);
+      expect(end.x - start.x).toBeCloseTo(70 * vx, 10);
+      expect(start.y - end.y).toBeCloseTo(70 * vy, 10);
+      for (const p of [start, end, ...head]) {
+        expect(p.x).toBeGreaterThan(0);
+        expect(p.x).toBeLessThan(300);
+        expect(p.y).toBeGreaterThan(0);
+        expect(p.y).toBeLessThan(300);
+      }
+    }
+    expect(rotationVelocity(0)).toMatchObject({ vx: 0, vy: 1 });
+    expect(rotationVelocity(90)).toMatchObject({ vx: -1, vy: 0 });
+    expect(rotationVelocity(180)).toMatchObject({ vx: 0, vy: -1 });
+    expect(rotationVelocity(270)).toMatchObject({ vx: 1, vy: 0 });
+    expect(rotationVelocity(360)).toEqual(rotationVelocity(0));
+  });
+
+  it("keeps the velocity control synchronized with the original circle and reset", () => {
+    render(<UnitCircleLab />);
+    const slider = screen.getByRole("slider", { name: /Velocity angle/ });
+    const first = screen.getByRole("slider", { name: /Angle θ/ });
+    expect(slider).toHaveValue("180");
+    expect(screen.getByTestId("velocity-value")).toHaveTextContent("0.0000 − 1.0000i");
+    fireEvent.change(slider, { target: { value: "90" } });
+    expect(first).toHaveValue("90");
+    expect(screen.getByTestId("velocity-position")).toHaveTextContent("0.0000 + 1.0000i");
+    expect(screen.getByTestId("velocity-value")).toHaveTextContent("-1.0000 + 0.0000i");
+    expect(screen.getByTestId("velocity-arrow")).toHaveAttribute("x2", "80");
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(slider).toHaveValue("180");
+    expect(screen.getByTestId("velocity-arrow")).toHaveAttribute("y2", "220");
   });
 });

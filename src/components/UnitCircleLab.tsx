@@ -43,6 +43,20 @@ export function rotationComposition(alpha: number, beta: number) {
 const complexLabel = ({ re, im }: { re: number; im: number }) =>
   fmt(re) + (clean(im) < 0 ? " − " : " + ") + fmt(Math.abs(im)) + "i";
 
+// Velocity with respect to radians, not degrees: multiplication by i.
+export function rotationVelocity(angle: number) {
+  const { cosine: x, sine: y } = unitCircleModel(angle);
+  const vx = clean(-y), vy = x;
+  const start = { x: 150 + 70 * x, y: 150 - 70 * y };
+  const end = { x: start.x + 70 * vx, y: start.y - 70 * vy };
+  // Arrowhead wings are measured in display pixels; the radius and velocity share a scale.
+  const head = [
+    { x: end.x - 10 * vx + 5 * x, y: end.y + 10 * vy - 5 * y },
+    { x: end.x - 10 * vx - 5 * x, y: end.y + 10 * vy + 5 * y },
+  ];
+  return { x, y, vx, vy, start, end, head };
+}
+
 const samples = Array.from({ length: 181 }, (_, i) => unitCircleModel(2 * i).wave);
 const wavePath = (key: "cosineY" | "sineY") =>
   samples.map((p, i) => (i ? "L" : "M") + p.x + " " + p[key]).join(" ");
@@ -50,6 +64,7 @@ const wavePath = (key: "cosineY" | "sineY") =>
 export default function UnitCircleLab() {
   const [angle, setAngle] = useState(180);
   const [beta, setBeta] = useState(90);
+  const velocity = rotationVelocity(angle);
   const composition = rotationComposition(angle, beta);
   const { z, w, product, total, wrapped } = composition;
   const px = (v: number) => 150 + 100 * clean(v);
@@ -183,7 +198,49 @@ export default function UnitCircleLab() {
         (−sin φ, cos φ), and rotation is linear. Therefore multiplying the unit point at θ by the unit point at φ
         gives the unit point at θ + φ. This proves angle addition without assuming Euler's exponential formula.</p>
     </div>
+    <div className="space-y-3 rounded-lg border border-border p-3">
+      <h3 className="text-lg font-semibold">Why the complex exponential rotates</h3>
+      <p>Imagine the angle t increasing at one radian per second. The position z(t) = cos t + i sin t has velocity z′(t) = −sin t + i cos t = iz(t). Multiplication by i turns the radius through a quarter turn to give the tangent velocity.</p>
+      <label className="block space-y-2 text-sm font-medium">
+        <span className="flex flex-wrap justify-between gap-2">Velocity angle (degrees)<span className="font-mono">{angle}°</span></span>
+        <input type="range" min={0} max={360} step={1} value={angle}
+          onChange={e => setAngle(Number(e.target.value))} className="block w-full accent-primary"/>
+      </label>
+      <figure className="space-y-2">
+        <svg viewBox="0 0 300 300" className="mx-auto w-full max-w-xs" role="img"
+          aria-label={`At ${angle} degrees, position (${fmt(velocity.x)}, ${fmt(velocity.y)}) and tangent velocity (${fmt(velocity.vx)}, ${fmt(velocity.vy)}) per radian.`}>
+          <circle cx="150" cy="150" r="70" fill="none" stroke={axis} strokeDasharray="3 5"/>
+          <path d="M30 150H270 M150 30V270" stroke={axis}/>
+          <g fill="currentColor" fontSize="12">
+            <text x="270" y="141" textAnchor="end">real</text>
+            <text x="159" y="35">imaginary</text>
+          </g>
+          <line x1="150" y1="150" x2={velocity.start.x} y2={velocity.start.y}
+            stroke="currentColor" strokeWidth="2.5" strokeDasharray="5 4"/>
+          <circle cx={velocity.start.x} cy={velocity.start.y} r="5" fill="hsl(var(--card))" stroke="currentColor" strokeWidth="2"/>
+          <line x1={velocity.start.x} y1={velocity.start.y} x2={velocity.end.x} y2={velocity.end.y}
+            stroke={ink} strokeWidth="3" data-testid="velocity-arrow"/>
+          <polyline points={[velocity.head[0], velocity.end, velocity.head[1]].map(p => p.x + "," + p.y).join(" ")}
+            fill="none" stroke={ink} strokeWidth="3"/>
+        </svg>
+        <figcaption className="space-y-1 text-sm">
+          <p>Dashed radius and open circle: position. Solid arrow starting at the circle: instantaneous velocity, not the point reached one second later. Both vectors use the same scale.</p>
+          <div aria-live="polite" className="space-y-1">
+            <p>Exact angle: {radiansLabel(angle)} radians.</p>
+            <p data-testid="velocity-position">Position z ≈ {complexLabel({ re: velocity.x, im: velocity.y })}</p>
+            <p data-testid="velocity-value">Velocity iz ≈ {complexLabel({ re: velocity.vx, im: velocity.vy })} per second.</p>
+          </div>
+        </figcaption>
+      </figure>
+      <p><strong>Worked example:</strong> At t = 0, the position is 1 and the velocity is i (upward). At t = π/2, the position is i and the velocity is −1 (leftward).</p>
+      <p><strong>Predict:</strong> At t = π, the position is −1. Does the velocity point toward the center, upward, or downward?</p>
+      <details><summary className="cursor-pointer font-medium">Reveal velocity prediction</summary>
+        <p className="mt-2">Downward: i(−1) = −i. The speed remains one and the velocity is perpendicular to the radius.</p>
+      </details>
+      <p><strong>Proof (calculus):</strong> In radians, the derivatives of cos t and sin t are −sin t and cos t. Thus z′ = iz and z(0) = 1. The complex exponential w(t) = e<sup>it</sup> also satisfies w′ = iw and w(0) = 1, by the derivative rule for the exponential. To show they coincide, let d = z − w. Then d′ = id. Writing d = a + ib gives a′ = −b and b′ = a, so (a² + b²)′ = 2a(−b) + 2ba = 0. Since d(0) = 0, a² + b² stays zero and d = 0. Therefore e<sup>it</sup> = cos t + i sin t; at t = π this gives Euler's identity.</p>
+      <p className="text-xs text-muted-foreground">This argument assumes the standard differentiation rules for sine, cosine and the complex exponential. The arrow and rounded coordinates illustrate the solution; the written argument establishes the identity from those rules. No new Lean proof is claimed.</p>
+    </div>
     <p className="text-xs text-muted-foreground">The paths and decimal values are numerical illustrations; the geometric
-      and algebraic arguments prove the identities, periodicity and rotation composition above, not Euler's formula itself. No new Lean formalization is claimed.</p>
+      and algebraic arguments prove the coordinate identities, periodicity and rotation composition. The separate calculus argument derives Euler's formula from the standard differentiation rules. No new Lean formalization is claimed.</p>
   </section>;
 }
