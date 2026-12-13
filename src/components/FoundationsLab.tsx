@@ -1,5 +1,6 @@
 import { useState } from "react";
 import KaTeX from "@/components/KaTeX";
+import RiemannLesson from "./RiemannLesson";
 import { euclidSteps,diagonalFlip,primeProduct,zetaPartial,completingSquareAreas,divisionBarSegments,pythagoreanSquares } from "@/lib/foundations";
 function Slider({label,value,min,max,step=1,onChange}:{label:string;value:number;min:number;max:number;step?:number;onChange:(x:number)=>void}){
   return <label className="block text-sm">{label}: {value}<input className="block w-full accent-primary" type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))}/></label>;
@@ -117,11 +118,7 @@ export default function FoundationsLab({id}:{id:string}){
       </div>
       <p>The diagram uses positive lengths; the algebraic identity extends to all real x and b.</p>
     </>}
-    {id==="fundamental-calculus"&&<>
-      <h2 className="text-2xl font-bold">Accumulation meets differentiation</h2><p>For f(x)=x² on [0,b], rectangles approach the exact area b³/3. The antiderivative computes it without taking an infinite sum by hand.</p>
-      <svg viewBox="0 0 300 190" role="img" aria-label="Right endpoint rectangles under and above sampled quadratic curve" className="w-full max-w-md mx-auto"><path d="M25 15V165H275" stroke="currentColor" fill="none"/>{Array.from({length:n},(_,i)=>{const y=140*((i+1)/n)**2;return <rect key={i} x={25+i*250/n} y={165-y} width={250/n} height={y} stroke="currentColor" strokeWidth=".4" fill="hsl(var(--primary)/.2)"/>})}<path d={Array.from({length:101},(_,i)=>(i?"L":"M")+(25+i*2.5)+" "+(165-140*(i/100)**2)).join(" ")} stroke="hsl(var(--primary))" strokeWidth="2" fill="none"/></svg>
-      <Slider label="Endpoint b" value={b} min={1} max={8} onChange={setB}/><Slider label="Rectangles" value={n} min={2} max={100} onChange={setN}/><p className="text-sm">Plot scales with b. Right-endpoint sum: {(b**3*(n+1)*(2*n+1)/(6*n*n)).toFixed(5)} · Exact area: {(b**3/3).toFixed(5)}</p>
-    </>}
+    {id==="fundamental-calculus"&&<RiemannLesson/>}
     {id==="euler-prime-product"&&<>
       <h2 className="text-2xl font-bold">Primes encode all positive integers</h2><p>Expand each prime factor as a geometric series. Unique factorization assigns each integer to exactly one product of prime powers. The two finite truncations differ but approach the same limit for real s&gt;1.</p>
       <Slider label="Real s" value={a} min={1.1} max={4} step={.1} onChange={setA}/><Slider label="Cutoff" value={n} min={2} max={500} onChange={setN}/>
