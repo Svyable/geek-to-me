@@ -1,4 +1,5 @@
 import {useState} from "react";
+import GrowthLesson from "./GrowthLesson";
 import {Link} from "react-router-dom";
 import KaTeX from "@/components/KaTeX";
 import {growthWitness,growthLimit} from "@/lib/growthWitness";
@@ -12,7 +13,9 @@ export default function GrowthWitnessLab(){
   const y=(v:number)=>125-v*scale;
   const outcome=growthLimit(theta,p);
   return <section className="rounded-2xl border border-border bg-card p-5 md:p-8 space-y-5">
+    <GrowthLesson/>
     <h2 className="text-2xl font-bold">A witness is not a universal family</h2>
+    <p>The next experiment moves from elementary growth rules to a particular comparison of entire functions along rays. Its axes are logarithmic, unlike the shared linear scale above.</p>
     <p>Choose a transcendental entire function f(z)=eᶻ, a ray γ(t)=teⁱᶿ and a divergent comparison Φ(y)=yᵖ for y≥1 (extend by Φ(y)=y below 1). For t≥0 the maximum modulus is eᵗ. This gives an exact worked example of the comparison condition, not a proof of the universal cardinal equality.</p>
     <div className="overflow-x-auto"><KaTeX math={String.raw`\frac{|f(\gamma(t))|}{\Phi(M_f(|\gamma(t)|))}=e^{t(\cos\theta-p)}`}/></div>
     <svg viewBox="0 0 540 260" role="img" aria-label="Logarithm of numerator, comparison denominator, and their ratio along an escaping ray" className="w-full rounded bg-background">
