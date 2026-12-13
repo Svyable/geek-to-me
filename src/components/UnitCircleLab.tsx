@@ -31,12 +31,31 @@ export function unitCircleModel(angle: number) {
     wave: { x: waveX(angle), cosineY: waveY(cosine), sineY: waveY(sine) },
   };
 }
+// Compute the product by complex arithmetic, not by evaluating the sum of the angles.
+export function rotationComposition(alpha: number, beta: number) {
+  const z = rotation(alpha), w = rotation(beta);
+  const product = {
+    re: clean(z.re * w.re - z.im * w.im),
+    im: clean(z.re * w.im + z.im * w.re),
+  };
+  return { z, w, product, total: alpha + beta, wrapped: (alpha + beta) % 360 };
+}
+const complexLabel = ({ re, im }: { re: number; im: number }) =>
+  fmt(re) + (clean(im) < 0 ? " − " : " + ") + fmt(Math.abs(im)) + "i";
+
 const samples = Array.from({ length: 181 }, (_, i) => unitCircleModel(2 * i).wave);
 const wavePath = (key: "cosineY" | "sineY") =>
   samples.map((p, i) => (i ? "L" : "M") + p.x + " " + p[key]).join(" ");
 
 export default function UnitCircleLab() {
   const [angle, setAngle] = useState(180);
+  const [beta, setBeta] = useState(90);
+  const composition = rotationComposition(angle, beta);
+  const { z, w, product, total, wrapped } = composition;
+  const px = (v: number) => 150 + 100 * clean(v);
+  const py = (v: number) => 150 - 100 * clean(v);
+  const arcX = (v: number) => 150 + 72 * clean(v);
+  const arcY = (v: number) => 150 - 72 * clean(v);
   const { cosine, sine, circle, wave } = unitCircleModel(angle);
   return <section className="space-y-5 rounded-2xl border border-border bg-card p-5 md:p-8 shadow-lg">
     <h2 className="text-2xl font-bold">Unit circle to waves: eⁱᶿ · rotation is multiplication</h2>
@@ -50,7 +69,7 @@ export default function UnitCircleLab() {
     <div className="flex flex-wrap gap-2">
       {[0, 90, 180, 270, 360].map(n => <button type="button" key={n}
         className={control} onClick={() => setAngle(n)} aria-pressed={angle === n}>{n}°</button>)}
-      <button type="button" className={control} onClick={() => setAngle(180)}>Reset</button>
+      <button type="button" className={control} onClick={() => { setAngle(180); setBeta(90); }}>Reset</button>
     </div>
     <figure className="space-y-3">
       <div className="grid gap-4 md:grid-cols-2 md:items-center">
@@ -113,7 +132,58 @@ export default function UnitCircleLab() {
         A half turn sends every point (x, y) to (−x, −y), proving the sign change for every angle.
         A full turn returns every point to itself, proving both coordinates repeat every 360° (2π radians).</p>
     </div>
+    <div className="space-y-4 rounded-lg border border-border p-3">
+      <h3 className="text-lg font-semibold">Multiply two rotations</h3>
+      <p>Start at 1, turn through θ to reach z, then turn through φ to reach zw. The first angle is shared with the circle and waves above. On the unit circle, multiplication by w rotates without stretching.</p>
+      <label className="block space-y-2 text-sm font-medium">
+        <span className="flex flex-wrap justify-between gap-2">Second angle φ (degrees)<span className="font-mono">{beta}°</span></span>
+        <input type="range" min={0} max={360} step={1} value={beta}
+          onChange={e => setBeta(Number(e.target.value))} className="block w-full accent-primary"/>
+      </label>
+      <div className="flex flex-wrap gap-2">
+        {[0, 90, 180, 270, 360].map(n => <button type="button" key={n} className={control}
+          aria-pressed={beta === n} onClick={() => setBeta(n)}>Second {n}°</button>)}
+        <button type="button" className={control} onClick={() => { setAngle(90); setBeta(90); }}>Try two quarter turns</button>
+      </div>
+      <figure className="space-y-3">
+        <svg viewBox="0 0 300 300" className="mx-auto w-full max-w-sm" role="img"
+          aria-label={`First rotation ${angle} degrees, then ${beta} degrees counterclockwise; product at ${wrapped} degrees`}>
+          <circle cx="150" cy="150" r="100" fill="none" stroke={axis} strokeDasharray="3 5"/>
+          <path d="M30 150H270 M150 30V270" stroke={axis}/>
+          <g fill="currentColor" fontSize="14">
+            <text x="263" y="140">1</text><text x="37" y="140" textAnchor="end">−1</text>
+            <text x="160" y="45">i</text><text x="160" y="264">−i</text>
+          </g>
+          <line x1="150" y1="150" x2={px(z.re)} y2={py(z.im)} stroke="currentColor" strokeDasharray="6 4" strokeWidth="3"/>
+          <line x1="150" y1="150" x2={px(product.re)} y2={py(product.im)} stroke={ink} strokeWidth="2"/>
+          {beta === 360 ? <circle cx="150" cy="150" r="72" fill="none" stroke={axis} strokeWidth="2" strokeDasharray="2 3"/>
+            : beta > 0 && <path d={`M${arcX(z.re)} ${arcY(z.im)} A72 72 0 ${beta > 180 ? 1 : 0} 0 ${arcX(product.re)} ${arcY(product.im)}`}
+                fill="none" stroke={axis} strokeWidth="2" strokeDasharray="2 3"/>}
+          <circle cx={px(z.re)} cy={py(z.im)} r="9" fill="none" stroke="currentColor" strokeWidth="2" data-testid="first-rotation-point"/>
+          <path d={`M${px(product.re)} ${py(product.im)-5} l5 5 -5 5 -5 -5 Z`} fill={ink} stroke="currentColor" data-testid="product-rotation-point"/>
+        </svg>
+        <figcaption className="space-y-2 text-sm">
+          <p>Open circle and dashed radius: z after the first turn. Diamond and solid radius: zw after the second turn.
+            Dotted inner arc: the second counterclockwise turn (a whole inner circle for 360°). The markers coincide when the second turn is 0° or 360°.</p>
+          <div aria-live="polite" className="space-y-1">
+            <p data-testid="rotation-factors">z ≈ {complexLabel(z)}; w ≈ {complexLabel(w)}</p>
+            <p data-testid="rotation-product">Product zw ≈ {complexLabel(product)}</p>
+            <p data-testid="rotation-sum">Exact total: {angle}° + {beta}° = {total}° = {radiansLabel(total)} radians; direction {wrapped}° modulo 360°.</p>
+          </div>
+        </figcaption>
+      </figure>
+      <p><strong>Worked example:</strong> Two quarter turns multiply i by i. Since i² = −1, the result is a half turn: 90° + 90° = 180°.</p>
+      <p><strong>Predict:</strong> If the first turn is 270° and the second is 180°, what is the final direction and complex number?</p>
+      <details><summary className="cursor-pointer font-medium">Reveal rotation prediction</summary>
+        <p className="mt-2">The total is 450° (5π/2 radians), equivalent to 90° after removing one complete turn. The product is (−i)(−1) = i.</p>
+      </details>
+      <p><strong>Proof (algebra and geometry):</strong> For any point x + iy, multiplication by cos φ + i sin φ gives
+        (x cos φ − y sin φ) + i(x sin φ + y cos φ), using i² = −1.
+        These are exactly the coordinates of a rotation: its images of the unit basis vectors are (cos φ, sin φ) and
+        (−sin φ, cos φ), and rotation is linear. Therefore multiplying the unit point at θ by the unit point at φ
+        gives the unit point at θ + φ. This proves angle addition without assuming Euler's exponential formula.</p>
+    </div>
     <p className="text-xs text-muted-foreground">The paths and decimal values are numerical illustrations; the geometric
-      argument proves the identities and periodicity above, not Euler's formula itself. No new Lean formalization is claimed.</p>
+      and algebraic arguments prove the identities, periodicity and rotation composition above, not Euler's formula itself. No new Lean formalization is claimed.</p>
   </section>;
 }

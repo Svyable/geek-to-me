@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import UnitCircleLab, { degreeToPiFraction, unitCircleModel } from "./UnitCircleLab";
+import UnitCircleLab, { degreeToPiFraction, unitCircleModel, rotationComposition } from "./UnitCircleLab";
 
 describe("unit circle to waves", () => {
   it("converts every integer degree control state to an exact reduced rational multiple of pi", () => {
@@ -70,5 +70,44 @@ describe("unit circle to waves", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(slider).toHaveValue("180");
     expect(screen.getByTestId("circle-point")).toHaveAttribute("cx", "50");
+  });
+});
+
+describe("multiplication of unit complex rotations", () => {
+  it("agrees with angle addition and preserves unit magnitude for integer degree states", () => {
+    let maxError = 0;
+    for (let a = 0; a <= 360; a++) for (let b = 0; b <= 360; b++) {
+      const { product, total, wrapped } = rotationComposition(a, b);
+      const direct = unitCircleModel(a + b);
+      maxError = Math.max(maxError, Math.abs(product.re - direct.cosine),
+        Math.abs(product.im - direct.sine), Math.abs(product.re ** 2 + product.im ** 2 - 1));
+      if (total !== a + b || wrapped !== (a + b) % 360) throw new Error("Incorrect angle sum");
+    }
+    expect(maxError).toBeLessThan(1e-12);
+    expect(rotationComposition(90, 90).product).toEqual({ re: -1, im: 0 });
+    expect(rotationComposition(270, 180).product).toEqual({ re: 0, im: 1 });
+    expect(rotationComposition(360, 360)).toMatchObject({ total: 720, wrapped: 0, product: { re: 1, im: 0 } });
+  });
+
+  it("shares the first angle, updates the product and handles full turns and reset", () => {
+    render(<UnitCircleLab />);
+    const first = screen.getByRole("slider", { name: /Angle θ/ });
+    const second = screen.getByRole("slider", { name: /Second angle φ/ });
+    expect(second).toHaveValue("90");
+    expect(screen.getByTestId("rotation-product")).toHaveTextContent("0.0000 − 1.0000i");
+    fireEvent.click(screen.getByRole("button", { name: "Try two quarter turns" }));
+    expect(first).toHaveValue("90");
+    expect(second).toHaveValue("90");
+    expect(screen.getByTestId("rotation-product")).toHaveTextContent("-1.0000 + 0.0000i");
+    expect(screen.getByTestId("product-rotation-point")).toHaveAttribute("d", "M50 145 l5 5 -5 5 -5 -5 Z");
+    fireEvent.change(first, { target: { value: "270" } });
+    fireEvent.change(second, { target: { value: "180" } });
+    expect(screen.getByTestId("rotation-sum")).toHaveTextContent("450° = 5π/2 radians; direction 90°");
+    expect(screen.getByTestId("rotation-product")).toHaveTextContent("0.0000 + 1.0000i");
+    fireEvent.click(screen.getByRole("button", { name: "Second 360°" }));
+    expect(screen.getByTestId("rotation-sum")).toHaveTextContent("630° = 7π/2 radians; direction 270°");
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(first).toHaveValue("180");
+    expect(second).toHaveValue("90");
   });
 });
