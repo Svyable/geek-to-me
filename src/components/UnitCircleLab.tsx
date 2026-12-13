@@ -9,6 +9,18 @@ const fmt = (n: number) => clean(n).toFixed(4);
 const waveX = (angle: number) => 36 + angle * 264 / 360;
 const waveY = (value: number) => 105 - 70 * value;
 
+// An integer degree angle equals this reduced rational multiple of π radians.
+export function degreeToPiFraction(angle: number) {
+  let a = angle, b = 180;
+  while (b !== 0) [a, b] = [b, a % b];
+  return { numerator: angle / a, denominator: 180 / a };
+}
+function radiansLabel(angle: number) {
+  const { numerator, denominator } = degreeToPiFraction(angle);
+  if (numerator === 0) return "0";
+  return (numerator === 1 ? "" : numerator) + "π" + (denominator === 1 ? "" : "/" + denominator);
+}
+
 // Both graphs use the very same rotation model. The paths sample one full turn.
 export function unitCircleModel(angle: number) {
   const { re, im } = rotation(angle);
@@ -29,7 +41,7 @@ export default function UnitCircleLab() {
   return <section className="space-y-5 rounded-2xl border border-border bg-card p-5 md:p-8 shadow-lg">
     <h2 className="text-2xl font-bold">Unit circle to waves: eⁱᶿ · rotation is multiplication</h2>
     <p>Rotate a point on a circle of radius 1. Its horizontal coordinate is cos θ and its vertical coordinate is sin θ.
-      Track those two coordinates against the angle to see where the waves come from.</p>
+      Track those two coordinates against the angle to see where the waves come from. A half turn is 180° = π radians, so an angle in degrees converts to radians by multiplying by π/180.</p>
     <label className="block space-y-2 text-sm font-medium">
       <span className="flex flex-wrap justify-between gap-2">Angle θ (degrees)<span className="font-mono">{angle}°</span></span>
       <input type="range" min={0} max={360} step={1} value={angle}
@@ -79,18 +91,22 @@ export default function UnitCircleLab() {
       <figcaption className="text-sm space-y-1">
         <p>Cosine: horizontal projection, solid line and circle marker. Sine: vertical projection, dashed line and square marker.
           The wave cursor and rotating point share the same angle.</p>
-        <p className="font-mono" aria-live="polite">θ = {angle}°; cos θ = {fmt(cosine)}; sin θ = {fmt(sine)}</p>
+        <div aria-live="polite" className="space-y-1">
+          <p className="font-mono">θ = {angle}°; cos θ = {fmt(cosine)}; sin θ = {fmt(sine)}</p>
+          <p data-testid="radian-angle">Exact angle: {angle}° = {radiansLabel(angle)} radians.</p>
+          <p data-testid="complex-coordinate">Complex coordinate (rounded): {fmt(cosine)} {sine < 0 ? "−" : "+"} {fmt(Math.abs(sine))}i.</p>
+        </div>
       </figcaption>
     </figure>
     <div className="space-y-3 rounded-lg border border-border p-3">
       <h3 className="font-semibold">Worked example: a quarter turn</h3>
       <p>At 90° (π/2 radians), the point is (0, 1). Cosine is 0 and sine is 1.
         Euler's formula writes the same point as eⁱᶿ = cos θ + i sin θ, with θ measured in radians.
-        At 180° it gives −1, hence eⁱᵖⁱ + 1 = 0.</p>
-      <p><strong>Predict:</strong> What happens to both coordinates after another half turn (180°)?</p>
+        At 180° = π radians it gives −1, hence e<sup>iπ</sup> + 1 = 0. At 270° = 3π/2 radians, the same formula gives −i.</p>
+      <p><strong>Predict:</strong> Starting at 90°, what is the exact radian angle and complex coordinate after another half turn (180°)? What happens to both coordinates?</p>
       <details><summary className="cursor-pointer font-medium">Reveal explanation</summary>
         <p className="mt-2">Both coordinates change sign. For example, 90° gives (0, 1) and 270° gives (0, −1).
-          After a full turn the original coordinates return.</p>
+          The new angle is 270° = 3π/2 radians and the complex coordinate is −i. After a full turn the original coordinates return.</p>
       </details>
       <p><strong>Proof (geometry):</strong> By the unit-circle definitions, the coordinates of the point P are
         (cos θ, sin θ). Its distance from the origin is 1, so Pythagoras gives cos² θ + sin² θ = 1.
