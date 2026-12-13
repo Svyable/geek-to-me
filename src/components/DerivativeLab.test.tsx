@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import DerivativeLab, { derivativeModel } from "./DerivativeLab";
+
+describe("derivative as a two-sided limit", () => {
+  it("preserves both point incidences, exact signed quotient and dyadic error across all controls", () => {
+    for (let a = -2; a <= 2; a++) {
+      for (const side of [-1, 1] as const) {
+        for (let power = 0; power <= 5; power++) {
+          const m = derivativeModel(a, side, power);
+          expect(m.h).not.toBe(0);
+          expect(Math.sign(m.h)).toBe(side);
+          expect(m.qx).toBe(a + m.h);
+          expect(m.q).toBe(m.qx ** 2);
+          expect(m.rise / m.h).toBe(m.secant);
+          expect(m.tangent).toBe(2 * a);
+          expect(m.error).toBe(m.h);
+          expect(Math.abs(m.error)).toBe(2 ** (-power));
+          for (const [line, slope] of [[m.secantLine, m.secant], [m.tangentLine, m.tangent]] as const) {
+            expect(line.left).toBeLessThanOrEqual(a);
+            expect(line.right).toBeGreaterThanOrEqual(a);
+            expect(line.leftY).toBeCloseTo(m.p + slope * (line.left - a));
+            expect(line.rightY).toBeCloseTo(m.p + slope * (line.right - a));
+            for (const x of [line.left, line.right]) expect(Math.abs(x)).toBeLessThanOrEqual(3);
+            for (const y of [line.leftY, line.rightY]) {
+              expect(y).toBeGreaterThanOrEqual(-1 - 1e-10);
+              expect(y).toBeLessThanOrEqual(9 + 1e-10);
+            }
+          }
+          expect(m.secantLine.left).toBeLessThanOrEqual(m.qx + 1e-10);
+          expect(m.secantLine.right).toBeGreaterThanOrEqual(m.qx - 1e-10);
+        }
+      }
+    }
+  });
+
+  it("updates geometry and readout for both directions, zero tangent, and reset", () => {
+    render(<DerivativeLab/>);
+    const point = screen.getByRole("slider", {name:/Fixed point a/});
+    const halvings = screen.getByRole("slider", {name:/Halvings/});
+    const direction = screen.getByRole("combobox", {name:/Approach from/});
+    expect(screen.getByText("Secant slope = 3")).toBeInTheDocument();
+    expect(screen.getByTestId("signed-step")).toHaveAttribute("d", "M146 229 H172 V151");
+    fireEvent.change(direction, {target:{value:"-1"}});
+    fireEvent.change(halvings, {target:{value:"1"}});
+    expect(screen.getByText("Secant slope = 1.5")).toBeInTheDocument();
+    expect(screen.getByText("Signed slope error = -0.5")).toBeInTheDocument();
+    expect(screen.getByRole("img")).toHaveAccessibleName(/Q at \(0.5, 0.25\)/);
+    fireEvent.change(point, {target:{value:"0"}});
+    expect(screen.getByText("Tangent slope = 0")).toBeInTheDocument();
+    expect(screen.getByTestId("tangent-line")).toHaveAttribute("y1", "255");
+    expect(screen.getByTestId("tangent-line")).toHaveAttribute("y2", "255");
+    fireEvent.click(screen.getByRole("button", {name:"Reset"}));
+    expect(point).toHaveValue("1");
+    expect(halvings).toHaveValue("0");
+    expect(direction).toHaveValue("1");
+    expect(screen.getByText("Secant slope = 3")).toBeInTheDocument();
+  });
+});
