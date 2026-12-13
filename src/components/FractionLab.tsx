@@ -15,8 +15,10 @@ function FractionBar({ row, y, label }: { row: Row; y: number; label: string }) 
     <rect x={left} y={y} width={selectedWidth} height={height} fill="hsl(var(--primary)/.38)" />
     <rect x={left} y={y} width={width} height={height} fill="none" stroke="currentColor" />
     {row.cells.slice(1).map(cell => <line key={cell.start} x1={left + width * cell.start} x2={left + width * cell.start} y1={y} y2={y + height} stroke="currentColor" strokeWidth=".7" />)}
-    <path d={`M${left} ${y+height+4}V${y+height+8}H${left+selectedWidth}V${y+height+4}`} fill="none" stroke="currentColor" strokeWidth="2" />
-    <text x={left} y={y+height+23} fill="currentColor" fontSize="11">Bracket: selected length</text>
+    <line x1={left + selectedWidth} x2={left + selectedWidth} y1={y-3} y2={y+height+3}
+      stroke="currentColor" strokeWidth="2" data-testid={label + "-endpoint"} />
+    {row.selected > 0 && <path d={`M${left} ${y+height+4}V${y+height+8}H${left+selectedWidth}V${y+height+4}`} fill="none" stroke="currentColor" strokeWidth="2" />}
+    <text x={left} y={y+height+23} fill="currentColor" fontSize="11">{row.selected === 0 ? "No selected length" : "Bracket: selected length"}</text>
   </g>;
 }
 
@@ -41,13 +43,25 @@ export default function FractionLab() {
         <FractionBar row={original} y={22} label="Before" />
         <FractionBar row={subdivided} y={110} label="After" />
       </svg>
-      <figcaption className="text-sm">Both bars have the same whole length. Shading and the bracket mark the selected portion; vertical lines separate equal pieces.</figcaption>
+      <figcaption className="text-sm">Both bars have the same whole length. Shading and the bracket mark the selected portion; the bold endpoint marks where it ends, even at zero or one. Thin vertical lines separate equal pieces.</figcaption>
     </figure>
-    <p className="font-mono text-lg" aria-live="polite">{n}/{d} = ({n} × {k})/({d} × {k}) = {subdivided.selected}/{subdivided.total}</p>
+    <div aria-live="polite" className="space-y-2">
+      <p className="font-mono text-lg">{n}/{d} = ({n} × {k})/({d} × {k}) = {subdivided.selected}/{subdivided.total}</p>
+      <div className="grid gap-2 sm:grid-cols-2 text-sm">
+        <p className="rounded border border-border p-2" data-testid="selected-count">Selected pieces: {n} × {k} = {subdivided.selected}</p>
+        <p className="rounded border border-border p-2" data-testid="unselected-count">Unselected pieces: {d-n} × {k} = {subdivided.total-subdivided.selected}</p>
+      </div>
+      <p className="text-sm">Both counts are multiplied by the same factor. The selected length and the whole stay fixed.</p>
+    </div>
+    <button type="button" className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary"
+      onClick={() => { setChoice(2); setK(2); }}>Reset</button>
     <div className="rounded-lg border border-border p-3 space-y-2">
       <h3 className="font-semibold">Worked example: two thirds</h3>
       <p>Two of three equal pieces are selected. Cut each piece in half: now four of six pieces are selected, but the selected length stays the same. So 2/3 = 4/6.</p>
-      <p><strong>Notice:</strong> Start at 2/3. Predict the new numerator and denominator if each third is split into three pieces. Will the selected length move? Try the slider.</p>
+      <p><strong>Predict:</strong> Start at 2/3. If each third is split into three pieces, how many selected and unselected pieces will there be? Will the selected endpoint move? Try the slider.</p>
+      <details><summary className="cursor-pointer font-medium">Reveal explanation</summary>
+        <p className="mt-2">Six selected pieces and three unselected pieces, making nine in total. The two selected thirds become six ninths; the unselected third becomes three ninths. Both endpoints stay at the same location. Adding three to both counts is not the same operation: 5/6 is not 2/3.</p>
+      </details>
       <p><strong>Why it works:</strong> For positive integers d and k, multiplying both n and d by k preserves the fraction because (n × k)/(d × k) = (n/d) × (k/k) = n/d. The factor k/k equals one.</p>
     </div>
     <p className="text-xs text-muted-foreground">Exact arithmetic explanation; the diagram illustrates the identity, not a browser-checked Lean proof. This model uses fractions from zero to one.</p>
