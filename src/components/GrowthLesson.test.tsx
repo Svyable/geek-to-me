@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import GrowthWitnessLab from "./GrowthWitnessLab";
-import { growthAt } from "./GrowthLesson";
+import { growthAt, growthIncrement } from "./GrowthLesson";
 
 describe("linear versus exponential growth", () => {
   it("matches independent exact repeated addition and multiplication for every control state", () => {
@@ -16,6 +16,14 @@ describe("linear versus exponential growth", () => {
         expect(BigInt(p.denominator)).toBe(denominator);
         expect(p.exponential>=p.linear).toBe(true);
         expect(p.exponential===p.linear).toBe(k===0||n<=1);
+        const increment=growthIncrement(k,n);
+        if(n===0) expect(increment).toBeNull();
+        else {
+          expect(increment?.denominator).toBe(p.denominator);
+          expect(BigInt(increment!.linear)).toBe(BigInt(k)*10n**BigInt(n-1));
+          expect(BigInt(increment!.exponential)).toBe(BigInt(k)*BigInt(10+k)**BigInt(n-1));
+          expect(increment!.linear===increment!.exponential).toBe(k===0||n===1);
+        }
         add=10n*add+BigInt(k)*denominator;
         multiply*=BigInt(10+k);
         denominator*=10n;
@@ -32,10 +40,17 @@ describe("linear versus exponential growth", () => {
     expect(lesson.getByTestId("exponential-value")).toHaveTextContent("11.391");
     fireEvent.click(lesson.getByRole("button",{name:"Step 2"}));
     expect(lesson.getByTestId("growth-gap")).toHaveTextContent("0.250");
+    expect(lesson.getByTestId("linear-gain")).toHaveTextContent("0.500");
+    expect(lesson.getByTestId("exponential-gain")).toHaveTextContent("0.750");
+    expect(lesson.getByTestId("latest-linear-segment")).toHaveAttribute("d",expect.stringMatching(/^M70 .* L96 /));
+    expect(lesson.getByTestId("latest-exponential-segment")).toHaveAttribute("d",expect.stringMatching(/^M70 .* L96 /));
     expect(lesson.getByTestId("exponential-marker")).toHaveAttribute("cx","96");
     fireEvent.change(rate,{target:{value:"0"}});
     expect(lesson.getByTestId("linear-path").getAttribute("d")).toEqual(lesson.getByTestId("exponential-path").getAttribute("d"));
     expect(lesson.getByText("The two values are exactly equal.")).toBeInTheDocument();
+    expect(lesson.getByTestId("linear-gain")).toHaveTextContent("0.000");
+    expect(lesson.getByTestId("exponential-gain")).toHaveTextContent("0.000");
+    expect(lesson.getByText(/Equal gains this step/)).toBeInTheDocument();
     fireEvent.change(rate,{target:{value:"10"}});
     fireEvent.change(step,{target:{value:"10"}});
     expect(lesson.getByTestId("exponential-value")).toHaveTextContent("1024.000");
@@ -43,6 +58,9 @@ describe("linear versus exponential growth", () => {
     expect(lesson.getByTestId("exponential-marker")).toHaveAttribute("cy","26");
     fireEvent.click(lesson.getByRole("button",{name:"Step 0"}));
     expect(lesson.getByTestId("growth-gap")).toHaveTextContent("0.000");
+    expect(lesson.queryByTestId("latest-linear-segment")).not.toBeInTheDocument();
+    expect(lesson.queryByTestId("latest-exponential-segment")).not.toBeInTheDocument();
+    expect(lesson.getByText("No gain yet: step 0 is the starting value.")).toBeInTheDocument();
     fireEvent.click(lesson.getByRole("button",{name:"Reset"}));
     expect(rate).toHaveValue("5");
     expect(step).toHaveValue("6");
