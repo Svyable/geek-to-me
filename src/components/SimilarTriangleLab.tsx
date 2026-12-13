@@ -4,12 +4,18 @@ import { useState } from "react";
 const unit = 15;
 const originX = 50;
 
-export function similarTriangleModel(k: number) {
-  return { base: 4 * k, height: 3 * k, hypotenuse: 5 * k };
+export function similarTriangleModel(k: number, mode: "uniform" | "height" = "uniform") {
+  const base = mode === "uniform" ? 4 * k : 4;
+  const height = 3 * k;
+  return { base, height, hypotenuse: mode === "uniform" ? 5 * k : Math.hypot(base, height) };
 }
 
-function Triangle({ k, y, label }: { k: number; y: number; label: string }) {
-  const { base, height, hypotenuse } = similarTriangleModel(k);
+function hypotenuseLabel(base: number, height: number, hypotenuse: number) {
+  return Number.isInteger(hypotenuse) ? String(hypotenuse) : `√${base ** 2 + height ** 2}`;
+}
+
+function Triangle({ k, y, label, mode = "uniform" }: { k: number; y: number; label: string; mode?: "uniform" | "height" }) {
+  const { base, height, hypotenuse } = similarTriangleModel(k, mode);
   const right = originX + unit * base;
   const top = y - unit * height;
   return <g>
@@ -18,52 +24,65 @@ function Triangle({ k, y, label }: { k: number; y: number; label: string }) {
       fill="hsl(var(--primary)/.12)" stroke="currentColor" strokeWidth="1.6"
       data-testid={k === 1 && y === 78 ? "reference-triangle" : "scaled-triangle"}/>
     <path d={`M${originX} ${y-9} h9 v9`} fill="none" stroke="currentColor"/>
-    {/* The acute angle has cos = 4/5 and sin = 3/5 in both triangles. */}
-    <path d={`M${right-15} ${y} A15 15 0 0 1 ${right-12} ${y-9}`}
-      fill="none" stroke="currentColor" strokeWidth="1.5"/>
+    {/* Draw the actual acute angle, including when only the height changes. */}
+    <path d={`M${right-15} ${y} A15 15 0 0 1 ${right-15*base/hypotenuse} ${y-15*height/hypotenuse}`}
+      fill="none" stroke="currentColor" strokeWidth="1.5"
+      data-testid={y === 78 ? "reference-angle" : "scaled-angle"}/>
     <g fill="currentColor" fontSize="13">
       <text x={(originX+right)/2} y={y+18} textAnchor="middle">{base}</text>
       <text x={originX-9} y={(top+y)/2+4} textAnchor="end">{height}</text>
-      <text x={(originX+right)/2+8} y={(top+y)/2-7}>{hypotenuse}</text>
+      <text x={(originX+right)/2+8} y={(top+y)/2-7}>{hypotenuseLabel(base, height, hypotenuse)}</text>
     </g>
   </g>;
 }
 
 export default function SimilarTriangleLab() {
   const [k, setK] = useState(2);
-  const { base, height, hypotenuse } = similarTriangleModel(k);
+  const [mode, setMode] = useState<"uniform" | "height">("uniform");
+  const { base, height, hypotenuse } = similarTriangleModel(k, mode);
+  const hypLabel = hypotenuseLabel(base, height, hypotenuse);
+  const similar = 4 * height === 3 * base;
   return <section className="rounded-2xl border border-border bg-card p-5 md:p-8 space-y-5">
     <h2 className="text-2xl font-bold">Similar triangles: same shape, different size</h2>
     <p>Scale every side of a 3–4–5 right triangle by the same positive factor.
-      The corresponding angles stay equal even though the side lengths change.</p>
+      The corresponding angles stay equal even though the side lengths change. Compare that with stretching only the height.</p>
     <div className="grid gap-5 md:grid-cols-2 md:items-start">
       <figure className="space-y-2">
         <svg viewBox="0 0 260 300" className="w-full max-w-sm mx-auto" role="img"
-          aria-label={`Reference right triangle: base 4, height 3, hypotenuse 5. Scaled right triangle: base ${base}, height ${height}, hypotenuse ${hypotenuse}. Both use the same length scale and have matching angles.`}>
+          aria-label={`Reference right triangle: base 4, height 3, hypotenuse 5. Scaled right triangle: base ${base}, height ${height}, hypotenuse ${hypLabel}. Both use the same length scale. ${similar ? "The corresponding angles match." : "The acute angles differ."}`}>
           <Triangle k={1} y={78} label="Reference"/>
           <path d="M12 105H248" stroke="currentColor" strokeOpacity=".25" strokeDasharray="4 4"/>
-          <Triangle k={k} y={265} label={`Scaled × ${k}`}/>
+          <Triangle k={k} y={265} label={mode === "uniform" ? `Scaled × ${k}` : `Height only × ${k}`} mode={mode}/>
         </svg>
         <figcaption className="text-sm space-y-1">
           <p>Both triangles use one fixed scale. The square marks each right angle;
-            the arc marks the matching acute angle at the right-hand vertex.</p>
+            the arc shows the acute angle at the right-hand vertex. Compare its size in the two triangles.</p>
           <p>Reference: base 4, height 3, hypotenuse 5.
-            Scaled: base {base}, height {height}, hypotenuse {hypotenuse}.</p>
+            Scaled: base {base}, height {height}, hypotenuse {hypLabel}.</p>
         </figcaption>
       </figure>
       <div className="space-y-4">
+        <label className="block text-sm font-medium">Scaling mode
+          <select value={mode} onChange={e => setMode(e.target.value as "uniform" | "height")}
+            className="block w-full rounded border border-border bg-background p-2">
+            <option value="uniform">All sides together</option>
+            <option value="height">Height only</option>
+          </select>
+        </label>
         <label className="block text-sm font-medium">Scale factor k: {k}
           <input type="range" min={1} max={3} step={1} value={k}
             onChange={e => setK(Number(e.target.value))} className="block w-full accent-primary"/>
         </label>
         <div className="rounded-lg border border-border p-3 space-y-2" aria-live="polite">
-          <p className="font-mono">Height / base = {height}/{base} = 3/4</p>
-          <p className="font-mono">Height / hypotenuse = {height}/{hypotenuse} = 3/5</p>
-          <p>Every corresponding side is {k} times its reference length.
-            Both acute angles are unchanged.</p>
+          <p className="font-mono">Height / base = {height}/{base}{similar ? " = 3/4" : " ≠ 3/4"}</p>
+          <p className="font-mono">Height / hypotenuse = {height}/{hypLabel}{similar ? " = 3/5" : " ≠ 3/5"}</p>
+          <p>Cross products: 4 × {height} = {4*height}; 3 × {base} = {3*base}.</p>
+          {similar ? <p>Same shape: both acute angles are unchanged.</p>
+            : <p>Different shape: the height has grown but the base is fixed, so the right-hand acute angle is larger.</p>}
+          {mode === "uniform" && <p>Every corresponding side is {k} times its reference length.</p>}
           {k === 1 && <p>The triangles are also congruent at scale factor 1.</p>}
         </div>
-        <button type="button" onClick={() => setK(2)}
+        <button type="button" onClick={() => { setK(2); setMode("uniform"); }}
           className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary">Reset</button>
       </div>
     </div>
@@ -72,7 +91,7 @@ export default function SimilarTriangleLab() {
       <p>The sides 3, 4, 5 become 6, 8, 10. The height-to-base ratio is still
         6/8 = 3/4, so the sloping side has the same steepness.</p>
       <p><strong>Predict:</strong> At scale factor 3, what is the hypotenuse?
-        Would tripling only the height while keeping the base fixed preserve the shape?</p>
+        Would tripling only the height while keeping the base fixed preserve the shape? Predict first, then switch to Height only.</p>
       <details>
         <summary className="cursor-pointer font-medium">Reveal explanation</summary>
         <p className="mt-2">The hypotenuse becomes 15. Tripling only the height changes
@@ -85,8 +104,7 @@ export default function SimilarTriangleLab() {
         have ratio k. By the side-side-side similarity criterion, corresponding
         angles are equal. In particular, (3k)/(4k) = 3/4 because k is nonzero.</p>
     </div>
-    <p className="text-xs text-muted-foreground">The diagram illustrates exact integer lengths
-      at the selected scales. The written proof applies to every positive real scale factor.
-      No Lean formalization is claimed.</p>
+    <p className="text-xs text-muted-foreground">The diagram illustrates exact leg lengths at the selected scales; irrational hypotenuses are labeled with exact radicals. SVG coordinates for the arcs are numerical. The written proof applies to every positive real scale factor.
+      For a height-only stretch with k &gt; 1, the leg ratio 3k/4 differs from 3/4, so the triangles cannot be similar. No Lean formalization is claimed.</p>
   </section>;
 }
