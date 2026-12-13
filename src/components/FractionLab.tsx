@@ -60,7 +60,7 @@ export default function FractionLab() {
       <p>Two of three equal pieces are selected. Cut each piece in half: now four of six pieces are selected, but the selected length stays the same. So 2/3 = 4/6.</p>
       <p><strong>Predict:</strong> Start at 2/3. If each third is split into three pieces, how many selected and unselected pieces will there be? Will the selected endpoint move? Try the slider.</p>
       <details><summary className="cursor-pointer font-medium">Reveal explanation</summary>
-        <p className="mt-2">Six selected pieces and three unselected pieces, making nine in total. The two selected thirds become six ninths; the unselected third becomes three ninths. Both endpoints stay at the same location. Adding three to both counts is not the same operation: 5/6 is not 2/3.</p>
+        <p className="mt-2">Six selected pieces and three unselected pieces, making nine in total. The two selected thirds become six ninths; the unselected third becomes three ninths. Both endpoints stay at the same location. Adding three to the numerator and denominator is not the same operation: 5/6 is not 2/3.</p>
       </details>
       <p><strong>Why it works:</strong> For positive integers d and k, multiplying both n and d by k preserves the fraction because (n × k)/(d × k) = (n/d) × (k/k) = n/d. The factor k/k equals one.</p>
     </div>
