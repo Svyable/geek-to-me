@@ -61,5 +61,59 @@
     "sourcePath": "formal/SquareClock.lean",
     "statement": "∀ n : Nat, ((n + 6) * (n + 6)) % 12 = (n * n) % 12",
     "scope": "All natural n. Proves the exact six-step period of square residues on a twelve-position clock."
+  },
+  {
+    "objectId": "square-clock",
+    "sourcePath": "formal/SquareClock.lean",
+    "id": "square-congruence-v1",
+    "title": "Squaring preserves congruence at any modulus",
+    "theorem": "GeekToMe.square_mod_congruence",
+    "statement": "∀ m a b : Nat, a % m = b % m → (a * a) % m = (b * b) % m",
+    "scope": "Unconditional universal congruence law, all Nat moduli including zero."
+  },
+  {
+    "objectId": "square-clock",
+    "sourcePath": "formal/SquareClock.lean",
+    "id": "consecutive-square-odd-gap-v1",
+    "title": "Every consecutive-square gap is the next odd number",
+    "theorem": "GeekToMe.consecutive_square_odd_gap",
+    "statement": "∀ n : Nat, (n + 1) * (n + 1) = n * n + (2 * n + 1)",
+    "scope": "Unconditional identity for every natural n."
+  },
+  {
+    "objectId": "square-clock",
+    "sourcePath": "formal/SquareClock.lean",
+    "id": "square-mod-twelve-factor-through-six-v1",
+    "title": "Every square's residue modulo twelve factors through its input modulo six",
+    "theorem": "GeekToMe.square_mod_twelve_mod_six",
+    "statement": "∀ n : Nat, (n * n) % 12 = ((n % 6) * (n % 6)) % 12",
+    "scope": "Unbounded domain, finite quotient. The exact transfer bridge from the six-element table."
+  },
+  {
+    "objectId": "square-clock",
+    "sourcePath": "formal/SquareClock.lean",
+    "id": "square-mod-twelve-fibers-v1",
+    "title": "Exact input fibers of every allowable square residue",
+    "theorem": "GeekToMe.square_mod_twelve_fibers",
+    "statement": "∀ n : Nat, (((n * n) % 12 = 0 ↔ n % 6 = 0) ∧ ((n * n) % 12 = 1 ↔ n % 6 = 1 ∨ n % 6 = 5) ∧ ((n * n) % 12 = 4 ↔ n % 6 = 2 ∨ n % 6 = 4) ∧ ((n * n) % 12 = 9 ↔ n % 6 = 3))",
+    "scope": "Complete unrestricted characterization of the preimage of each residue, not just the set of possible outputs."
+  },
+  {
+    "objectId": "square-clock",
+    "sourcePath": "formal/SquareClock.lean",
+    "id": "square-mod-twelve-period-iff-v1",
+    "title": "All square-clock periods are exactly the multiples of six",
+    "theorem": "GeekToMe.square_mod_twelve_period_iff",
+    "statement": "∀ k : Nat, (∀ n : Nat, ((n + k) * (n + k)) % 12 = (n * n) % 12) ↔ k % 6 = 0",
+    "scope": "All shifts including zero; necessity and sufficiency for an unrestricted Nat-period, proving exact period rigidity."
+  },
+  {
+    "objectId": "square-clock",
+    "sourcePath": "formal/SquareClock.lean",
+    "id": "square-mod-twelve-minimal-positive-period-v1",
+    "title": "Six is the minimal positive period of the square clock",
+    "theorem": "GeekToMe.square_mod_twelve_minimal_positive_period",
+    "statement": "∀ k : Nat, 0 < k → (∀ n : Nat, ((n + k) * (n + k)) % 12 = (n * n) % 12) → 6 ≤ k",
+    "scope": "Follows from exact all-period characterization; no smaller positive period exists."
   }
 ]
