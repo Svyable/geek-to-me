@@ -22,6 +22,9 @@ export default function ProbabilityLesson() {
   const [seed, setSeed] = useState(1);
   const counts = twoStepCounts(seed, trials);
   const observed = counts.map(c => c / trials);
+  // |returns / trials - 1/2|, computed before rounding.
+  const errorNumerator = Math.abs(2 * counts[1] - trials);
+  const errorDenominator = 2 * trials;
   const py = (p: number) => 180 - 144 * p;
   const button = "rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary";
   return <section aria-label="Exact probability and simulated frequency" className="space-y-4 rounded-xl border border-border p-4">
@@ -54,6 +57,7 @@ export default function ProbabilityLesson() {
         </label>
         <div className="flex flex-wrap gap-2">
           {[10,100,1000].map(n=><button type="button" key={n} className={button} onClick={()=>setTrials(n)}>{n} walks</button>)}
+          <button type="button" className={`${button} disabled:opacity-50`} disabled={trials === 1000} onClick={()=>setTrials(n=>Math.min(n+1,1000))}>Add one walk</button>
         </div>
         <p className="text-sm">Sequence {seed}: increasing the count extends the same seeded sequence; decreasing it reuses the earlier prefix.</p>
         <div className="flex flex-wrap gap-2">
@@ -62,6 +66,7 @@ export default function ProbabilityLesson() {
         </div>
         <div aria-live="polite" className="space-y-2">
           <p className="font-medium">Return to zero: exactly 1/2; observed {counts[1]}/{trials} (≈ {(100*observed[1]).toFixed(1)}%).</p>
+          <p>Distance from the exact return probability: <strong>{errorNumerator}/{errorDenominator}</strong> (≈ {(100*errorNumerator/errorDenominator).toFixed(1)} percentage points).</p>
           <table className="w-full text-sm text-left">
             <caption className="sr-only">Exact probabilities and observed frequencies by endpoint</caption>
             <thead><tr><th scope="col">Endpoint</th><th scope="col">Exact</th><th scope="col">Observed</th></tr></thead>
@@ -76,8 +81,10 @@ export default function ProbabilityLesson() {
     <div className="space-y-2">
       <p><strong>Worked example:</strong> In the first 10 walks of the default sequence, 6 return to zero. The observed frequency is 6/10 = 60%, even though the exact probability is 50%.</p>
       <p><strong>Predict:</strong> If the first two walks include one return, can adding a third walk move the observed frequency farther from 1/2?</p>
+      <button type="button" className={button} onClick={()=>{setSeed(1);setTrials(2);}}>Try prediction: first two walks</button>
+      <p className="text-sm">This loads the first two walks of sequence 1, with one return. Predict, then use Add one walk above to test what happens to the distance from 1/2.</p>
       <details><summary className="cursor-pointer font-medium">Reveal explanation</summary>
-        <p className="mt-2">Yes. If the third walk returns, the frequency moves from 1/2 to 2/3. If it does not, the frequency becomes 1/3. Either way it moves farther away.</p>
+        <p className="mt-2">Yes. If the third walk returns, the frequency moves from 1/2 to 2/3. If it does not, the frequency becomes 1/3. Either way its distance from 1/2 grows from 0 to 1/6. In sequence 1 the third walk returns, so the observed frequency becomes 2/3.</p>
       </details>
       <p><strong>Proof under the fair independent coin model:</strong> The four equally likely ordered pairs are TT, TH, HT and HH. Their endpoints are −2, 0, 0 and +2. Thus the probabilities are 1/4, 2/4 and 1/4. The two mixed pairs give the return probability 1/2 exactly, regardless of any simulated counts.</p>
       <p>The law of large numbers says that for independent repeated walks the empirical frequencies converge to their true probabilities almost surely; it does not promise improvement at every step.</p>

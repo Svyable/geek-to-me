@@ -28,6 +28,30 @@ describe("exact two-step walk probability versus simulation", () => {
     expect(twoStepCounts(2,10)).not.toEqual(twoStepCounts(1,10));
   });
 
+  it("makes nonmonotone convergence observable one walk at a time", () => {
+    expect(twoStepCounts(1,2)).toEqual([1,1,0]);
+    expect(twoStepCounts(1,3)).toEqual([1,2,0]);
+    render(<MemoryRouter><DiffusionBridge/></MemoryRouter>);
+    const lesson = within(screen.getByRole("region",{name:"Exact probability and simulated frequency"}));
+    const slider = lesson.getByRole("slider",{name:/Number of simulated walks/});
+    const add = lesson.getByRole("button",{name:"Add one walk"});
+    fireEvent.click(lesson.getByRole("button",{name:"New sequence"}));
+    fireEvent.click(lesson.getByRole("button",{name:"Try prediction: first two walks"}));
+    expect(slider).toHaveValue("2");
+    expect(lesson.getByText(/Sequence 1:/)).toBeInTheDocument();
+    expect(lesson.getByText("Return to zero: exactly 1/2; observed 1/2 (≈ 50.0%).")).toBeInTheDocument();
+    expect(lesson.getByText(/Distance from the exact return probability:/)).toHaveTextContent("0/4 (≈ 0.0 percentage points)");
+    fireEvent.click(add);
+    expect(slider).toHaveValue("3");
+    expect(lesson.getByText("Return to zero: exactly 1/2; observed 2/3 (≈ 66.7%).")).toBeInTheDocument();
+    expect(lesson.getByText(/Distance from the exact return probability:/)).toHaveTextContent("1/6 (≈ 16.7 percentage points)");
+    fireEvent.click(lesson.getByRole("button",{name:"1000 walks"}));
+    expect(add).toBeDisabled();
+    fireEvent.click(lesson.getByRole("button",{name:"Reset"}));
+    expect(add).toBeEnabled();
+    expect(slider).toHaveValue("10");
+  });
+
   it("extends the existing diffusion experiment with accessible frequency controls", () => {
     render(<MemoryRouter><DiffusionBridge/></MemoryRouter>);
     const lesson = within(screen.getByRole("region",{name:"Exact probability and simulated frequency"}));
