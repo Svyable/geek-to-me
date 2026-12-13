@@ -31,4 +31,27 @@ describe("similar triangles", () => {
     expect(slider).toHaveValue("2");
     expect(screen.getByText("Height / base = 6/8 = 3/4")).toBeInTheDocument();
   });
+  it("contrasts uniform scaling with height-only stretching at every slider state", () => {
+    render(<SimilarTriangleLab />);
+    const mode = screen.getByRole("combobox", { name: /Scaling mode/ });
+    const slider = screen.getByRole("slider", { name: /Scale factor k/ });
+    fireEvent.change(mode, { target: { value: "height" } });
+    for (const k of [1, 2, 3]) {
+      fireEvent.change(slider, { target: { value: String(k) } });
+      const { base, height, hypotenuse } = similarTriangleModel(k, "height");
+      expect([base, height]).toEqual([4, 3*k]);
+      expect(hypotenuse ** 2).toBeCloseTo(16 + 9*k*k);
+      expect(screen.getByTestId("scaled-triangle")).toHaveAttribute("d", `M50 265 H110 L50 ${265-45*k} Z`);
+      expect(screen.getByTestId("reference-triangle")).toHaveAttribute("d", "M50 78 H110 L50 33 Z");
+      expect(screen.getByText(k === 1 ? /Same shape:/ : /Different shape:/)).toBeInTheDocument();
+      const expectedArc = `M95 265 A15 15 0 0 1 ${110-15*base/hypotenuse} ${265-15*height/hypotenuse}`;
+      expect(screen.getByTestId("scaled-angle")).toHaveAttribute("d", expectedArc);
+      expect(screen.getByText(`Height / base = ${3*k}/4${k === 1 ? " = 3/4" : " ≠ 3/4"}`)).toBeInTheDocument();
+    }
+    expect(screen.getByRole("img")).toHaveAccessibleName(/hypotenuse √97.*acute angles differ/);
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(mode).toHaveValue("uniform");
+    expect(slider).toHaveValue("2");
+    expect(screen.getByText(/Same shape:/)).toBeInTheDocument();
+  });
 });
