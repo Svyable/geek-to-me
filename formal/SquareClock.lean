@@ -56,7 +56,10 @@ theorem square_mod_twelve_period_six (n : Nat) :
 This is the generic bridge from a congruence of inputs to squares. -/
 theorem square_mod_congruence (m a b : Nat)
     (h : a % m = b % m) : (a * a) % m = (b * b) % m := by
-  simpa only [Nat.mul_mod, h]
+  calc
+    (a * a) % m = ((a % m) * (a % m)) % m := Nat.mul_mod a a m
+    _ = ((b % m) * (b % m)) % m := by simp only [h]
+    _ = (b * b) % m := (Nat.mul_mod b b m).symm
 
 /-- The exact gap between consecutive squares is odd, at every scale. -/
 theorem consecutive_square_odd_gap (n : Nat) :
@@ -64,28 +67,32 @@ theorem consecutive_square_odd_gap (n : Nat) :
   simp only [Nat.add_mul, Nat.mul_add]
   omega
 
+/-- A multiple of six is a period, by ordinary induction on the
+number of shifts. No stronger induction principle is needed. -/
+private theorem square_mod_twelve_shift_six_mul (r k : Nat) :
+    ((r + 6 * k) * (r + 6 * k)) % 12 = (r * r) % 12 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hstep : r + 6 * (k + 1) = (r + 6 * k) + 6 := by omega
+    calc
+      ((r + 6 * (k + 1)) * (r + 6 * (k + 1))) % 12 =
+          (((r + 6 * k) + 6) * ((r + 6 * k) + 6)) % 12 := by rw [hstep]
+      _ = ((r + 6 * k) * (r + 6 * k)) % 12 :=
+        square_mod_twelve_period_six (r + 6 * k)
+      _ = (r * r) % 12 := ih
+
 /-- Stronger than the six-step shift theorem: the value is entirely
 determined by the input modulo six, for every natural input. -/
 theorem square_mod_twelve_mod_six (n : Nat) :
     (n * n) % 12 = ((n % 6) * (n % 6)) % 12 := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hsmall : n < 6
-    · have hmod : n % 6 = n := Nat.mod_eq_of_lt hsmall
-      rw [hmod]
-    · have hbig : 6 ≤ n := by omega
-      have hstep : n - 6 < n := by omega
-      calc
-        (n * n) % 12 =
-            (((n - 6) + 6) * ((n - 6) + 6)) % 12 := by
-              simp only [Nat.sub_add_cancel hbig]
-        _ = ((n - 6) * (n - 6)) % 12 :=
-          square_mod_twelve_period_six (n - 6)
-        _ = (((n - 6) % 6) * ((n - 6) % 6)) % 12 :=
-          ih (n - 6) hstep
-        _ = ((n % 6) * (n % 6)) % 12 := by
-          have hmod : (n - 6) % 6 = n % 6 := by omega
-          rw [hmod]
+  calc
+    (n * n) % 12 =
+        (((n % 6) + 6 * (n / 6)) *
+         ((n % 6) + 6 * (n / 6))) % 12 := by
+           simp only [Nat.mod_add_div]
+    _ = ((n % 6) * (n % 6)) % 12 :=
+      square_mod_twelve_shift_six_mul (n % 6) (n / 6)
 
 /-- Exactly which of the six input classes yield each of the four
 output residues. This enumerates the full fibers, not just the image. -/
