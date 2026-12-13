@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import KaTeX from "@/components/KaTeX";
+import ProbabilityLesson from "./ProbabilityLesson";
 import { heatKernel, walkDistribution } from "@/lib/diffusion";
 
 export default function DiffusionBridge() {
@@ -21,6 +22,9 @@ export default function DiffusionBridge() {
   return <section className="rounded-2xl border border-border bg-card p-5 md:p-8 space-y-5">
     <h2 className="text-2xl font-bold">One Gaussian, three mathematical worlds</h2>
     <p>On the whole real line, a unit point mass diffusing with constant α has the same density as scaled Brownian motion starting at zero. A finite symmetric random walk provides a discrete approximation.</p>
+    <ProbabilityLesson/>
+    <h3 className="text-lg font-semibold">From two steps to many</h3>
+    <p>In the next experiment the bars are theoretical probabilities per unit of lattice spacing, not the simulated frequencies above.</p>
     <div className="overflow-x-auto"><KaTeX math={String.raw`K_t(x)=\frac{e^{-x^2/(4\alpha t)}}{\sqrt{4\pi\alpha t}},\qquad \sqrt{2\alpha}B_t\sim\mathcal N(0,2\alpha t)`}/></div>
     <svg viewBox="0 0 540 242" role="img" aria-label={`Gaussian density and exact finite random walk histogram, ${steps} steps, variance ${2*alpha*time}`} className="w-full rounded-lg bg-background">
       <defs><clipPath id="diffusion-plot"><rect x="35" y="20" width="470" height="190"/></clipPath></defs>
