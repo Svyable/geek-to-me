@@ -64,6 +64,37 @@ describe("linear functions", () => {
     expect(screen.getByText("Slope = 2 / 2 = 1")).toBeInTheDocument();
   });
 
+  it("distinguishes origin ratios from slopes across all signed states", () => {
+    render(<LinearLab />);
+    const slope = screen.getByRole("slider", { name: /Slope m/ });
+    const intercept = screen.getByRole("slider", { name: /Intercept b/ });
+    const runControl = screen.getByRole("combobox", { name: /Signed run/ });
+    for (let m = -2; m <= 2; m++) {
+      fireEvent.change(slope, { target: { value: String(m) } });
+      for (let b = -2; b <= 2; b++) {
+        fireEvent.change(intercept, { target: { value: String(b) } });
+        for (const run of [-2, -1, 1, 2] as const) {
+          fireEvent.change(runControl, { target: { value: String(run) } });
+          const {endY} = linearModel(m,b,run);
+          expect(endY - m*run).toBe(b);
+          expect(screen.getByTestId("origin-ratio")).toHaveTextContent(`At B, y/x = ${endY} / ${run} = ${endY/run}.`);
+          expect(screen.getByTestId("proportional-status")).toHaveTextContent(b === 0 ? "Yes: the line passes through the origin" : "No: the line misses the origin");
+          const segment = screen.queryByTestId("origin-to-b");
+          if (b === 0) {
+            expect(segment).not.toBeInTheDocument();
+          } else {
+            expect(segment).toHaveAttribute("x1", "160");
+            expect(segment).toHaveAttribute("y1", "160");
+            expect(segment).toHaveAttribute("x2", String(160+22*run));
+            expect(segment).toHaveAttribute("y2", String(160-22*endY));
+          }
+        }
+      }
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByTestId("origin-ratio")).toHaveTextContent("At B, y/x = 3 / 2 = 1.5.");
+  });
+
   it("updates slope, intercept, diagram and text together; resets to the worked example", () => {
     render(<LinearLab />);
     const slope = screen.getByRole("slider", { name: /Slope m/ });
