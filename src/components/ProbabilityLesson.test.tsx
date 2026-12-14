@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import DiffusionBridge from "./DiffusionBridge";
-import { exactTwoStepCounts, twoStepCounts } from "./ProbabilityLesson";
+import { exactTwoStepCounts, minimumReturnErrorNumerator, twoStepCounts } from "./ProbabilityLesson";
 
 describe("exact two-step walk probability versus simulation", () => {
   it("enumerates all four equally likely pairs independently", () => {
@@ -28,6 +28,14 @@ describe("exact two-step walk probability versus simulation", () => {
     expect(twoStepCounts(2,10)).not.toEqual(twoStepCounts(1,10));
   });
 
+  it("computes the sharp attainable error for every allowed trial count", () => {
+    for (let n=1;n<=1000;n++) {
+      let best = Infinity;
+      for (let r=0;r<=n;r++) best = Math.min(best, Math.abs(2*r-n));
+      expect(minimumReturnErrorNumerator(n)).toBe(best);
+    }
+  });
+
   it("makes nonmonotone convergence observable one walk at a time", () => {
     expect(twoStepCounts(1,2)).toEqual([1,1,0]);
     expect(twoStepCounts(1,3)).toEqual([1,2,0]);
@@ -41,10 +49,12 @@ describe("exact two-step walk probability versus simulation", () => {
     expect(lesson.getByText(/Sequence 1:/)).toBeInTheDocument();
     expect(lesson.getByText("Return to zero: exactly 1/2; observed 1/2 (≈ 50.0%).")).toBeInTheDocument();
     expect(lesson.getByText(/Distance from the exact return probability:/)).toHaveTextContent("0/4 (≈ 0.0 percentage points)");
+    expect(lesson.getByText(/Best possible distance with 2 walks:/)).toHaveTextContent("0/4 (≈ 0.0 percentage points). An exact 50% frequency is possible, but not guaranteed.");
     fireEvent.click(add);
     expect(slider).toHaveValue("3");
     expect(lesson.getByText("Return to zero: exactly 1/2; observed 2/3 (≈ 66.7%).")).toBeInTheDocument();
     expect(lesson.getByText(/Distance from the exact return probability:/)).toHaveTextContent("1/6 (≈ 16.7 percentage points)");
+    expect(lesson.getByText(/Best possible distance with 3 walks:/)).toHaveTextContent("1/6 (≈ 16.7 percentage points). An exact 50% frequency is impossible with an odd number of walks.");
     fireEvent.click(lesson.getByRole("button",{name:"1000 walks"}));
     expect(add).toBeDisabled();
     fireEvent.click(lesson.getByRole("button",{name:"Reset"}));
@@ -57,6 +67,7 @@ describe("exact two-step walk probability versus simulation", () => {
     const lesson = within(screen.getByRole("region",{name:"Exact probability and simulated frequency"}));
     const slider=lesson.getByRole("slider",{name:/Number of simulated walks/});
     expect(lesson.getByText("Return to zero: exactly 1/2; observed 6/10 (≈ 60.0%).")).toBeInTheDocument();
+    expect(lesson.getByText(/Best possible distance with 10 walks:/)).toHaveTextContent("0/20 (≈ 0.0 percentage points)");
     expect(lesson.getAllByTestId("exact-bar").map(x=>x.getAttribute("height"))).toEqual(["36","72","36"]);
     fireEvent.change(slider,{target:{value:"1"}});
     expect(lesson.getAllByTestId("observed-bar").map(x=>x.getAttribute("height"))).toEqual(["144","0","0"]);
