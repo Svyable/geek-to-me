@@ -21,6 +21,13 @@ function radiansLabel(angle: number) {
   return (numerator === 1 ? "" : numerator) + "π" + (denominator === 1 ? "" : "/" + denominator);
 }
 
+// Fold a direction onto the first quadrant; the angle to the nearest horizontal ray
+// is in [0, 90]. At either endpoint the reference triangle is degenerate.
+export function referenceAngle(angle: number) {
+  const halfTurn = ((angle % 180) + 180) % 180;
+  return Math.min(halfTurn, 180 - halfTurn);
+}
+
 // Both graphs use the very same rotation model. The paths sample one full turn.
 export function unitCircleModel(angle: number) {
   const { re, im } = rotation(angle);
@@ -72,6 +79,7 @@ export default function UnitCircleLab() {
   const arcX = (v: number) => 150 + 72 * clean(v);
   const arcY = (v: number) => 150 - 72 * clean(v);
   const { cosine, sine, circle, wave } = unitCircleModel(angle);
+  const reference = referenceAngle(angle);
   return <section className="space-y-5 rounded-2xl border border-border bg-card p-5 md:p-8 shadow-lg">
     <h2 className="text-2xl font-bold">Unit circle to waves: eⁱᶿ · rotation is multiplication</h2>
     <p>Rotate a point on a circle of radius 1. Its horizontal coordinate is cos θ and its vertical coordinate is sin θ.
@@ -129,6 +137,14 @@ export default function UnitCircleLab() {
           <p className="font-mono">θ = {angle}°; cos θ = {fmt(cosine)}; sin θ = {fmt(sine)}</p>
           <p data-testid="radian-angle">Exact angle: {angle}° = {radiansLabel(angle)} radians.</p>
           <p data-testid="complex-coordinate">Complex coordinate (rounded): {fmt(cosine)} {sine < 0 ? "−" : "+"} {fmt(Math.abs(sine))}i.</p>
+          <div className="border-t border-border pt-2 space-y-1">
+            <p className="font-semibold">From similar triangles to signed coordinates</p>
+            <p data-testid="reference-angle">Angle to the nearest horizontal ray: {reference}°.</p>
+            <p data-testid="reference-legs">Horizontal leg length ≈ {fmt(Math.abs(cosine))}; vertical leg length ≈ {fmt(Math.abs(sine))}; hypotenuse = 1.</p>
+            <p data-testid="reference-state">{reference === 0 || reference === 90
+              ? "On an axis: one leg is zero, so the reference triangle is degenerate."
+              : "The radius, horizontal leg and dotted vertical segment form a right triangle. Lengths are positive; coordinates carry direction."}</p>
+          </div>
         </div>
       </figcaption>
     </figure>
@@ -142,6 +158,11 @@ export default function UnitCircleLab() {
         <p className="mt-2">Both coordinates change sign. For example, 90° gives (0, 1) and 270° gives (0, −1).
           The new angle is 270° = 3π/2 radians and the complex coordinate is −i. After a full turn the original coordinates return.</p>
       </details>
+      <p><strong>Similar-triangle example:</strong> At 45° the right triangle has equal legs. Pythagoras gives each leg length 1/√2. Thus the coordinates are (1/√2, 1/√2). <strong>Predict:</strong> Move the angle to 135°. Which coordinate changes sign, and do the leg lengths change?</p>
+      <details><summary className="cursor-pointer font-medium">Reveal reference-triangle prediction</summary>
+        <p className="mt-2">The horizontal coordinate changes sign, the vertical coordinate stays positive, and both leg lengths remain 1/√2. Reflection across the vertical axis preserves distances.</p>
+      </details>
+      <p><strong>Why the triangle ratios agree:</strong> For any non-axis direction, the acute angle α to the nearest horizontal ray is the reference angle. Every right triangle with this acute angle is similar, so adjacent/hypotenuse and opposite/hypotenuse are independent of triangle size. On the unit circle the hypotenuse equals 1: |cos θ| = cos α and |sin θ| = sin α. Restore the signs from the direction of each projection (left or down is negative). On the axes one leg vanishes, and the coordinates are directly (±1, 0) or (0, ±1).</p>
       <p><strong>Proof (geometry):</strong> By the unit-circle definitions, the coordinates of the point P are
         (cos θ, sin θ). Its distance from the origin is 1, so Pythagoras gives cos² θ + sin² θ = 1.
         A half turn sends every point (x, y) to (−x, −y), proving the sign change for every angle.

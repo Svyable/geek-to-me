@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import UnitCircleLab, { degreeToPiFraction, unitCircleModel, rotationComposition, rotationVelocity } from "./UnitCircleLab";
+import UnitCircleLab, { degreeToPiFraction, unitCircleModel, rotationComposition, rotationVelocity, referenceAngle } from "./UnitCircleLab";
 
 describe("unit circle to waves", () => {
   it("converts every integer degree control state to an exact reduced rational multiple of pi", () => {
@@ -17,6 +17,44 @@ describe("unit circle to waves", () => {
     expect(degreeToPiFraction(45)).toEqual({ numerator: 1, denominator: 4 });
     expect(degreeToPiFraction(270)).toEqual({ numerator: 3, denominator: 2 });
     expect(degreeToPiFraction(360)).toEqual({ numerator: 2, denominator: 1 });
+  });
+
+  it("folds every degree state into a reference angle with the same unsigned leg lengths", () => {
+    for (let angle = 0; angle <= 360; angle++) {
+      const alpha = referenceAngle(angle);
+      expect(Number.isInteger(alpha)).toBe(true);
+      expect(alpha).toBeGreaterThanOrEqual(0);
+      expect(alpha).toBeLessThanOrEqual(90);
+      const original = unitCircleModel(angle);
+      const folded = unitCircleModel(alpha);
+      expect(Math.abs(original.cosine)).toBeCloseTo(folded.cosine, 12);
+      expect(Math.abs(original.sine)).toBeCloseTo(folded.sine, 12);
+    }
+    expect([0,45,90,135,180,225,270,315,360].map(referenceAngle)).toEqual([0,45,90,45,0,45,90,45,0]);
+  });
+
+  it("keeps leg lengths unsigned across reflections, describes axis boundaries and resets", () => {
+    render(<UnitCircleLab />);
+    const slider = screen.getByRole("slider", { name: /Angle θ/ });
+    expect(screen.getByTestId("reference-state")).toHaveTextContent("degenerate");
+    for (const [angle, coordinate] of [
+      [45, "0.7071 + 0.7071i"], [135, "-0.7071 + 0.7071i"],
+      [225, "-0.7071 − 0.7071i"], [315, "0.7071 − 0.7071i"],
+    ] as const) {
+      fireEvent.change(slider, { target: { value: String(angle) } });
+      expect(screen.getByTestId("reference-angle")).toHaveTextContent("45°");
+      expect(screen.getByTestId("reference-legs")).toHaveTextContent("Horizontal leg length ≈ 0.7071; vertical leg length ≈ 0.7071; hypotenuse = 1.");
+      expect(screen.getByTestId("complex-coordinate")).toHaveTextContent(coordinate);
+      expect(screen.getByTestId("reference-state")).toHaveTextContent("coordinates carry direction");
+    }
+    for (const angle of [0,90,180,270,360]) {
+      fireEvent.change(slider, { target: { value: String(angle) } });
+      expect(screen.getByTestId("reference-state")).toHaveTextContent("degenerate");
+      expect(screen.getByTestId("reference-angle")).toHaveTextContent(angle % 180 === 0 ? "0°" : "90°");
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByTestId("reference-angle")).toHaveTextContent("0°");
+    expect(screen.getByTestId("reference-legs")).toHaveTextContent("Horizontal leg length ≈ 1.0000; vertical leg length ≈ 0.0000");
   });
 
   it("places cardinal angles and the full-turn boundary on both diagrams", () => {
