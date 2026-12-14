@@ -61,17 +61,24 @@ export default function RatioLab() {
         ? `${k} complete ${k === 1 ? "batch" : "batches"}: ${k} groups of 2 cups juice and ${k} groups of 3 cups water.`
         : k === 1 ? "One original batch; nothing added." : `One original batch plus ${k-1} extra cups of each ingredient. The extras have ratio 1:1, not 2:3.`}</p>
       <p className="text-sm">Cross products: 3 × {a} = {3*a}; 2 × {b} = {2*b}.</p>
+      <div className="border-t border-border pt-2 space-y-1">
+        <p className="font-semibold text-sm">Part-to-part or part-to-whole?</p>
+        <p className="text-sm" data-testid="juice-water-ratio">Juice to water: {a}:{b}.</p>
+        <p className="text-sm" data-testid="juice-whole-fraction">Juice fraction of the whole mixture: {a}/({a} + {b}) = {a}/{a+b}.</p>
+        <p className="text-sm" data-testid="juice-share-comparison">{same ? "Same juice share as the original 2/5." : "Greater juice share than the original 2/5."}</p>
+        <p className="text-sm">Count both rows of squares to find the whole mixture ({a+b} cups); count only the juice row to find the selected part ({a} cups).</p>
+      </div>
     </div>
     <button type="button" className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary"
       onClick={() => { setK(2); setMode("scale"); }}>Reset</button>
     <div className="rounded-lg border border-border p-3 space-y-2">
       <h3 className="font-semibold">Worked example: double the recipe</h3>
-      <p>Two batches need 4 cups of juice and 6 of water. Adding one cup to each instead gives 3:4. Four sixths equals two thirds, but three fourths does not.</p>
-      <p><strong>Predict:</strong> Set k to 3. Before switching modes, predict which recipe has 6:9 and which has 4:5. Which keeps the taste?</p>
+      <p>Two batches need 4 cups of juice and 6 of water. Adding one cup to each instead gives 3:4. The juice-to-water ratio 4:6 equals 2:3, but 3:4 does not. The juice fraction of the entire double batch is 4/10 = 2/5, not 4/6.</p>
+      <p><strong>Predict:</strong> Set k to 3. Before switching modes, predict which recipe has 6:9 and which has 4:5. Which keeps the taste? Is the juice fraction of the 6:9 recipe 6/9 or 6/15?</p>
       <details><summary className="cursor-pointer font-medium">Reveal explanation</summary>
-        <p className="mt-2">Multiplication makes three complete batches (6:9), preserving the original recipe. Addition makes 4:5, one original batch plus two extra cups of each ingredient. Those extra cups are in a different ratio.</p>
+        <p className="mt-2">Multiplication makes three complete batches (6:9), preserving the original recipe. Addition makes 4:5, one original batch plus two extra cups of each ingredient. Those extra cups are in a different ratio. The 6:9 mixture has 15 cups in total, so its juice fraction is 6/15 = 2/5. The 4:5 mixture has juice fraction 4/9, which is greater than 2/5.</p>
       </details>
-      <p><strong>Why:</strong> For k &gt; 0, (2k)/(3k) = 2/3. In the addition mode, the cross products are 3(k+1) and 2(k+2); they are equal exactly when k = 1. Adding the same positive amount does not preserve this unequal ratio.</p>
+      <p><strong>Why:</strong> For k &gt; 0, (2k)/(3k) = 2/3. In the addition mode, the cross products are 3(k+1) and 2(k+2); they are equal exactly when k = 1. Adding the same positive amount does not preserve this unequal ratio. For any added amount t ≥ 0, the juice share changes from 2/5 to (2+t)/(5+2t). Subtracting 2/5 gives t/[5(5+2t)], positive exactly when t &gt; 0. Scaling both ingredients by k instead gives 2k/(5k) = 2/5.</p>
     </div>
     <p className="text-xs text-muted-foreground">The squares illustrate exact integer arithmetic; the algebra establishes the claim, not a browser-checked Lean proof. The model uses whole cups and k from 1 to 5.</p>
   </section>;
