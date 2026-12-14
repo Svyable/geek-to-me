@@ -36,7 +36,7 @@ export default function RiemannLesson() {
     <div className="grid gap-5 md:grid-cols-2 md:items-start">
       <figure className="space-y-2">
         <svg viewBox="0 0 320 310" role="img" className="w-full max-w-md mx-auto"
-          aria-label={`Quadratic from 0 to ${b} with ${n} intervals. Filled lower rectangles sum to ${fraction(m.lowerNumerator,m.denominator)}; dashed upper rectangles sum to ${fraction(m.upperNumerator,m.denominator)}. Exact area ${fraction(b**3,3)}.${showGap ? ` Dotted strips highlight the gap ${fraction(b**3,n)}.` : ""}`}>
+          aria-label={`Quadratic from 0 to ${b} with ${n} intervals. ${showGap ? "Outlined" : "Filled"} lower rectangles sum to ${fraction(m.lowerNumerator,m.denominator)}; dashed upper rectangles sum to ${fraction(m.upperNumerator,m.denominator)}. Exact area ${fraction(b**3,3)}.${showGap ? ` Dotted strips highlight the gap ${fraction(b**3,n)}.` : ""}`}>
           <path d="M42 20V270H292" fill="none" stroke="currentColor"/>
           {m.rectangles.map((r,i) => <g key={i}>
             <rect data-testid="lower-rectangle" x={px(r.x0)} y={py(r.leftHeight)}
