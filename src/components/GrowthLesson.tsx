@@ -21,18 +21,30 @@ export function growthIncrement(k: number, n: number) {
   };
 }
 
+// Exact relative gains (gain divided by the immediately preceding value).
+// The linear rule always adds k/10, but its base increases with n.
+export function growthRelativeRates(k: number, n: number) {
+  if (n === 0) return null;
+  return {
+    linear: { numerator: k, denominator: 10 + k * (n - 1) },
+    exponential: { numerator: k, denominator: 10 },
+  };
+}
+
 export default function GrowthLesson() {
   const [rate, setRate] = useState(5);
   const [step, setStep] = useState(6);
   const points = Array.from({ length: 11 }, (_, n) => growthAt(rate, n));
   const current = points[step];
   const increment = growthIncrement(rate, step);
+  const relative = growthRelativeRates(rate, step);
   const peak = points[10].exponential / points[10].denominator;
   const ceiling = Math.max(4, Math.ceil(peak / 4) * 4);
   const x = (n: number) => 44 + 26 * n;
   const y = (v: number) => 194 - 168 * v / ceiling;
   const path = (kind: "linear" | "exponential") => points.map((p,n) => `${n ? "L" : "M"}${x(n)} ${y(p[kind]/p.denominator)}`).join(" ");
   const format = (v: number) => (v / current.denominator).toFixed(3);
+  const percent = (f: { numerator: number; denominator: number }) => 100 * (f.numerator / f.denominator);
   const button = "rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary";
   return <section aria-label="Linear and exponential growth" className="space-y-4 rounded-xl border border-border p-4">
     <h3 className="text-xl font-bold">Same start, different rule</h3>
@@ -87,15 +99,27 @@ export default function GrowthLesson() {
               <p>Linear gain ≈ <strong data-testid="linear-gain">{format(increment.linear)}</strong></p>
               <p>Exponential gain ≈ <strong data-testid="exponential-gain">{format(increment.exponential)}</strong></p>
               <p>{increment.linear===increment.exponential?"Equal gains this step.":"Multiplication adds more this step."} Linear always adds r; exponential adds r times its previous value.</p>
+              {relative && <div className="pt-2 space-y-2">
+                <p className="font-medium">Gain as a percentage of the previous value</p>
+                <p className="text-xs text-muted-foreground">Both bars use the same 0–100% scale. Percentages are rounded to one decimal place.</p>
+                {(["linear", "exponential"] as const).map(kind => <div key={kind} className="space-y-1">
+                  <p>{kind === "linear" ? "Linear" : "Exponential"}: <strong data-testid={kind + "-relative-rate"}>{percent(relative[kind]).toFixed(1)}%</strong></p>
+                  <div aria-hidden="true" className="h-2 w-full rounded bg-muted">
+                    <div data-testid={kind + "-relative-bar"} className="h-full rounded bg-primary" style={{width: percent(relative[kind]) + "%"}}/>
+                  </div>
+                </div>)}
+                <p>{relative.linear.denominator === relative.exponential.denominator || rate === 0 ? "Equal relative gains this step." : "The linear percentage has fallen; the exponential percentage is unchanged."}</p>
+              </div>}
             </> : <p>No gain yet: step 0 is the starting value.</p>}
           </div>
         </div>
       </div>
     </div>
-    <p><strong>Worked example:</strong> With r = 1/2, both start at 1 and reach 1.5 after one step. After two steps, linear growth gives 2, while exponential growth gives 2.25. On the second step, linear adds 0.5 again, while exponential adds 0.5 × 1.5 = 0.75. The extra 0.25 is growth on the previous increase.</p>
-    <p><strong>Predict:</strong> For a positive rate, at which integer step do the two values first differ? What if r = 0? Compare the latest gains at steps 1 and 2.</p>
-    <details><summary className="cursor-pointer font-medium">Reveal explanation</summary><p className="mt-2">At step two: (1 + r)² = 1 + 2r + r². The extra r² is positive if r &gt; 0. At zero rate, both stay at 1 forever. At step one both gains equal r; at step two multiplication adds r(1 + r), exceeding r by r² for positive r.</p></details>
+    <p><strong>Worked example:</strong> With r = 1/2, both start at 1 and reach 1.5 after one step. After two steps, linear growth gives 2, while exponential growth gives 2.25. On the second step, linear adds 0.5 again, while exponential adds 0.5 × 1.5 = 0.75. The extra 0.25 is growth on the previous increase. Relative to the previous value of 1.5, those gains are about 33.3% and exactly 50%, respectively.</p>
+    <p><strong>Predict:</strong> For a positive rate, at which integer step do the two values first differ? What if r = 0? Compare the latest gains at steps 1 and 2. Will the linear percentage gain stay at 50% when r = 1/2?</p>
+    <details><summary className="cursor-pointer font-medium">Reveal explanation</summary><p className="mt-2">At step two: (1 + r)² = 1 + 2r + r². The extra r² is positive if r &gt; 0. At zero rate, both stay at 1 forever. At step one both gains equal r; at step two multiplication adds r(1 + r), exceeding r by r² for positive r. The linear gain is fixed, but the value it is measured against grows, so the percentage falls; the exponential rule always adds the same proportion of its previous value.</p></details>
     <p><strong>Proof (Bernoulli’s inequality):</strong> For r ≥ 0 and integer n ≥ 0, (1 + r)ⁿ ≥ 1 + nr. The base n = 0 is equality. If the inequality holds at n, multiplying by 1 + r gives (1 + r)ⁿ⁺¹ ≥ (1 + nr)(1 + r) = 1 + (n + 1)r + nr² ≥ 1 + (n + 1)r. For r &gt; 0 and n ≥ 1 the extra term is positive, proving strict inequality from step two onward.</p>
+    <p><strong>Exact relative gains:</strong> At step n ≥ 1, the linear gain divided by its previous value is r / (1 + (n − 1)r); the exponential gain divided by its previous value is r. For r &gt; 0, the linear fraction strictly decreases with n because its denominator increases while its numerator stays fixed. For r = 0 both relative gains are zero. At step zero there is no preceding step to compare.</p>
     <p className="text-xs text-muted-foreground">The plot and rounded readouts illustrate bounded numerical examples. The induction proves the general inequality independently of the plot; no new Lean formalization is claimed.</p>
   </section>;
 }
