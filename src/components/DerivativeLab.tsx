@@ -20,7 +20,9 @@ export function derivativeModel(a: number, side: -1 | 1, power: number) {
   const rise = q - p;
   const secant = 2 * a + h;
   const tangent = 2 * a;
-  return { h, p, qx, q, rise, secant, tangent, error: secant - tangent,
+  const tangentAtQ = p + tangent * h;
+  const verticalGap = q - tangentAtQ;
+  return { h, p, qx, q, rise, secant, tangent, tangentAtQ, verticalGap, error: secant - tangent,
     secantLine: clipLine(secant, p - secant * a),
     tangentLine: clipLine(tangent, p - tangent * a) };
 }
@@ -30,7 +32,7 @@ export default function DerivativeLab() {
   const [side, setSide] = useState<-1 | 1>(1);
   const [power, setPower] = useState(0);
   const model = derivativeModel(a, side, power);
-  const { h, p, qx, q, rise, secant, tangent, error, secantLine, tangentLine } = model;
+  const { h, p, qx, q, rise, secant, tangent, tangentAtQ, verticalGap, error, secantLine, tangentLine } = model;
   return <section className="rounded-2xl border border-border bg-card p-5 md:p-8 space-y-5">
     <h2 className="text-2xl font-bold">Derivatives: from two points to one slope</h2>
     <p>On y = x², fix P at x = a and move Q at x = a + h. The secant joins both points.
@@ -38,7 +40,7 @@ export default function DerivativeLab() {
     <div className="grid gap-5 md:grid-cols-2 md:items-start">
       <figure className="space-y-2">
         <svg viewBox="0 0 240 300" role="img" className="w-full max-w-xs mx-auto"
-          aria-label={`Quadratic y = x squared. P at (${a}, ${p}), Q at (${qx}, ${q}). Secant slope ${secant}, tangent slope ${tangent}. Both axes have equal scale.`}>
+          aria-label={`Quadratic y = x squared. P at (${a}, ${p}), Q at (${qx}, ${q}). Secant slope ${secant}, tangent slope ${tangent}. Vertical gap above tangent at Q is ${verticalGap}. Both axes have equal scale.`}>
           <g stroke="currentColor" strokeOpacity=".18" strokeWidth=".7">
             {Array.from({length:7}, (_, i) => i - 3).map(x => <line key={x} x1={px(x)} x2={px(x)} y1={py(-1)} y2={py(9)}/>)}
             {Array.from({length:11}, (_, i) => i - 1).map(y => <line key={y} x1={px(-3)} x2={px(3)} y1={py(y)} y2={py(y)}/>)}
@@ -56,12 +58,16 @@ export default function DerivativeLab() {
           <line x1={px(secantLine.left)} y1={py(secantLine.leftY)} x2={px(secantLine.right)} y2={py(secantLine.rightY)}
             stroke="currentColor" strokeWidth="2" strokeDasharray="8 4" data-testid="secant-line"/>
           <path d={`M${px(a)} ${py(p)} H${px(qx)} V${py(q)}`} fill="none" stroke="currentColor" strokeWidth="1" data-testid="signed-step"/>
+          {/* Compare heights at the same x-coordinate, not perpendicular distance. */}
+          <line x1={px(qx)} y1={py(tangentAtQ)} x2={px(qx)} y2={py(q)} stroke="hsl(var(--primary))"
+            strokeWidth="3" data-testid="tangent-gap"/>
+          <path d={`M${px(qx)-4} ${py(tangentAtQ)} h8`} stroke="currentColor" strokeWidth="1.5" fill="none"/>
           <circle cx={px(a)} cy={py(p)} r="4" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="1.5"/>
           <rect x={px(qx)-3} y={py(q)-3} width="6" height="6" fill="none" stroke="currentColor" strokeWidth="1.5"/>
         </svg>
         <figcaption className="space-y-1 text-sm">
-          <p>Solid curve: y = x². Long dashes: secant. Short dots: tangent. Solid step: signed run and rise.</p>
-          <p>Circle P: ({a}, {p}). Square Q: ({qx}, {q}). At tiny steps the marks may overlap at this fixed scale; the coordinates still distinguish the points.</p>
+          <p>Solid curve: y = x². Long dashes: secant. Short dots: tangent. Solid step: signed run and rise. Thick vertical segment with a bottom cap: gap from the tangent to Q.</p>
+          <p>Circle P: ({a}, {p}). Square Q: ({qx}, {q}). At tiny steps the marks and gap may overlap at this fixed scale; the exact readouts still distinguish them.</p>
         </figcaption>
       </figure>
       <div className="space-y-4">
@@ -81,7 +87,9 @@ export default function DerivativeLab() {
           <p>Secant slope = {secant}</p>
           <p>Tangent slope = {tangent}</p>
           <p>Signed slope error = {error}</p>
-          <p>Each halving also halves the absolute slope error. At h = 0 the quotient is undefined; the slider never reaches zero.</p>
+          <p>Height of tangent at x = {qx}: {tangentAtQ}</p>
+          <p>Vertical gap above tangent = {verticalGap}</p>
+          <p>Each halving also halves the absolute slope error, but quarters the vertical gap. At h = 0 the quotient is undefined; the slider never reaches zero.</p>
         </div>
         <button type="button" onClick={()=>{setA(1);setSide(1);setPower(0);}} className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary">Reset</button>
       </div>
@@ -89,14 +97,17 @@ export default function DerivativeLab() {
     <div className="rounded-lg border border-border p-3 space-y-2">
       <h3 className="font-semibold">Worked example: a = 1, h = 1</h3>
       <p>P = (1, 1) and Q = (2, 4). The secant slope is (4 − 1)/(2 − 1) = 3.
-        Halve h to 1/2 and the secant slope becomes 2.5. The limiting slope is 2.</p>
-      <p><strong>Predict:</strong> At a = 1, approach from the left instead. Will the secant slope be greater or less than 2?</p>
+        Halve h to 1/2 and the secant slope becomes 2.5. The limiting slope is 2. At h = 1, the tangent has height 3 at Q's x-coordinate, so the gap is 4 − 3 = 1.</p>
+      <p><strong>Predict:</strong> At a = 1, approach from the left instead. Will the secant slope be greater or less than 2? At h = −1/2, will Q be above or below the tangent, and by how much?</p>
       <details><summary className="cursor-pointer font-medium">Reveal explanation</summary>
-        <p className="mt-2">Less than 2. At h = −1/2 it is 1.5. Halving the magnitude of h makes either side approach 2.</p>
+        <p className="mt-2">Less than 2. At h = −1/2 it is 1.5, yet Q is still above the tangent by 1/4. Halving the magnitude of h makes either side approach slope 2 and reduces the vertical gap by a factor of four.</p>
       </details>
       <p><strong>Proof (algebra and limit):</strong> For every real a and nonzero real h, expand (a+h)² − a² = 2ah + h².
         Dividing by h gives 2a + h. Its difference from 2a is h, so for every ε &gt; 0, taking 0 &lt; |h| &lt; ε makes the absolute slope error less than ε.
         Hence the two-sided limit is 2a, which proves the derivative of x² at every real a.</p>
+      <p><strong>Proof (vertical gap):</strong> The tangent has height a² + 2ah at x = a + h. Subtract it from (a+h)² to get h².
+        This is positive for every nonzero h, regardless of side, and replacing h by h/2 gives h²/4.
+        This is a vertical difference, not the shortest distance to the tangent line.</p>
     </div>
     <p className="text-xs text-muted-foreground">The diagram illustrates the geometry, and the finite dyadic examples are numerical evidence.
       The written proof covers all real inputs, not just the controls. No Lean formalization is claimed.</p>

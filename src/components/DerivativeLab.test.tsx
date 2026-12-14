@@ -15,6 +15,13 @@ describe("derivative as a two-sided limit", () => {
           expect(m.rise / m.h).toBe(m.secant);
           expect(m.tangent).toBe(2 * a);
           expect(m.error).toBe(m.h);
+          expect(m.tangentAtQ).toBe(m.p + m.tangent * m.h);
+          expect(m.verticalGap).toBe(m.q - m.tangentAtQ);
+          expect(m.verticalGap).toBe(m.h ** 2);
+          expect(m.verticalGap).toBeGreaterThan(0);
+          expect(m.tangentAtQ).toBeGreaterThanOrEqual(-1);
+          expect(m.tangentAtQ).toBeLessThanOrEqual(9);
+          if (power < 5) expect(derivativeModel(a, side, power + 1).verticalGap * 4).toBe(m.verticalGap);
           expect(Math.abs(m.error)).toBe(2 ** (-power));
           for (const [line, slope] of [[m.secantLine, m.secant], [m.tangentLine, m.tangent]] as const) {
             expect(line.left).toBeLessThanOrEqual(a);
@@ -41,10 +48,20 @@ describe("derivative as a two-sided limit", () => {
     const direction = screen.getByRole("combobox", {name:/Approach from/});
     expect(screen.getByText("Secant slope = 3")).toBeInTheDocument();
     expect(screen.getByTestId("signed-step")).toHaveAttribute("d", "M146 229 H172 V151");
+    expect(screen.getByText("Vertical gap above tangent = 1")).toBeInTheDocument();
+    expect(screen.getByTestId("tangent-gap")).toHaveAttribute("x1", "172");
+    expect(screen.getByTestId("tangent-gap")).toHaveAttribute("x2", "172");
+    expect(screen.getByTestId("tangent-gap")).toHaveAttribute("y1", "177");
+    expect(screen.getByTestId("tangent-gap")).toHaveAttribute("y2", "151");
     fireEvent.change(direction, {target:{value:"-1"}});
     fireEvent.change(halvings, {target:{value:"1"}});
     expect(screen.getByText("Secant slope = 1.5")).toBeInTheDocument();
     expect(screen.getByText("Signed slope error = -0.5")).toBeInTheDocument();
+    expect(screen.getByText("Vertical gap above tangent = 0.25")).toBeInTheDocument();
+    expect(screen.getByTestId("tangent-gap")).toHaveAttribute("x1", "133");
+    expect(screen.getByTestId("tangent-gap")).toHaveAttribute("x2", "133");
+    expect(screen.getByTestId("tangent-gap")).toHaveAttribute("y1", "255");
+    expect(screen.getByTestId("tangent-gap")).toHaveAttribute("y2", "248.5");
     expect(screen.getByRole("img")).toHaveAccessibleName(/Q at \(0.5, 0.25\)/);
     fireEvent.change(point, {target:{value:"0"}});
     expect(screen.getByText("Tangent slope = 0")).toBeInTheDocument();
@@ -54,6 +71,7 @@ describe("derivative as a two-sided limit", () => {
     expect(point).toHaveValue("1");
     expect(halvings).toHaveValue("0");
     expect(direction).toHaveValue("1");
+    expect(screen.getByText("Vertical gap above tangent = 1")).toBeInTheDocument();
     expect(screen.getByText("Secant slope = 3")).toBeInTheDocument();
   });
 });
