@@ -42,4 +42,32 @@ describe("vector addition", () => {
     expect(screen.getByRole("slider", { name: /B horizontal/ })).toHaveValue("-1");
     expect(screen.getByText("A + B = (3, 1) + (-1, 2) = (2, 3)")).toBeInTheDocument();
   });
+
+  it("swaps the first stop without moving the sum, in both constructions", () => {
+    render(<VectorAdditionLab/>);
+    const img = screen.getByRole("img");
+    const swap = screen.getByRole("button", { name: "Swap A and B" });
+    const arrow = (kind: string) => within(img).getByTestId("arrow-" + kind).querySelector("line");
+    const sumLine = arrow("sum")?.outerHTML;
+    fireEvent.click(swap);
+    expect(img).toHaveAccessibleName(/A goes from \(0, 0\) to \(-1, 2\)/);
+    expect(img).toHaveAccessibleName(/B goes from \(-1, 2\) to \(2, 3\)/);
+    expect(arrow("b")).toHaveAttribute("x1", "139");
+    expect(arrow("b")).toHaveAttribute("y1", "118");
+    expect(arrow("sum")?.outerHTML).toBe(sumLine);
+    expect(screen.getByRole("slider", { name: /A horizontal/ })).toHaveValue("-1");
+    expect(screen.getByRole("slider", { name: /B vertical/ })).toHaveValue("1");
+    expect(screen.getByText("A + B = (-1, 2) + (3, 1) = (2, 3)")).toBeInTheDocument();
+    fireEvent.click(swap);
+    expect(img).toHaveAccessibleName(/B goes from \(3, 1\) to \(2, 3\)/);
+    expect(arrow("sum")?.outerHTML).toBe(sumLine);
+    fireEvent.click(screen.getByRole("radio", { name: "Parallelogram" }));
+    fireEvent.click(swap);
+    expect(screen.getByRole("radio", { name: "Parallelogram" })).toBeChecked();
+    expect(img).toHaveAccessibleName(/B goes from \(0, 0\) to \(3, 1\)/);
+    expect(arrow("sum")?.outerHTML).toBe(sumLine);
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByRole("radio", { name: "Head-to-tail" })).toBeChecked();
+    expect(screen.getByText("A + B = (3, 1) + (-1, 2) = (2, 3)")).toBeInTheDocument();
+  });
 });

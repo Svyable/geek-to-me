@@ -110,14 +110,23 @@ export default function VectorAdditionLab() {
           <p>Vertical: {a[1]} + ({b[1]}) = {sum[1]}</p>
           {sum[0] === 0 && sum[1] === 0 && <p>The displacements cancel exactly.</p>}
         </div>
-        <button type="button" onClick={() => { setA(initialA); setB(initialB); setMode("head-to-tail"); }}
-          className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary">Reset</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => { setA(b); setB(a); }}
+            className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary">Swap A and B</button>
+          <button type="button" onClick={() => { setA(initialA); setB(initialB); setMode("head-to-tail"); }}
+            className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary">Reset</button>
+        </div>
+        <p className="text-sm">Swap the two displacements. In head-to-tail mode the first stop changes
+          unless A = B, but the final destination stays fixed. In parallelogram mode the diagonal stays fixed.</p>
       </div>
     </div>
     <div className="rounded-lg border border-border p-3 space-y-2">
       <h3 className="font-semibold">Worked example: walk east, then back west</h3>
       <p>Move 3 right and 1 up, then 1 left and 2 up. You finish 2 right and 3 up from
-        the origin: (3, 1) + (−1, 2) = (2, 3). Switch constructions to see the same destination.</p>
+        the origin: (3, 1) + (−1, 2) = (2, 3). Before swapping, predict where the
+        first stop and final destination will be if you walk in the opposite order.
+        Select Swap A and B to test your prediction: the first stop becomes (−1, 2),
+        but the final destination is still (2, 3). Switch constructions to see the same diagonal.</p>
       <p><strong>Predict:</strong> Keep A = (3, 1). Which B brings you back to the origin?</p>
       <details><summary className="cursor-pointer font-medium">Reveal explanation</summary>
         <p className="mt-2">B = (−3, −1). Both component sums are zero. Try it in either construction.</p>
@@ -125,7 +134,8 @@ export default function VectorAdditionLab() {
       <p><strong>Proof (coordinate geometry):</strong> For real components A = (aₓ, aᵧ)
         and B = (bₓ, bᵧ), translate B so its tail is at A. Its tip must be
         (aₓ + bₓ, aᵧ + bᵧ), because subtracting A recovers B. Translating A to B
-        gives the same tip by commutativity of real addition. Hence the two constructions
+        gives the same tip by commutativity of real addition: A + B = B + A.
+        The intermediate stops can differ, but the endpoints coincide. Hence the two constructions
         have the same endpoint, including the collinear and zero cases.</p>
     </div>
     <p className="text-xs text-muted-foreground">The plot illustrates exact integer displacements
