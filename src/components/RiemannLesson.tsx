@@ -24,6 +24,7 @@ function fraction(num: number, den: number) {
 export default function RiemannLesson() {
   const [b, setB] = useState(1);
   const [n, setN] = useState(4);
+  const [showGap, setShowGap] = useState(false);
   const m = riemannModel(b, n);
   const px = (x: number) => 42 + 240 * x / b;
   const py = (y: number) => 270 - 240 * y / (b * b);
@@ -35,15 +36,18 @@ export default function RiemannLesson() {
     <div className="grid gap-5 md:grid-cols-2 md:items-start">
       <figure className="space-y-2">
         <svg viewBox="0 0 320 310" role="img" className="w-full max-w-md mx-auto"
-          aria-label={`Quadratic from 0 to ${b} with ${n} intervals. Filled lower rectangles sum to ${fraction(m.lowerNumerator,m.denominator)}; dashed upper rectangles sum to ${fraction(m.upperNumerator,m.denominator)}. Exact area ${fraction(b**3,3)}.`}>
+          aria-label={`Quadratic from 0 to ${b} with ${n} intervals. Filled lower rectangles sum to ${fraction(m.lowerNumerator,m.denominator)}; dashed upper rectangles sum to ${fraction(m.upperNumerator,m.denominator)}. Exact area ${fraction(b**3,3)}.${showGap ? ` Dotted strips highlight the gap ${fraction(b**3,n)}.` : ""}`}>
           <path d="M42 20V270H292" fill="none" stroke="currentColor"/>
           {m.rectangles.map((r,i) => <g key={i}>
             <rect data-testid="lower-rectangle" x={px(r.x0)} y={py(r.leftHeight)}
               width={px(r.x1)-px(r.x0)} height={270-py(r.leftHeight)}
-              fill="hsl(var(--primary)/.28)" stroke="currentColor" strokeWidth=".7"/>
+              fill={showGap ? "none" : "hsl(var(--primary)/.28)"} stroke="currentColor" strokeWidth=".7"/>
             <rect data-testid="upper-rectangle" x={px(r.x0)} y={py(r.rightHeight)}
               width={px(r.x1)-px(r.x0)} height={270-py(r.rightHeight)}
               fill="none" stroke="currentColor" strokeWidth=".9" strokeDasharray="4 2"/>
+            {showGap && <rect data-testid="gap-strip" x={px(r.x0)} y={py(r.rightHeight)}
+              width={px(r.x1)-px(r.x0)} height={py(r.leftHeight)-py(r.rightHeight)}
+              fill="hsl(var(--primary)/.35)" stroke="currentColor" strokeWidth="1.4" strokeDasharray="1 2"/>}
           </g>)}
           {/* Quadratic Bézier is exact: normalized x=t and y=t². */}
           <path d="M42 270 Q162 270 282 30" fill="none" stroke="hsl(var(--primary))" strokeWidth="2.5"/>
@@ -56,7 +60,7 @@ export default function RiemannLesson() {
           </g>
         </svg>
         <figcaption className="text-sm space-y-1">
-          <p>Filled rectangles: lower sum. Dashed outlines: upper sum. Thick curve: y = x².</p>
+          <p>{showGap ? "Filled, dotted strips: upper minus lower rectangles. Dashed outlines: upper sum." : "Filled rectangles: lower sum. Dashed outlines: upper sum."} Thick curve: y = x².</p>
           <p>Both sums share the same axes. The plot rescales to [0, b] horizontally and [0, b²] vertically when b changes; compare area using the readouts, not pixel size.</p>
         </figcaption>
       </figure>
@@ -67,15 +71,20 @@ export default function RiemannLesson() {
         <label className="block text-sm font-medium">Rectangles n: {n}
           <input type="range" min={1} max={100} step={1} value={n} onChange={e=>setN(Number(e.target.value))} className="block w-full accent-primary"/>
         </label>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={showGap} onChange={e=>setShowGap(e.target.checked)} className="accent-primary"/>
+          Highlight the gap strips
+        </label>
         <div className="rounded-lg border border-border p-3 space-y-2 break-words" aria-live="polite">
           <p>Width = {fraction(b,n)}</p>
           <p>Lower sum = {fraction(m.lowerNumerator,m.denominator)} (≈ {m.lower.toFixed(5)})</p>
           <p>Exact area = {fraction(b**3,3)} (≈ {m.exact.toFixed(5)})</p>
           <p>Upper sum = {fraction(m.upperNumerator,m.denominator)} (≈ {m.upper.toFixed(5)})</p>
           <p>Gap = {fraction(b**3,n)} (≈ {m.gap.toFixed(5)})</p>
+          {showGap && <p>Every strip has width {fraction(b,n)}. Stack their heights: the intermediate endpoint heights cancel, leaving a total height of {b*b}. Width × total height = {fraction(b**3,n)}.</p>}
           <p className="text-sm">Lower sum ≤ exact area ≤ upper sum. Fractions are exact; decimals are rounded.</p>
         </div>
-        <button type="button" className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary" onClick={()=>{setB(1);setN(4);}}>Reset</button>
+        <button type="button" className="rounded-lg border border-border px-3 py-2 focus-visible:outline focus-visible:outline-primary" onClick={()=>{setB(1);setN(4);setShowGap(false);}}>Reset</button>
       </div>
     </div>
     <div className="rounded-lg border border-border p-3 space-y-2">
@@ -85,7 +94,7 @@ export default function RiemannLesson() {
         Their difference is 1/4, and the exact area 1/3 lies between them.</p>
       <p><strong>Predict:</strong> Keep b fixed and double n. What happens to the gap?</p>
       <details><summary className="cursor-pointer font-medium">Reveal explanation</summary>
-        <p className="mt-2">The gap halves exactly. Doubling the number of rectangles at b = 1 from 4 to 8 changes it from 1/4 to 1/8.</p>
+        <p className="mt-2">The gap halves exactly. Turn on the gap strips: their combined height stays 1 when b = 1, but each strip becomes half as wide. Doubling n from 4 to 8 changes the gap from 1/4 to 1/8.</p>
       </details>
       <p><strong>Proof (for this quadratic):</strong> For any real b &gt; 0 and positive integer n, x² is increasing on [0,b], so left and right sums bound the integral.
         The lower sum is (b³/n³) Σ i² for i = 0,…,n−1. Using Σ i² = (n−1)n(2n−1)/6 on these indices, the lower sum is b³(n−1)(2n−1)/(6n²).
