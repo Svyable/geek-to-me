@@ -15,6 +15,14 @@ describe("derivative as a two-sided limit", () => {
           expect(m.rise / m.h).toBe(m.secant);
           expect(m.tangent).toBe(2 * a);
           expect(m.error).toBe(m.h);
+          const other = derivativeModel(a, side === 1 ? -1 : 1, power);
+          const left = Math.min(m.secant, other.secant);
+          const right = Math.max(m.secant, other.secant);
+          expect(left).toBeLessThan(m.tangent);
+          expect(right).toBeGreaterThan(m.tangent);
+          expect(right-left).toBe(2*Math.abs(m.h));
+          expect((left+right)/2).toBe(m.tangent);
+          expect(other.qx).toBe(a-m.h);
           expect(m.tangentAtQ).toBe(m.p + m.tangent * m.h);
           expect(m.verticalGap).toBe(m.q - m.tangentAtQ);
           expect(m.verticalGap).toBe(m.h ** 2);
@@ -39,6 +47,28 @@ describe("derivative as a two-sided limit", () => {
         }
       }
     }
+  });
+
+  it("shows two-sided slopes with a distinct opposite point, halves the bracket, and resets", () => {
+    render(<DerivativeLab/>);
+    const toggle = screen.getByRole("checkbox", {name:"Compare both approach directions"});
+    const direction = screen.getByRole("combobox", {name:/Approach from/});
+    const halvings = screen.getByRole("slider", {name:/Halvings/});
+    expect(screen.queryByTestId("opposite-secant-line")).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(screen.getByTestId("slope-bracket")).toHaveTextContent("Left slope 1 < tangent slope 2 < right slope 3.");
+    expect(screen.getByTestId("slope-width")).toHaveTextContent("Width of slope bracket = 2.");
+    expect(screen.getByTestId("opposite-point")).toHaveAttribute("d","M120 251 l4 4 -4 4 -4 -4 Z");
+    expect(screen.getByRole("img")).toHaveAccessibleName(/Opposite secant through \(0, 0\) has slope 1/);
+    fireEvent.change(halvings,{target:{value:"1"}});
+    expect(screen.getByTestId("slope-bracket")).toHaveTextContent("Left slope 1.5 < tangent slope 2 < right slope 2.5.");
+    expect(screen.getByTestId("slope-width")).toHaveTextContent("Width of slope bracket = 1.");
+    fireEvent.change(direction,{target:{value:"-1"}});
+    expect(screen.getByTestId("slope-width")).toHaveTextContent("Width of slope bracket = 1.");
+    expect(screen.getByRole("img")).toHaveAccessibleName(/Opposite secant through \(1.5, 2.25\) has slope 2.5/);
+    fireEvent.click(screen.getByRole("button",{name:"Reset"}));
+    expect(toggle).not.toBeChecked();
+    expect(screen.queryByTestId("opposite-point")).not.toBeInTheDocument();
   });
 
   it("updates geometry and readout for both directions, zero tangent, and reset", () => {
