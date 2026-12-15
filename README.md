@@ -25,6 +25,10 @@ Visit `#/lab`: equation anatomy (assembled/exploded KaTeX, anchored component ca
 
 The homepage presents an eight-depth mathematical iceberg with the universal growth comparison theorem as its research frontier. The versioned JSON registry (`src/data/equationAnatomy.json`) contains ordered nested LaTeX fragments, component anchors, explanations and cross-record references. Live KaTeX HTML/MathML renders the math; SVG draws measured connectors only. The featured theorem offers intuition, mathematics and a pinned Lean reference (not browser verification). The registry covers all twelve homepage ticker equations, the featured growth theorem and four linked definitions (17 total). Each ticker links directly to an expanded specimen. All use the same HTML/MathML renderer, interactive zoom, focus tracing, connector toggle and available Lean references; starter Lean code is explicitly distinguished from proof references.
 
+## History atlas
+
+Visit `#/timeline` for the existing notation history plus the MacTutor archive explorer. The 39 chronology periods link directly to St Andrews. The local snapshot is explicitly labelled starter or archive-index; refresh with `python scripts/import_mactutor.py` (requires network access). The importer fetches only the chronology index, chronological biographies index and chronology period pages, with minimum coverage checks and atomic replacement. It does not copy biography prose or images. The MacTutor data is attributed to DJF/JOC/EFR, University of St Andrews, and licensed separately under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); see [source rights](https://mathshistory.st-andrews.ac.uk/Miscellaneous/copyright/). The application code remains MIT. Run `python -m unittest discover -s scripts -p 'test_import_mactutor.py'` and `npm test`.
+
 ## Research and editorial standards
 
 - Mathematical definitions are contextual. Distinguish a symbol, a typed expression and a theorem.

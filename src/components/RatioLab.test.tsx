@@ -43,6 +43,28 @@ describe("proportional scaling", () => {
     expect(screen.getByTestId("batch-description")).toHaveTextContent("2 complete batches");
     expect(screen.getByText("Reveal explanation")).toBeInTheDocument();
   });
+  it("distinguishes the ingredient ratio from the fraction of the whole in every state", () => {
+    render(<RatioLab />);
+    const slider = screen.getByRole("slider");
+    const mode = screen.getByRole("combobox");
+    for (const operation of ["scale", "add"] as const) {
+      fireEvent.change(mode, {target:{value:operation}});
+      for (let k=1; k<=5; k++) {
+        fireEvent.change(slider, {target:{value:String(k)}});
+        const {a,b} = ratioPair(k,operation);
+        const total = a+b;
+        expect(screen.getByTestId("juice-water-ratio")).toHaveTextContent(`Juice to water: ${a}:${b}.`);
+        expect(screen.getByTestId("juice-whole-fraction")).toHaveTextContent(`Juice fraction of the whole mixture: ${a}/(${a} + ${b}) = ${a}/${total}.`);
+        // Exact cross multiplication of the juice share with the original 2/5.
+        expect(5*a-2*total).toBe(operation === "scale" ? 0 : k-1);
+        expect(screen.getByTestId("juice-share-comparison")).toHaveTextContent(
+          operation === "scale" || k === 1 ? "Same juice share as the original 2/5." : "Greater juice share than the original 2/5.");
+      }
+    }
+    fireEvent.click(screen.getByRole("button", {name:"Reset"}));
+    expect(screen.getByTestId("juice-whole-fraction")).toHaveTextContent("4/(4 + 6) = 4/10");
+    expect(screen.getByTestId("juice-share-comparison")).toHaveTextContent("Same juice share as the original 2/5.");
+  });
   it("updates the visible ratio, textual diagram description and explanation when controls change", () => {
     render(<RatioLab />);
     expect(screen.getByText("Same ratio as 2:3.")).toBeInTheDocument();

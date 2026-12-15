@@ -115,5 +115,23 @@
     "theorem": "GeekToMe.square_mod_twelve_minimal_positive_period",
     "statement": "∀ k : Nat, 0 < k → (∀ n : Nat, ((n + k) * (n + k)) % 12 = (n * n) % 12) → 6 ≤ k",
     "scope": "Follows from exact all-period characterization; no smaller positive period exists."
+  },
+  {
+    "id": "one-add-mod-cancel-v1",
+    "objectId": "square-clock",
+    "title": "Adding one preserves a residue exactly for zero additions",
+    "theorem": "GeekToMe.one_add_mod_cancel",
+    "sourcePath": "formal/GeneralSquarePeriods.lean",
+    "statement": "∀ m t : Nat, (1 + t) % m = 1 % m ↔ t % m = 0",
+    "scope": "All natural moduli, including m = 0; exact modular cancellation."
+  },
+  {
+    "id": "square-shift-period-criterion-v1",
+    "objectId": "square-clock",
+    "title": "Every quadratic period at any modulus is determined by two endpoint tests",
+    "theorem": "GeekToMe.square_shift_period_criterion",
+    "sourcePath": "formal/GeneralSquarePeriods.lean",
+    "statement": "∀ m k : Nat, (∀ n : Nat, ((n + k) * (n + k)) % m = (n * n) % m) ↔ (k * k) % m = 0 ∧ (2 * k) % m = 0",
+    "scope": "Unconditional exact criterion, every n, all natural moduli including zero."
   }
 ]

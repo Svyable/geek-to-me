@@ -31,6 +31,30 @@ describe("similar triangles", () => {
     expect(slider).toHaveValue("2");
     expect(screen.getByText("Height / base = 6/8 = 3/4")).toBeInTheDocument();
   });
+  it("shows the half-rectangle geometry and exact area factors in every control state", () => {
+    render(<SimilarTriangleLab />);
+    const slider = screen.getByRole("slider", {name: /Scale factor k/});
+    const mode = screen.getByRole("combobox", {name: /Scaling mode/});
+    for (const operation of ["uniform", "height"] as const) {
+      fireEvent.change(mode, {target: {value: operation}});
+      for (const k of [1, 2, 3]) {
+        fireEvent.change(slider, {target: {value: String(k)}});
+        const base = operation === "uniform" ? 4*k : 4;
+        const height = 3*k;
+        const factor = operation === "uniform" ? k*k : k;
+        expect(screen.getByTestId("reference-rectangle")).toHaveAttribute("d", "M50 33 H110 V78");
+        expect(screen.getByTestId("scaled-rectangle")).toHaveAttribute("d", `M50 ${265-15*height} H${50+15*base} V265`);
+        expect(screen.getByTestId("triangle-area")).toHaveTextContent(`Changed area: ${base} × ${height} / 2 = ${6*factor} square units.`);
+        expect(screen.getByTestId("triangle-area-factor")).toHaveTextContent(`Area factor: ${6*factor} / 6 = ${factor}`);
+        expect(screen.getByRole("img")).toHaveAccessibleName(new RegExp(`changed area ${6*factor} square units, ${factor} times the reference`));
+        expect(base*height).toBe(12*factor);
+      }
+    }
+    fireEvent.click(screen.getByRole("button", {name: "Reset"}));
+    expect(mode).toHaveValue("uniform");
+    expect(slider).toHaveValue("2");
+    expect(screen.getByTestId("triangle-area-factor")).toHaveTextContent("Area factor: 24 / 6 = 4 = 2 × 2.");
+  });
   it("contrasts uniform scaling with height-only stretching at every slider state", () => {
     render(<SimilarTriangleLab />);
     const mode = screen.getByRole("combobox", { name: /Scaling mode/ });
