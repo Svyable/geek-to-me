@@ -63,7 +63,7 @@ export const anatomyEquations: AnatomyEquation[] = [
       p("family","|D|","Cardinality","Count the family.","This counts sequences, not the individual entries of a sequence."),
       p("domination","g\\leq^*h","Eventual domination","Ignore a finite initial segment.","After some index, h is at least as large as g at every index.","g\\leq^*h\\iff\\exists N\\in\\omega\\;\\forall n\\geq N,\\;g(n)\\leq h(n)"),
     ],
-    compose: m => m("cardinal","\\mathfrak d")+"\\;:=\\;"+m("minimum","\\min")+"\\left\\{"+m("family","|D|")+"\\;:\\;\\begin{array}{l}"+m("scope","D\\subseteq\\omega^\\omega")+",\\\\[3pt]"+m("forall","\\forall g\\in\\omega^\\omega")+"\\\\[3pt]"+m("witness","\\exists h\\in D")+"\\quad"+m("domination","g\\leq^*h")+"\\end{array}\\right\\}",
+    compose: m => m("cardinal","\\mathfrak d")+"\\;:=\\;"+m("minimum","\\min")+"\\left\\{"+m("family","|D|")+"\\;:\\;\\begin{array}{l}"+m("scope","D\\subseteq\\omega^\\omega")+",\\\\[3pt]"+m("forall","\\forall g\\in\\omega^\\omega")+"\\\\[3pt]"+m("witness","\\exists h\\in D")+"\\quad "+m("domination","g\\leq^*h")+"\\end{array}\\right\\}",
   },
   {
     id: "euler",
