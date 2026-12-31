@@ -9,14 +9,16 @@ describe("formal replay evidence",()=>{
   for(const patch of [{sourceSha256:"d".repeat(64)},{theorem:"Other"},{statement:"True"},{axioms:["sorryAx"]},{trace:"sorryAx"},{runId:null},{status:"failed"},{archiveSha256:null}])expect(readPublishedReplay({...record,...patch},hash)).toBeUndefined();
  });
  it("selects exact catalogue records, preserves Cantor and rejects duplicate or mismatched proof identities",()=>{
-  expect(proofCatalogue).toHaveLength(9);
-  expect(proofsForObject("square-clock")).toHaveLength(5);
+  expect(proofCatalogue).toHaveLength(15);
+  expect(proofsForObject("square-clock")).toHaveLength(11);
   expect(proofsForObject("euclidean-algorithm")).toHaveLength(3);
   const records=proofCatalogue.map(s=>({...record,proofId:s.id,theorem:s.theorem,statement:s.statement,sourcePath:s.sourcePath,trace:s.theorem}));
   const bundle={schemaVersion:1,records};
   expect(selectPublishedReplay(bundle,"euclid-step-v1",hash)?.theorem).toBe("GeekToMe.euclid_step");
   expect(selectPublishedReplay(bundle,"square-mod-twelve-iff-v1",hash)?.theorem).toBe("GeekToMe.square_mod_twelve_iff");
   expect(selectPublishedReplay(bundle,"square-mod-twelve-period-v1",hash)?.theorem).toBe("GeekToMe.square_mod_twelve_period_six");
+  expect(selectPublishedReplay(bundle,"square-mod-twelve-fibers-v1",hash)?.theorem).toBe("GeekToMe.square_mod_twelve_fibers");
+  expect(selectPublishedReplay(bundle,"square-mod-twelve-period-iff-v1",hash)?.theorem).toBe("GeekToMe.square_mod_twelve_period_iff");
   expect(selectPublishedReplay(bundle,"square-shift-period-criterion-v1",hash)?.theorem).toBe("GeekToMe.square_shift_period_criterion");
   expect(selectPublishedReplay({...bundle,records:records.map((r,i)=>i===2?records[1]:r)},"euclid-step-v1",hash)).toBeUndefined();
   expect(readPublishedReplay(records[1],hash)).toBeUndefined();
