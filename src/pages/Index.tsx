@@ -839,6 +839,11 @@ const Index = () => {
               ∀ x ∈ STEM : ∃ symbol ∈ GeekToMe
             </p>
           </div>
+          <nav aria-label="Project links" className="flex flex-wrap justify-center items-center gap-x-5 text-xs text-muted-foreground mt-4">
+            <a className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" href="https://github.com/Svyable/geek-to-me">Source</a>
+            <a className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" href="https://github.com/Svyable">Sven Hardy Benson</a>
+            <a className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" href="https://svyable.github.io/LibLib/galaxy/">Explore the Svyable galaxy</a>
+          </nav>
         </div>
       </footer>
     </div>
