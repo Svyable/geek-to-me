@@ -3,7 +3,7 @@ import UniverseOverview from "@/components/UniverseOverview";
 import { ExpeditionEntry } from "@/components/Expedition";
 import MaithCompanion from "@/components/MaithCompanion";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { greekLetters } from "@/data/greekLetters";
 import { mathSymbols, symbolCategories } from "@/data/mathSymbols";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -254,12 +254,13 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-function useRotatingIndex(length: number, interval: number) {
+function useRotatingIndex(length: number, interval: number, enabled = true) {
   const [i, setI] = useState(0);
   useEffect(() => {
+    if (!enabled) return;
     const t = setInterval(() => setI((prev) => (prev + 1) % length), interval);
     return () => clearInterval(t);
-  }, [length, interval]);
+  }, [length, interval, enabled]);
   return i;
 }
 
@@ -328,8 +329,11 @@ const CategoryBar = ({ name, count, maxCount, index }: { name: string; count: nu
 
 const Index = () => {
   const navigateUniverse=useNavigate();
-  const factIndex = useRotatingIndex(funFacts.length, 5000);
-  const quoteIndex = useRotatingIndex(QUOTE_COUNT, 10000);
+  const reducedMotion = !!useReducedMotion();
+  const [motionPaused, setMotionPaused] = useState(false);
+  const paused = reducedMotion || motionPaused;
+  const factIndex = useRotatingIndex(funFacts.length, 5000, !paused);
+  const quoteIndex = useRotatingIndex(QUOTE_COUNT, 10000, !paused);
   const { t } = useI18n();
 
   const symbolOfDay = useMemo(() => getSymbolOfTheDay(), []);
@@ -348,35 +352,49 @@ const Index = () => {
       <div className="relative overflow-hidden">
         {/* Top right controls */}
         <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Pause decorative movement"
+            aria-pressed={paused}
+            disabled={reducedMotion}
+            onClick={() => setMotionPaused(value => !value)}
+            className="min-h-[44px] rounded-md px-2 text-[11px] font-mono text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {reducedMotion ? "Reduced motion" : motionPaused ? "Resume motion" : "Pause motion"}
+          </button>
           <ThemeToggle />
           <LanguageSwitcher />
         </div>
         {/* Matrix rain background */}
-        <MatrixRain />
+        {!paused && <MatrixRain className="motion-reduce:hidden" />}
         <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/60 to-background pointer-events-none z-[1]" />
 
         {/* Orbiting glyphs */}
         <div className="absolute inset-0 flex items-center justify-center z-[2] pointer-events-none">
-          {orbitGlyphs.map((g) => (
-            <OrbitingGlyph key={g.char} {...g} />
-          ))}
+          {orbitGlyphs.map((g, i) => paused ? (
+            <span key={g.char} aria-hidden="true"
+              className={`absolute font-glyph ${g.size} text-primary/20 pointer-events-none select-none`}
+              style={{ top: "50%", left: "50%", marginTop: -12, marginLeft: -12, transform: `rotate(${360 * i / orbitGlyphs.length}deg) translateX(${g.radius}px) rotate(${-360 * i / orbitGlyphs.length}deg)` }}>
+              {g.char}
+            </span>
+          ) : <OrbitingGlyph key={g.char} {...g} />)}
         </div>
 
         <div className="mx-auto max-w-5xl px-4 py-20 md:py-28 text-center relative z-10">
           {/* Brand Ticker Logogram */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={paused ? false : { opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.6, ...(paused ? { duration: 0, delay: 0 } : {}) }}
             className="mb-8"
           >
-            <BrandTicker />
+            <BrandTicker paused={paused} />
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={paused ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
+            transition={{ delay: 0.2, duration: 0.5, ...(paused ? { duration: 0, delay: 0 } : {}) }}
             className="text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-5 tracking-tight leading-tight"
           >
             {t("hero.title")}
@@ -384,9 +402,9 @@ const Index = () => {
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={paused ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.5 }}
+            transition={{ delay: 0.35, duration: 0.5, ...(paused ? { duration: 0, delay: 0 } : {}) }}
             className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed"
           >
             {t("hero.subtitle", { count: mathSymbols.length })}
@@ -396,10 +414,10 @@ const Index = () => {
           <div className="mb-10 max-w-2xl mx-auto min-h-[72px] flex items-center justify-center">
             <motion.blockquote
               key={quoteIndex}
-              initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+              initial={paused ? false : { opacity: 0, y: 8, filter: "blur(4px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-              transition={{ duration: 0.8 }}
+              exit={paused ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: -8, filter: "blur(4px)" }}
+              transition={{ duration: 0.8, ...(paused ? { duration: 0, delay: 0 } : {}) }}
             >
               <p className="text-sm md:text-base italic text-muted-foreground/80 leading-relaxed">
                 "{t(`quotes.q${quoteIndex + 1}`)}"
@@ -413,18 +431,18 @@ const Index = () => {
 
           {/* Unified Search */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={paused ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.45, duration: 0.4 }}
+            transition={{ delay: 0.45, duration: 0.4, ...(paused ? { duration: 0, delay: 0 } : {}) }}
             className="mb-8"
           >
             <UnifiedSearch />
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={paused ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.55, duration: 0.4 }}
+            transition={{ delay: 0.55, duration: 0.4, ...(paused ? { duration: 0, delay: 0 } : {}) }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
             <Link
@@ -461,9 +479,9 @@ const Index = () => {
 
           {/* Stats */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={paused ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.7 }}
+            transition={{ delay: 0.7, ...(paused ? { duration: 0, delay: 0 } : {}) }}
             className="mt-14 flex justify-center gap-8 md:gap-12"
           >
             {[

@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const BRAND_EQUATIONS = [
   { chars: ["α", "→", "∞"], label: "alpha to infinity" },
@@ -12,21 +12,23 @@ const BRAND_EQUATIONS = [
 
 const FLAP_CHARS = "αβγδεζηθικλμνξπρστυφχψω∂∫∇∑∏∀∃∈∪∩⊕≡≈∞√→↦=∘⊗";
 
-function useTickerIndex(length: number, interval: number) {
+function useTickerIndex(length: number, interval: number, enabled: boolean) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
+    if (!enabled) return;
     const t = setInterval(() => setIndex((p) => (p + 1) % length), interval);
     return () => clearInterval(t);
-  }, [length, interval]);
-  return index;
+  }, [length, interval, enabled]);
+  return [index, () => setIndex(p => (p + 1) % length)] as const;
 }
 
 /** A single split-flap character cell */
-function FlapCell({ target, delay }: { target: string; delay: number }) {
+function FlapCell({ target, delay, paused }: { target: string; delay: number; paused: boolean }) {
   const [display, setDisplay] = useState(target);
   const [flipping, setFlipping] = useState(false);
 
   useEffect(() => {
+    if (paused) { setDisplay(target); setFlipping(false); return; }
     setFlipping(true);
     let steps = 0;
     const maxSteps = 6 + Math.floor(Math.random() * 4);
@@ -46,7 +48,7 @@ function FlapCell({ target, delay }: { target: string; delay: number }) {
       clearInterval(interval);
       clearTimeout(delayTimer);
     };
-  }, [target, delay]);
+  }, [target, delay, paused]);
 
   return (
     <motion.div
@@ -72,9 +74,9 @@ function FlapCell({ target, delay }: { target: string; delay: number }) {
               ? "hsl(var(--muted-foreground))"
               : "hsl(var(--primary))",
           }}
-          transition={{ duration: 0.05 }}
+          transition={{ duration: paused ? 0 : 0.05 }}
         >
-          {display}
+          {paused ? target : display}
         </motion.div>
 
         {/* Subtle inner shadow */}
@@ -84,8 +86,10 @@ function FlapCell({ target, delay }: { target: string; delay: number }) {
   );
 }
 
-export default function BrandTicker() {
-  const eqIndex = useTickerIndex(BRAND_EQUATIONS.length, 3000);
+export default function BrandTicker({ paused = false }: { paused?: boolean }) {
+  const reducedMotion = !!useReducedMotion();
+  const stopped = paused || reducedMotion;
+  const [eqIndex, next] = useTickerIndex(BRAND_EQUATIONS.length, 3000, !stopped);
   const equation = BRAND_EQUATIONS[eqIndex];
 
   return (
@@ -103,12 +107,13 @@ export default function BrandTicker() {
           <motion.div
             key={eqIndex}
             className="flex items-center gap-1.5 md:gap-2"
-            initial={{ opacity: 0.8 }}
+            initial={stopped ? false : { opacity: 0.8 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0.8 }}
+            exit={stopped ? { opacity: 1 } : { opacity: 0.8 }}
+            transition={stopped ? { duration: 0 } : undefined}
           >
             {equation.chars.map((char, i) => (
-              <FlapCell key={`${eqIndex}-${i}`} target={char} delay={i * 80} />
+              <FlapCell key={`${eqIndex}-${i}`} target={char} delay={i * 80} paused={stopped} />
             ))}
           </motion.div>
         </AnimatePresence>
@@ -131,12 +136,14 @@ export default function BrandTicker() {
       {/* Equation name caption */}
       <motion.p
         key={eqIndex}
-        initial={{ opacity: 0, y: 4 }}
+        initial={stopped ? false : { opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={stopped ? { duration: 0 } : undefined}
         className="text-xs text-muted-foreground font-mono tracking-wider"
       >
         {equation.label}
       </motion.p>
+      <button type="button" onClick={next} className="min-h-[44px] px-3 text-xs font-mono text-muted-foreground hover:text-foreground rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Next logogram ↻</button>
     </div>
   );
 }
