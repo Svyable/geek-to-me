@@ -11,7 +11,7 @@ export default function MatrixRain({ className = "" }: MatrixRainProps) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -78,6 +78,7 @@ export default function MatrixRain({ className = "" }: MatrixRainProps) {
 
   return (
     <canvas
+      aria-hidden="true"
       ref={canvasRef}
       className={`absolute inset-0 w-full h-full pointer-events-none ${className}`}
       style={{ opacity: 0.6 }}
